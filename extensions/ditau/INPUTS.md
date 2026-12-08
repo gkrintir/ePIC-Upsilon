@@ -1,5 +1,7 @@
 # Υ(1S) → ττ inputs
 
+Download the complete RECO file list as plain text, with one ROOT-file URL per line and 1,000 files per beam and optics setting. Use the [HTTPS list](reco-files-https.txt) for direct downloads or the [XRootD list](reco-files-xrootd.txt) for ROOT jobs. Both lists follow the pinned catalogue order.
+
 The [upstream file list](https://github.com/rahmans1/upsilon-analysis-example/blob/185c71e9a5d527a12367f5a2c5995d9347a8f871/lists/upsilon-1M.files.txt.gz) records the JLab read-only door on 8 December 2026 at 16:55:25 UTC. Its 17,999 entries include three exclusive Υ(1S) → ττ productions. The local `catalogue.txt.gz` contains their 3,000 literal size/path rows in upstream order. It identifies files independently of software releases, aliases and future changes to the directory listing.
 
 | Sample | Generated beams (GeV) | IP6 optics | Runs | Files | Bytes |
