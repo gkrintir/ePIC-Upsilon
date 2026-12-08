@@ -1,0 +1,300 @@
+{
+  "assumptions": [
+    "One entry per generated tau pair. Each optics is examined separately.",
+    "Fixed-reference test uses central values and five degrees of freedom. It omits PDG fit uncertainty.",
+    "Fitted test uses observed single-leg flavour fractions and three degrees of freedom. It tests the factorized, charge-symmetric pair mixture.",
+    "Marginal e and mu deviations include each quoted PDG and event-cluster MC standard uncertainty in quadrature. These deviations are correlated. No PDG covariance or independent hadronic uncertainty is assumed.",
+    "Tests condition on the specified events and assume independent pairs within one setting. No tests or sample sizes are pooled across optics."
+  ],
+  "pdg": {
+    "doi": "10.1142/S0217751X26300115",
+    "e": {
+      "error": 0.0004,
+      "value": 0.1785
+    },
+    "fit": "PDG 2026 / HFLAV, \u03935 and \u03933, including radiative variants",
+    "listing": "https://pdg.lbl.gov/2026/listings/rpp2026-list-tau.pdf#page=6",
+    "mu": {
+      "error": 0.0004,
+      "value": 0.1737
+    }
+  },
+  "samples": {
+    "archive_9x130.json": {
+      "channels": {
+        "ee": {
+          "fitted_independent_expected": 31367.243663999998,
+          "fixed_pdg_expected": 31862.25,
+          "observed": 31512
+        },
+        "eh": {
+          "fitted_independent_expected": 230370.397272,
+          "fixed_pdg_expected": 231264.6,
+          "observed": 230043
+        },
+        "emu": {
+          "fitted_independent_expected": 61111.1154,
+          "fixed_pdg_expected": 62010.899999999994,
+          "observed": 61149
+        },
+        "hh": {
+          "fitted_independent_expected": 422977.234689,
+          "fixed_pdg_expected": 419644.84,
+          "observed": 423651
+        },
+        "muh": {
+          "fitted_independent_expected": 224409.13335000002,
+          "fixed_pdg_expected": 225045.72,
+          "observed": 223389
+        },
+        "mumu": {
+          "fitted_independent_expected": 29764.875625,
+          "fixed_pdg_expected": 30171.69,
+          "observed": 30256
+        }
+      },
+      "event_cluster_covariance": [
+        [
+          7.294282927882927e-08,
+          -1.5268322968322965e-08,
+          -5.7674506310506304e-08
+        ],
+        [
+          -1.5268322968322968e-08,
+          7.162569600069599e-08,
+          -5.6357373032373026e-08
+        ],
+        [
+          -5.767450631050631e-08,
+          -5.635737303237303e-08,
+          1.1403187934287934e-07
+        ]
+      ],
+      "events": 1000000,
+      "fitted_independent_flavours": {
+        "df": 3,
+        "p_value": 0.0018415456708458467,
+        "reason": null,
+        "statistic": 14.971062618197584,
+        "status": "asymptotic"
+      },
+      "fixed_pdg": {
+        "df": 5,
+        "p_value": 2.4786163874126177e-14,
+        "reason": null,
+        "statistic": 72.95954950479876,
+        "status": "asymptotic"
+      },
+      "modes": {
+        "e": {
+          "difference": -0.0013920000000000043,
+          "event_cluster_se": 0.0002700793018334231,
+          "fraction": 0.177108,
+          "pdg_se": 0.0004,
+          "reference": 0.1785,
+          "z_including_reference": -2.8841282087699036
+        },
+        "h": {
+          "difference": 0.002566999999999986,
+          "event_cluster_se": 0.00033768606625515264,
+          "fraction": 0.650367,
+          "pdg_se": null,
+          "reference": 0.6478,
+          "z_including_reference": null
+        },
+        "mu": {
+          "difference": -0.0011749999999999816,
+          "event_cluster_se": 0.0002676297741296659,
+          "fraction": 0.172525,
+          "pdg_se": 0.0004,
+          "reference": 0.1737,
+          "z_including_reference": -2.4414312430474463
+        }
+      }
+    },
+    "archive_9x275_hiacc.json": {
+      "channels": {
+        "ee": {
+          "fitted_independent_expected": 31145.896324,
+          "fixed_pdg_expected": 31862.25,
+          "observed": 31098
+        },
+        "eh": {
+          "fitted_independent_expected": 229692.381892,
+          "fixed_pdg_expected": 231264.6,
+          "observed": 229744
+        },
+        "emu": {
+          "fitted_independent_expected": 60979.82546,
+          "fixed_pdg_expected": 62010.899999999994,
+          "observed": 61024
+        },
+        "hh": {
+          "fitted_independent_expected": 423479.467009,
+          "fixed_pdg_expected": 419644.84,
+          "observed": 424079
+        },
+        "muh": {
+          "fitted_independent_expected": 224854.68409,
+          "fixed_pdg_expected": 225045.72,
+          "observed": 223604
+        },
+        "mumu": {
+          "fitted_independent_expected": 29847.745225,
+          "fixed_pdg_expected": 30171.69,
+          "observed": 30451
+        }
+      },
+      "event_cluster_covariance": [
+        [
+          7.26441763201763e-08,
+          -1.5233927963927963e-08,
+          -5.741024835624836e-08
+        ],
+        [
+          -1.5233927963927963e-08,
+          7.176032653532652e-08,
+          -5.652639857139857e-08
+        ],
+        [
+          -5.741024835624836e-08,
+          -5.652639857139857e-08,
+          1.1393664692764692e-07
+        ]
+      ],
+      "events": 1000000,
+      "fitted_independent_flavours": {
+        "df": 3,
+        "p_value": 0.00016067769670541446,
+        "reason": null,
+        "statistic": 20.11499620682542,
+        "status": "asymptotic"
+      },
+      "fixed_pdg": {
+        "df": 5,
+        "p_value": 1.4171581528348864e-20,
+        "reason": null,
+        "statistic": 102.71117885898792,
+        "status": "asymptotic"
+      },
+      "modes": {
+        "e": {
+          "difference": -0.002017999999999992,
+          "event_cluster_se": 0.0002695258360903019,
+          "fraction": 0.176482,
+          "pdg_se": 0.0004,
+          "reference": 0.1785,
+          "z_including_reference": -4.183840013756388
+        },
+        "h": {
+          "difference": 0.0029529999999999834,
+          "event_cluster_se": 0.00033754502948147067,
+          "fraction": 0.650753,
+          "pdg_se": null,
+          "reference": 0.6478,
+          "z_including_reference": null
+        },
+        "mu": {
+          "difference": -0.0009349999999999914,
+          "event_cluster_se": 0.0002678811798826609,
+          "fraction": 0.172765,
+          "pdg_se": 0.0004,
+          "reference": 0.1737,
+          "z_including_reference": -1.9421915658608992
+        }
+      }
+    },
+    "archive_9x275_hidiv.json": {
+      "channels": {
+        "ee": {
+          "fitted_independent_expected": 31145.896324,
+          "fixed_pdg_expected": 31862.25,
+          "observed": 31098
+        },
+        "eh": {
+          "fitted_independent_expected": 229692.381892,
+          "fixed_pdg_expected": 231264.6,
+          "observed": 229744
+        },
+        "emu": {
+          "fitted_independent_expected": 60979.82546,
+          "fixed_pdg_expected": 62010.899999999994,
+          "observed": 61024
+        },
+        "hh": {
+          "fitted_independent_expected": 423479.467009,
+          "fixed_pdg_expected": 419644.84,
+          "observed": 424079
+        },
+        "muh": {
+          "fitted_independent_expected": 224854.68409,
+          "fixed_pdg_expected": 225045.72,
+          "observed": 223604
+        },
+        "mumu": {
+          "fitted_independent_expected": 29847.745225,
+          "fixed_pdg_expected": 30171.69,
+          "observed": 30451
+        }
+      },
+      "event_cluster_covariance": [
+        [
+          7.26441763201763e-08,
+          -1.5233927963927963e-08,
+          -5.741024835624836e-08
+        ],
+        [
+          -1.5233927963927963e-08,
+          7.176032653532652e-08,
+          -5.652639857139857e-08
+        ],
+        [
+          -5.741024835624836e-08,
+          -5.652639857139857e-08,
+          1.1393664692764692e-07
+        ]
+      ],
+      "events": 1000000,
+      "fitted_independent_flavours": {
+        "df": 3,
+        "p_value": 0.00016067769670541446,
+        "reason": null,
+        "statistic": 20.11499620682542,
+        "status": "asymptotic"
+      },
+      "fixed_pdg": {
+        "df": 5,
+        "p_value": 1.4171581528348864e-20,
+        "reason": null,
+        "statistic": 102.71117885898792,
+        "status": "asymptotic"
+      },
+      "modes": {
+        "e": {
+          "difference": -0.002017999999999992,
+          "event_cluster_se": 0.0002695258360903019,
+          "fraction": 0.176482,
+          "pdg_se": 0.0004,
+          "reference": 0.1785,
+          "z_including_reference": -4.183840013756388
+        },
+        "h": {
+          "difference": 0.0029529999999999834,
+          "event_cluster_se": 0.00033754502948147067,
+          "fraction": 0.650753,
+          "pdg_se": null,
+          "reference": 0.6478,
+          "z_including_reference": null
+        },
+        "mu": {
+          "difference": -0.0009349999999999914,
+          "event_cluster_se": 0.0002678811798826609,
+          "fraction": 0.172765,
+          "pdg_se": 0.0004,
+          "reference": 0.1737,
+          "z_including_reference": -1.9421915658608992
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "absolute_tolerance_GeV2": 1e-07,
+  "additional_tau_gram_components": 13,
+  "production_gram_components": 15,
+  "samples": {
+    "exclusive-Upsilon1S-Ditau": {
+      "entries": 1000000,
+      "matches": {
+        "production": {
+          "between_run_pairs": 0,
+          "within_run_pairs": 0
+        },
+        "production_and_tau_pair": {
+          "between_run_pairs": 0,
+          "within_run_pairs": 0
+        }
+      },
+      "possible_between_run_pairs": 450000000000,
+      "possible_within_run_pairs": 49999500000,
+      "runs": 10
+    },
+    "exclusive-Upsilon1S-hiacc-Ditau": {
+      "entries": 1000000,
+      "matches": {
+        "production": {
+          "between_run_pairs": 0,
+          "within_run_pairs": 0
+        },
+        "production_and_tau_pair": {
+          "between_run_pairs": 0,
+          "within_run_pairs": 0
+        }
+      },
+      "possible_between_run_pairs": 450000000000,
+      "possible_within_run_pairs": 49999500000,
+      "runs": 10
+    },
+    "exclusive-Upsilon1S-hidiv-Ditau": {
+      "entries": 1000000,
+      "matches": {
+        "production": {
+          "between_run_pairs": 0,
+          "within_run_pairs": 0
+        },
+        "production_and_tau_pair": {
+          "between_run_pairs": 0,
+          "within_run_pairs": 0
+        }
+      },
+      "possible_between_run_pairs": 450000000000,
+      "possible_within_run_pairs": 49999500000,
+      "runs": 10
+    }
+  },
+  "schema": 1
+}
