@@ -13,6 +13,10 @@ Follow an exclusive Υ result from reconstructed ePIC events to the analysis not
 - The analysis note compares the two beam energies in [Figs. 10–12](https://gkrintir.github.io/ePIC-Upsilon/#beams/publication).
 - [Fig. 6](docs/plots/producer-counters.pdf) shows the raw producer counters with separate truth and reconstructed sequences. Its [CSV](docs/data/producer-counters.csv) leaves the undefined transition between stages 3 and 4 blank.
 
+## Exclusive Υ(1S) → ττ
+
+The [ditau analysis](extensions/ditau/README.md) follows all six leptonic and hadronic channel pairs from the SLIGHT RNTuples to visible-mass, migration and missing-momentum studies. Start with the [30-file signal pilot](extensions/ditau/pilot/README.md) for the two beam energies and three optics settings.
+
 ## Current rematched projections
 
 The 9×275 GeV, 2.5 fb⁻¹ proton-tagged sample contains 91.6, 27.3 and 22.7 expected selected events for 1S, 2S and 3S. The simultaneous mass fit gives 91.8, 27.1 and 22.7 events because it fits the combined calibrated line shapes. Its intervals describe conditional signal statistics. The corrected 1S tagged efficiency is 198,265 / 1,126,936 = 17.59%. [Numerical results](docs/data/paper.json)
