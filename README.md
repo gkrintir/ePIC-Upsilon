@@ -15,7 +15,7 @@ Follow an exclusive Υ result from reconstructed ePIC events to the analysis not
 
 ## Exclusive Υ(1S) → ττ
 
-The [ditau analysis](extensions/ditau/README.md) follows all six leptonic and hadronic channel pairs from the SLIGHT RNTuples to visible-mass, migration and missing-momentum studies. Start with the [30-file signal pilot](extensions/ditau/pilot/README.md) for the two beam energies and three optics settings.
+The [ditau analysis](extensions/ditau/README.md) follows all six leptonic and hadronic channel pairs from the SLIGHT RNTuples to visible-mass, migration and missing-momentum studies. Start with the [generator validation](extensions/ditau/GEN_GUIDE.md) for the decay model, phase space and lifetime checks. The [30-file reconstruction pilot](extensions/ditau/pilot/README.md) gives efficiencies and migrations at both beam energies.
 
 ## Current rematched projections
 

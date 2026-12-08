@@ -2,7 +2,9 @@
 
 This extension reads the SLIGHT detector simulations for $ep\to e'p'\Upsilon(1S)$ and follows both τ decays. It keeps **ee, eμ, μμ, eh, μh and hh**, including both charge assignments. Here h denotes a hadronic τ decay. The three beam and optics scenarios are analyzed separately. The existing Υ→ee producer, cuts, normalizations and paper outputs are unchanged.
 
-Start with the [pilot results](pilot/README.md) for ten files per optics setting. They show how often the reconstruction finds the correct channel, where channels migrate and how much information the forward tags recover. They also show how often pions can enter a muon category. These are unweighted, signal-only results.
+Start with the [generator validation](GEN_GUIDE.md). It follows the original pre-detector events into the detector files, tests the six branching fractions and identifies which τ observables these inputs support.
+
+The [pilot results](pilot/README.md) cover ten files per optics setting. They show how often the reconstruction finds the correct channel, where channels migrate and how much information the forward tags recover. They also show how often pions can enter a muon category. These are unweighted, signal-only results.
 
 ## From the input catalogue to a report
 

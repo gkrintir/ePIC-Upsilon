@@ -4,6 +4,8 @@ We processed 30 reconstructed ePIC files drawn from the upstream [SLIGHT catalog
 
 **[Channel counts and efficiencies](comparison.md)** compares all six final states for each setting. **[Invisible-system comparison](invisible.md)** gives the reconstruction coverage and the accuracy of transverse imbalance on a common set of events. The [signed decay-pair table](truth_submodes.csv) retains hadronic prongs and neutral pions for all observed combinations. For example, `h3p1pi0` identifies a hadronic leg with three charged prongs and one generator π⁰. The table also counts stable charged pions and kaons separately for each leg. The neutral pion is a decay label. Its photons enter the visible four-vector once. The underlying [channel table](channels.csv) includes both inclusive and proton-tagged selections. The [input manifest](files.csv) gives the exact file URLs, byte sizes and SHA-256 digests.
 
+The separate [generator validation](../GEN_GUIDE.md) checks all original input runs and follows a larger 60-file subset through to the detector records. Use that study for branching fractions, phase-space coverage and τ flight.
+
 ### What this pilot establishes
 
 - The stored charged-particle collection has no muon PID assignments in these files. True muonic tau decays are present at all three settings. Their daughters often enter other reconstructed channels or fail selection.

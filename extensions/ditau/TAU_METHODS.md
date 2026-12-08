@@ -1,6 +1,6 @@
 # Which τ methods apply to exclusive Υ production at ePIC?
 
-A useful starting point is an opposite-charge pair of visible decay systems, with an explicit category for each lepton or hadron combination. The intact proton and scattered electron provide independent measurements when they are tagged. Two features of these particular inputs change which published methods are viable. The parent τ leptons are soft in transverse momentum, and their generator record contains no measurable flight between production and decay.
+A useful starting point is an opposite-charge pair of visible decay systems, with an explicit category for each lepton or hadron combination. The intact proton and scattered electron provide independent measurements when they are tagged. Two features of these particular inputs change which published methods are viable. The parent τ leptons are soft in transverse momentum, and the [original generator files](GEN_GUIDE.md) place τ production and decay at the same coordinates.
 
 ## Check of the actual vertex records
 

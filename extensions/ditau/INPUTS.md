@@ -31,6 +31,8 @@ gzip -cd extensions/ditau/catalogue.txt.gz | sha256sum
 # Both uncompressed subsets: 9a80d47c0140834307b0260f0451fa1bb11bff13fdf3a103031804319aa21159
 ```
 
+The [generator validation guide](GEN_GUIDE.md) connects this inventory to the original pre-detector HepMC3 inputs, the independent Υ→ee control and the generator-to-EDM checks.
+
 ## What the generator record establishes
 
 The [production configuration](https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-Ditau/FILE/eic_slight_Upsilon1S_9To130_ip6_ep_130x10_0/plain/run.env) for the first 9 × 130 run specifies `EBEAM=9`, `PBEAM=130`, `epic_craterlake`, `26.12.0-stable` and `PLAIN=1`. Its [chunk 0000 logs](https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-Ditau/FILE/eic_slight_Upsilon1S_9To130_ip6_ep_130x10_0/plain/LOG/eic_slight_Upsilon1S_9To130_ip6_ep_130x10_0.0000.log.tar.gz) describe detector simulation and reconstruction. The sibling `backgrounds.json` is empty. In all three run-0 files the incoming generator electron has approximately 9 GeV. The `10x130` and `10x275` generator directory labels should not be used as the generated electron energy.
@@ -45,7 +47,7 @@ The HepMC input path in `runs.GPStringValues` contains `q2_0to0.01`. Generated e
 | 9 × 275 high acceptance | 10,000 | 2,803 | 0.98618 |
 | 9 × 275 high divergence | 10,000 | 2,803 | 0.98618 |
 
-These counts use chunk 0000 from every run, selected by `--stride 100`. The two 9 × 275 optics reuse the **same generated events** in all 10,000 checked pairs. Matching by run suffix, chunk and entry, the complete generator PDG sequence (generator status ≠ 0) agrees event by event, and the largest difference in invariant ττ mass is below 2 × 10⁻¹³ GeV. The afterburner changes lab momenta and the detector response can differ. Compare the optics as paired simulations. An individual projection may use the same reference luminosity for each optics scenario. Summing those two full-luminosity projections would double count exposure.
+These counts use chunk 0000 from every run, selected by `--stride 100`. The two 9 × 275 optics reuse the **same hard-scattering events** in all 10,000 checked pairs. Matching by run suffix, chunk and entry, the complete generator PDG sequence (generator status ≠ 0) agrees event by event, and the largest difference in invariant ττ mass is below 2 × 10⁻¹³ GeV. The [extended identity audit](GEN_IDENTITY.md) also checks chunk 0050. Hard kinematics match in all 20,000 aligned pairs, while two events have different visible momenta among secondary K_S decay products. The afterburner changes lab momenta and the detector response can differ. Compare the optics as paired simulations. An individual projection may use the same reference luminosity for each optics scenario. Summing those two full-luminosity projections would double count exposure.
 
 ## Event weights and PID
 
