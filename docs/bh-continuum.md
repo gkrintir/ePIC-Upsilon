@@ -5,6 +5,8 @@ e⁻p → e⁻p e⁺e⁻ with the Bethe–Heitler (BH) subprocess. The generated
 timelike photon has 8 < Mₑₑ < 14 GeV. The projection covers that generated interval.
 Pairs produced outside it can also migrate into the reconstructed fit window.
 
+The [65–100 GeV W-bin study](w-bh-closure.md) fits the peaks over a weighted continuum and tests the extracted Υ(1S) cross section on an independent detector sample.
+
 ## Proton-tagged pilot
 
 The pilot uses chunks 0000–0019 from each helicity at each energy (80,000
@@ -191,3 +193,20 @@ generator weights. At 9 × 275 the counts were 76 and 72, or 6.35% and 6.81%.
 Both optics gave the same results. This measures kinematic overlap. Computing
 the interference requires the two amplitudes.
 [Reproduce the check on RECO files](../analysis/scripts/background/check_pair_assignment.py)
+
+## Fitting the three mass peaks in reconstructed W bins
+
+The separate [joint mass and W fit](w-bh-closure.md) gives the extracted photoproduction cross section. An additional check fits four independent event yields in each reconstructed W bin. The 8–12 GeV mass spectrum uses 50 MeV bins. Training halves of the three rematched signal samples supply the line shapes and the held-out halves supply the signal pseudo-data. The BH yield floats in each W bin. The reference BH shape uses 100 MeV Gaussian smoothing of the weighted detector template.
+
+In the highest reconstructed W bin, the pseudo-data contain 24.02 Υ(1S) events across 8–12 GeV. With matching BH shapes, the fit gives 24.10 events with a statistical profile interval of 12.48–36.54. With an independent weighted BH sample, the very same fitted template gives 6.09 Υ(1S) events. Smoothing this second sample before injecting it gives 2.13 fitted events. This checks how the limited detector statistics and the template choice affect signal extraction.
+
+The [saved mass-fit results](../analysis/data/bh_pilot/w_mass_fit_validation.json) also contain 1,000 Poisson pseudo-experiments and 300 resamples of simulation files. The Poisson toys test counting fluctuations with fixed shapes. Each file resample recomputes the BH template and its generated-weight denominator with the same multiplicities.
+
+```bash
+data=analysis/data/bh_pilot
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 analysis/scripts/background/w_mass_fit.py \
+  --signal "$data/w_signal_9x275.json" \
+  --bh "$data/w_9x275-hiacc_hminus.json" "$data/w_9x275-hiacc_hplus.json" \
+  --validation-bh "$data/w_validation_9x275-hiacc_hminus.json" "$data/w_validation_9x275-hiacc_hplus.json" \
+  --output work/bh/w-mass-fit-validation.json
+```

@@ -14,9 +14,11 @@ import uproot
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
-from inputs.list_bh_files import HELICITIES, SETTINGS, file_urls, sample_name
+from inputs.list_bh_files import FILES_PER_SAMPLE, HELICITIES, SETTINGS, file_urls, sample_name
 
 EDGES = np.linspace(8., 12., 161)
+ONE_S_MASS = 9.46030
+ONE_S_HALF_WIDTH = 3 * 0.053
 CALOS = ("EcalBarrel", "EcalEndcapN", "EcalEndcapP")
 W_MAX = {"9x130": 70., "9x275-hiacc": 100., "9x275-hidiv": 100.}
 
@@ -95,7 +97,36 @@ def selection_bins(mass, w, epz, tagged, setting, selection):
     return np.where(keep, np.minimum(bins, len(EDGES) - 2), -1)
 
 
-def read_chunk(ROOT, path, url, setting, selection):
+def w_mass_moments(masses, w, weights, w_edges):
+    """Per-file sufficient statistics for the broad mass fit and exact signal window."""
+    mass_edges = EDGES[::2]
+    nw, nm = len(w_edges) - 1, len(mass_edges) - 1
+    wb = np.minimum(np.searchsorted(w_edges, w, side="right") - 1, nw - 1)
+    mb = np.minimum(np.searchsorted(mass_edges, masses, side="right") - 1, nm - 1)
+    if np.any(wb < 0) or np.any(mb < 0):
+        raise ValueError("Accepted candidate falls outside the configured W or mass edges")
+    wb_in_peak = np.abs(masses - ONE_S_MASS) <= ONE_S_HALF_WIDTH
+    cell = wb * nm + mb
+    grid, peak = {}, {}
+    for key, weight in (("counts", None), ("sumw", weights), ("sumw2", weights**2)):
+        grid[key] = np.bincount(cell, weights=weight, minlength=nw * nm).reshape(nw, nm).tolist()
+        peak[key] = np.bincount(wb[wb_in_peak], weights=weight[wb_in_peak] if weight is not None else None,
+                                minlength=nw).tolist()
+    grid["one_s_window"] = peak
+    return grid
+
+
+def total_w_moments(chunks, w_edges):
+    keys = ("counts", "sumw", "sumw2")
+    grids = [c["w_mass"] for c in chunks]
+    total = {k: np.sum([g[k] for g in grids], axis=0).tolist() for k in keys}
+    peak = {k: np.sum([g["one_s_window"][k] for g in grids], axis=0).tolist() for k in keys}
+    peak.update(mass_center_GeV=ONE_S_MASS, mass_halfwidth_GeV=ONE_S_HALF_WIDTH)
+    total.update(w_edges_GeV=list(w_edges), mass_edges_GeV=EDGES[::2].tolist(), one_s_window=peak)
+    return total
+
+
+def read_chunk(ROOT, path, url, setting, selection, w_edges=None):
     with uproot.open(path) as root:
         events = root["events"]
         n = events.num_entries
@@ -138,6 +169,10 @@ def read_chunk(ROOT, path, url, setting, selection):
     sumw2 = np.bincount(bins[selected], weights=weights[selected]**2, minlength=len(EDGES) - 1)
     record = {"file": url, "n_generated": n, "generated_sumw": float(weights.sum()),
               "generated_sumw2": float(np.dot(weights, weights))}
+    if w_edges is not None:
+        record["file"] = url.rsplit("/", 1)[-1]
+        record["w_mass"] = w_mass_moments(result["bh_mass"][order][selected],
+                                          result["bh_w"][order][selected], weights[selected], w_edges)
     return record, counts, sumw, sumw2
 
 
@@ -147,12 +182,24 @@ def main(argv=None):
     p.add_argument("--helicity", choices=HELICITIES, required=True)
     p.add_argument("--selection", choices=("inclusive", "proton-tagged"), required=True)
     p.add_argument("--max-files", type=int)
+    p.add_argument("--start-file", type=int, default=0,
+                   help="zero-based first file for independent validation subsets")
+    p.add_argument("--w-edges", type=float, nargs="+",
+                   help="also record weighted mass and exact 1S window counts in reconstructed W bins")
     p.add_argument("--cache-dir", type=Path, help="read locally staged RECO files by original basename")
     p.add_argument("--output", required=True, type=Path)
     opts = p.parse_args(argv)
     if opts.output.exists():
         p.error(f"output already exists: {opts.output}")
-    urls = file_urls(opts.setting, opts.helicity, opts.max_files)
+    end = FILES_PER_SAMPLE if opts.max_files is None else opts.start_file + opts.max_files
+    if not 0 <= opts.start_file < end <= FILES_PER_SAMPLE:
+        p.error("requested chunk range outside the sample")
+    if opts.w_edges is not None:
+        edges = np.asarray(opts.w_edges)
+        if (len(edges) < 2 or not np.all(np.isfinite(edges)) or not np.all(np.diff(edges) > 0.)
+                or edges[0] != 20. or edges[-1] != W_MAX[opts.setting]):
+            p.error(f"--w-edges must increase strictly from 20 to {W_MAX[opts.setting]:g} GeV")
+    urls = file_urls(opts.setting, opts.helicity)[opts.start_file:end]
     import ROOT
     header = Path(__file__).with_name("bh_reconstruction.hxx").resolve()
     if not ROOT.gInterpreter.Declare(f'#include "{header.as_posix()}"'):
@@ -170,7 +217,7 @@ def main(argv=None):
                 https = url.replace("root://", "https://", 1).replace(":8443//", ":8443/", 1)
                 with urlopen(https, timeout=180) as src, path.open("wb") as dst:
                     copyfileobj(src, dst)
-            record, hist, weighted, squared = read_chunk(ROOT, path, url, opts.setting, opts.selection)
+            record, hist, weighted, squared = read_chunk(ROOT, path, url, opts.setting, opts.selection, opts.w_edges)
             chunks.append(record)
             counts += hist
             sumw += weighted
@@ -183,6 +230,8 @@ def main(argv=None):
                   n_generated=sum(c["n_generated"] for c in chunks), counts=counts.tolist(),
                   mass_edges_GeV=EDGES.tolist(), w_range_GeV=[20., W_MAX[opts.setting]],
                   sigma_epz_range_GeV=[16.2, 19.8], chunks=chunks)
+    if opts.w_edges is not None:
+        output["w_mass"] = total_w_moments(chunks, opts.w_edges)
     opts.output.parent.mkdir(parents=True, exist_ok=True)
     payload = json.dumps(output, allow_nan=False) + "\n"
     with opts.output.open("x") as out:

@@ -378,6 +378,8 @@ BACKGROUND_COMMANDS = {
     "audit": "analysis/scripts/background/read_epic_run.py",
     "project": "analysis/scripts/background/project_bh.py",
     "plot": "analysis/scripts/background/plot_bh_comparison.py",
+    "w-closure": "analysis/scripts/background/w_closure.py",
+    "plot-w-closure": "analysis/scripts/background/plot_w_closure.py",
 }
 
 

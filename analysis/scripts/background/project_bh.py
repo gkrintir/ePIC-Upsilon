@@ -49,6 +49,9 @@ def inspect_template(template):
         raise ValueError("nonstandard reconstructed mass, W or longitudinal balance window")
     counts = counts_array(template["counts"], len(MASS_EDGES) - 1)
     expected_urls = {url: i for i, url in enumerate(file_urls(setting, helicity))}
+    # New W templates store only the public catalogue basename. Resolve it to
+    # the same production index used by the original full-URL templates.
+    expected_urls.update({Path(url).name: i for url, i in list(expected_urls.items())})
     chunks = {}
     for chunk in template["chunks"]:
         index = expected_urls.get(chunk["file"])
