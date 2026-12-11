@@ -58,7 +58,10 @@ python3 upsilon.py background plot work/bh/pilot.json --output work/bh/pilot.png
 Each file has 1,000 events. At 9 × 275 the two optics settings process the same
 underlying generator events for a given helicity. Choose one optics setting.
 The first 1,000 events in each stream confirm identical truth pair masses and
-generator weights across these two optics. [File inventory and listing commands](../inputs/README.md)
+generator weights across these two optics. In those same events the proton tag
+and other reconstructed cuts accept 45 hminus and 36 hplus events at high
+acceptance, compared with 49 and 45 at high divergence.
+[File inventory and listing commands](../inputs/README.md)
 
 The RNTuple adapter applies the full-calorimeter Yee electron ID with native
 December track–cluster associations. Both central tracks must pass E/p and
@@ -93,7 +96,9 @@ python3 upsilon.py background project work/bh/hminus.json work/bh/hplus.json \
 ```
 
 Use `--selection inclusive` to drop the recoil tag. Omit `--max-files` for the
-full sample. The producer stages one RECO file at a time over HTTPS.
+full sample. Each helicity and optics sample is approximately 250 GB, and
+the full inventory totals 1.51 TB. The producer stages one RECO file at a time
+over HTTPS.
 `--cache-dir DIR` reads files with the original basenames from local storage.
 Templates record each input URL, generated count and weight moments.
 The Figure 28 comparison accepts proton-tagged 9 × 275 high acceptance, matching

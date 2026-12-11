@@ -66,12 +66,18 @@ identical-particle amplitudes.
 
 ## Lower-mass production control
 
-For 9×130 with negative helicity the public EpIC 1.1.8 log records
-3.34225981633796 ± 0.116820105490062 **nb** at seed 29242 and one million
-events. That control uses 2 < Q′² < 18 GeV². Our first 100,000 events at the
-same seed gave 3.563 ± 0.424 nb and the same TFoam initialization name.
-This compares the executable, seed and steering in a separate kinematic
-region. [Original control log](https://github.com/eic/DDVCSdataset/blob/59bcfea10c5974b2e6dbb0466056051e81c0cf17/metadata/EpIC1.1.8/9x130_ddvcs_ee_bhonly_hminus.log).
+We replayed the public 9×130 negative-helicity control at the original seed
+29242 and the full one million events. Its generation range was
+2 < Q′² < 18 GeV².
+
+| Lower-mass control | Integral (nb) | TFoam error (nb) |
+|---|---:|---:|
+| Original production log | 3.34225981633796 | 0.116820105490062 |
+| Independent replay | 3.34225981642959 | 0.116820105490092 |
+
+The central values differ by 2.74 × 10⁻¹¹ relative. This reproduces the
+producer’s lower-mass integral under the documented source edit. The 8–14 GeV
+benchmark uses independent seeds and requires its own production record. [Original control log](https://github.com/eic/DDVCSdataset/blob/59bcfea10c5974b2e6dbb0466056051e81c0cf17/metadata/EpIC1.1.8/9x130_ddvcs_ee_bhonly_hminus.log).
 
 ## Reproduce one integration
 
