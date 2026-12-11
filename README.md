@@ -6,6 +6,8 @@ Follow an exclusive Υ result from reconstructed ePIC events to the analysis not
 
 **Reprocessing the July samples for EICrecon #3011?** [Start an independent 1S 9×275 run](docs/condor-rematch-1s-9x275.md#start-an-independent-eos-run) or [submit the remaining five samples in parallel](docs/rematch-3011.md#submit-the-remaining-five-samples-in-parallel). To reuse finished AFS tuples, [switch the earlier campaign to EOS](docs/condor-rematch-1s-9x275.md#switch-an-existing-afs-campaign-to-eos). The walkthrough also covers [monitoring](docs/condor-rematch-1s-9x275.md#monitor-the-grouped-campaign) and [retrying failed inputs](docs/condor-rematch-1s-9x275.md#retry-failed-or-unfinished-files). The [rematching guide](docs/rematch-3011.md) covers the interactive setup, the second pilot and the analysis fits.
 
+**Estimating the continuum under the Υ peaks?** The [Bethe–Heitler background workflow](docs/bh-continuum.md) reads the public dielectron RECO samples, applies the Yee selection and projects the weighted mass spectrum. It includes the generator cross-section checks. The [65–100 GeV W-bin study](docs/w-bh-closure.md) shows how the extracted Υ(1S) cross section changes when an independent sample supplies the continuum.
+
 **Reviewing a figure?** Trace the current rematched projection back to its calculation and input tuples.
 
 - Fig. 18 shows the [three-state mass fit (a)](https://gkrintir.github.io/ePIC-Upsilon/#mass/publication) and [tagged Υ(1S) efficiency maps (b, c)](https://gkrintir.github.io/ePIC-Upsilon/#efficiency/publication).
