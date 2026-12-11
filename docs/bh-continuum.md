@@ -1,0 +1,188 @@
+# Bethe–Heitler continuum under the Υ dielectron peaks
+
+The public ePIC December production simulates the exclusive elastic reaction
+e⁻p → e⁻p e⁺e⁻ with the Bethe–Heitler (BH) subprocess. The generated
+timelike photon has 8 < Mₑₑ < 14 GeV. The projection covers that generated interval.
+Pairs produced outside it can also migrate into the reconstructed fit window.
+
+## Proton-tagged pilot
+
+The pilot uses chunks 0000–0019 from each helicity at each energy (80,000
+reconstructed events in total). The rates are the independently integrated
+EpIC BH benchmark described below. The acceptance is the fraction of generated
+TFoam weight passing the reconstructed 8–12 GeV selection.
+
+| Beams and optics | Unpolarized benchmark σ (pb) | hminus acceptance | hplus acceptance | Luminosity | Expected BH events |
+|---|---:|---:|---:|---:|---:|
+| 9 × 130 | 14.94 ± 0.35 | 3.31 ± 0.20% | 3.85 ± 0.26% | 10 fb⁻¹ | 5,348 ± 245 ± 126 |
+| 9 × 275, high acceptance | 27.27 ± 1.21 | 4.02 ± 0.26% | 4.05 ± 0.22% | 2.5 fb⁻¹ | 2,752 ± 117 ± 123 |
+
+The σ errors are numerical integration errors. The yield errors are finite
+detector-template statistics and numerical integration, respectively. The
+identical-electron model uncertainty is unquantified. A few high-weight
+events contribute substantially to the template errors.
+
+![Reconstructed dielectron mass distribution with conditional BH normalization](plots/bh-pilot-9x275.png)
+
+At 9 × 275, the reference signal contributes 141.6 selected events over
+8–12 GeV. The table integrates the nearest 50 MeV bins to the fitted state mean
+± two signal-core widths. Each signal entry is the contribution of that state.
+The quoted BH error in each window is from the finite detector template.
+
+| State | Reconstructed mass window (GeV) | Signal from that state | Benchmark BH |
+|---|---:|---:|---:|
+| Υ(1S) | 9.35–9.55 | 63.6 | 190 ± 54 |
+| Υ(2S) | 9.90–10.15 | 19.5 | 159 ± 16 |
+| Υ(3S) | 10.20–10.50 | 17.0 | 214 ± 37 |
+
+Replay the high-acceptance plot from the four [saved per-helicity templates](../analysis/data/bh_pilot)
+with the following commands. The signal curves show the rematched simulation
+bin contents. The signal-only fit sets the counting windows. The comparison
+adds the continuum at histogram level.
+
+```bash
+mkdir -p work/bh
+python3 upsilon.py background project analysis/data/bh_pilot/9x275-hiacc_{hminus,hplus}.json \
+  --generator-benchmark --lumi 2.5 --figure28 --output work/bh/pilot.json
+python3 upsilon.py background plot work/bh/pilot.json --output work/bh/pilot.png
+```
+
+## Samples and reconstruction
+
+| Detector setting | Generator beam energies (GeV) | Helicity streams | RECO files |
+|---|---|---|---:|
+| `9x130` | 9 × 130 | hminus, hplus | 1,000 each |
+| `9x275-hiacc` | 9 × 275, high acceptance | hminus, hplus | 1,000 each |
+| `9x275-hidiv` | 9 × 275, high divergence | hminus, hplus | 1,000 each |
+
+Each file has 1,000 events. At 9 × 275 the two optics settings process the same
+underlying generator events for a given helicity. Choose one optics setting.
+The first 1,000 events in each stream confirm identical truth pair masses and
+generator weights across these two optics. [File inventory and listing commands](../inputs/README.md)
+
+The RNTuple adapter applies the full-calorimeter Yee electron ID with native
+December track–cluster associations. Both central tracks must pass E/p and
+isolation. The scattered electron must be reconstructed centrally or in the
+low-Q² tagger. The producer chooses the opposite-sign pair closest to one of the
+three Υ masses when several assignments pass. Apply the same algorithm to the
+continuum because its choice of pair can affect the shape under the peaks.
+
+The reconstructed mass range is 8–12 GeV, the longitudinal balance cut is
+|Σ(E−p_z)−18| ≤ 1.8 GeV, and the W range is 20–70 (20–100) GeV at
+9 × 130 (9 × 275). The optional recoil-proton requirement uses the Roman Pot or
+off-momentum detector. No signal-truth mass or Q² gate enters the background
+selection. These are the analysis cuts for the mass spectrum. The generated
+continuum extends to Q² = 10 GeV². [Yee signal definitions](selections-and-normalization.md)
+
+## Run the continuum analysis
+
+Run from the repository root with Python, NumPy, uproot 5 with RNTuple support,
+awkward 2, and a PyROOT installation supporting RNTuple RDataFrame. The ePIC
+26.12.0 environment matches the detector production. The command below runs a
+small high-acceptance proton-tagged pilot, then writes the per-bin weighted
+fractions and compares shapes with the stored rematched three-state signal.
+
+```bash
+mkdir -p work/bh
+for h in hminus hplus; do
+  python3 upsilon.py background template --setting 9x275-hiacc --helicity "$h" \
+    --selection proton-tagged --max-files 2 --output "work/bh/$h.json"
+done
+python3 upsilon.py background project work/bh/hminus.json work/bh/hplus.json \
+  --figure28 --output work/bh/shapes.json
+```
+
+Use `--selection inclusive` to drop the recoil tag. Omit `--max-files` for the
+full sample. The producer stages one RECO file at a time over HTTPS.
+`--cache-dir DIR` reads files with the original basenames from local storage.
+Templates record each input URL, generated count and weight moments.
+The Figure 28 comparison accepts proton-tagged 9 × 275 high acceptance, matching
+the stored signal. Other settings produce a continuum template without this flag.
+
+## Event weights and absolute normalization
+
+EpIC stores two quantities in different places. For individual events it writes
+the relative TFoam weight to the HepMC `GenCrossSection` slot. This survives in
+the RECO event's `GPStringKeys` / `GPStringValues`. Its first numeric value
+varies between events. The ROOT `EventHeader.weight` is unity throughout the
+pilot. In the first 9 × 130 hminus chunk, 105 of 1,000 TFoam weights exceeded
+one, the largest was 15.52, and their sum was 1,146.73. For a complete original
+EpIC run the integrated cross section and integration error are separate
+run attributes reported in nb. [EpIC writer at v1.1.8](https://github.com/pawelsznajder/epic/blob/a57dc34c4de6efaf4688ac79f708fad9ac2e988f/src/modules/writer/WriterHepMC3.cpp)
+
+For an unpolarized beam, the number in reconstructed mass bin $i$ is
+
+$$
+ B_i = 1000 L_{\rm fb^{-1}} \sum_{h=+,-} \frac{1}{2}\,\sigma_{h,{\rm pb}}\,
+ \frac{\sum_{j\in i,h}w_j}{\sum_{j\in {\rm generated},h}w_j}.
+$$
+
+Use the denominator for the files actually processed, including every failed
+reconstruction. The helicity runs share the luminosity equally. The generator
+already includes production of the electron pair. The JSON gives each helicity's
+integration error as a coherent one-sigma bin shift and reports a separate
+finite-template MC error on the ratio. A bin with zero pilot entries has no
+estimated variance from this plug-in calculation and supplies no upper limit.
+
+**Original production integrals.** If the two original pre-afterburner EpIC
+HepMC3 ASCII files are available, audit them and pass both records to the
+projector. The audit checks the generated pair-mass interval, final state, beam energy,
+helicity, completeness and event weights. The projection matches the per-chunk
+weight sums and squared-weight sums to the detector files before accepting the
+rate. The conversion from nb to pb happens once in the audit.
+
+```bash
+for h in hminus hplus; do
+  python3 upsilon.py background audit "9x275_ddvcs_ee_bhonly_$h.hepmc" \
+    --energy 9x275 --helicity "$h" > "work/bh/run-$h.json"
+done
+python3 upsilon.py background project work/bh/hminus.json work/bh/hplus.json \
+  --generator work/bh/run-hminus.json --generator work/bh/run-hplus.json \
+  --figure28 --lumi 2.5 --output work/bh/production.json
+```
+
+**Independent generator benchmark.** The high-mass production request gives
+four steering cards and event counts. It supplies no integrated production
+values. The public stock EpIC v1.1.8 rejects this same-lepton final state. An
+independent integration with that check lifted is available for studying the
+consequences of the generator model. Invoke it explicitly. The output records
+its assumptions and table checksum. [Integration details and seed checks](bh-generator-benchmark.md)
+
+```bash
+python3 upsilon.py background project work/bh/hminus.json work/bh/hplus.json \
+  --generator-benchmark --lumi 2.5 --figure28 --output work/bh/benchmark.json
+python3 upsilon.py background plot work/bh/benchmark.json --output work/bh/benchmark.png
+```
+
+## What can calibrate this rate?
+
+- The public lower-mass EpIC cards and logs carry the same beam and helicity
+  names. Their Q′² range is 2–18 GeV², disjoint from the required
+  64–196 GeV². Scaling those integrals by the ratio of mass-window widths
+  would miss the kinematic dependence of the BH amplitude. [Production cards and logs](https://github.com/eic/DDVCSdataset/tree/59bcfea10c5974b2e6dbb0466056051e81c0cf17)
+- Deja et al., Table II, give 3.9 and 4.7 pb at 5 × 41 and 10 × 100 GeV for
+  muon pairs. Their integrals include BH, DDVCS and interference, with
+  2.25 < Q′² < 9 GeV² and cuts suppressing the BH contribution. Those rates
+  describe a different observable. [Phys. Rev. D 107, 094035](https://arxiv.org/abs/2303.13668)
+- In e⁻p → e⁻p e⁻e⁺, exchanging the two final-state electrons changes
+  the amplitude. The physical BH rate includes direct and exchange diagrams
+  and their interference for a specified pair assignment. EpIC issue 33
+  flags a possible combinatorial factor of two. It gives no verified global
+  rescaling. The original production integral would normalize the generated
+  sample. Validating its physical rate also requires establishing the generator's
+  exchange convention. [EpIC issue 33](https://github.com/pawelsznajder/epic/issues/33) · [Heller, Keil & Vanderhaeghen, Eqs. 9–12](https://arxiv.org/abs/2108.02088)
+- ZEUS normalized the simulated BH continuum to the 5–9 and 10.7–15 GeV
+  dimuon sidebands in HERA data. This is a precedent for a data-driven check
+  when ep dielectron data become available. [ZEUS, Sec. 6](https://arxiv.org/abs/0903.4205)
+
+### Identical-electron assignment check
+
+Using the head-on truth collection in chunk 0000 from each sample, we exchanged
+the scattered electron and the negative daughter of the timelike photon. We
+then reapplied the generated mass, Q², t, y, xB and decay-angle cuts. At
+9 × 130 the alternative assignment passed for 100 of 1,000 hminus events
+and 99 of 1,000 hplus events, or 10.66% and 10.93% of the respective
+generator weights. At 9 × 275 the counts were 76 and 72, or 6.35% and 6.81%.
+Both optics gave the same results. This measures kinematic overlap. Computing
+the interference requires the two amplitudes.
+[Reproduce the check on RECO files](../analysis/scripts/background/check_pair_assignment.py)

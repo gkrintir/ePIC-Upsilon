@@ -372,10 +372,23 @@ def doctor(repo, settings, name=None):
     return int(failed)
 
 
+BACKGROUND_COMMANDS = {
+    "files": "inputs/list_bh_files.py",
+    "template": "production/bh_template.py",
+    "audit": "analysis/scripts/background/read_epic_run.py",
+    "project": "analysis/scripts/background/project_bh.py",
+    "plot": "analysis/scripts/background/plot_bh_comparison.py",
+}
+
+
 def parser():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--config',help='Local JSON settings (default configs/local.json or local.example.json)')
     sub=p.add_subparsers(dest='command',required=True)
+    background = sub.add_parser("background", help="Yee Bethe–Heitler continuum")
+    background.add_argument("action", choices=BACKGROUND_COMMANDS)
+    background.add_argument("arguments", nargs=argparse.REMAINDER,
+                            help="pass --help after the action for its options")
     for name in ('init','doctor','analysis','reopt','status'):
         s=sub.add_parser(name)
         s.add_argument('--config',default=argparse.SUPPRESS,help='Local JSON settings')
@@ -406,6 +419,9 @@ def parser():
 def main(argv=None, repo=None):
     args=parser().parse_args(argv)
     repo=Path(repo or REPO).resolve()
+    if args.command == "background":
+        script = repo / BACKGROUND_COMMANDS[args.action]
+        return subprocess.call([sys.executable, str(script), *args.arguments])
     try:
         settings=read_settings(repo,args.config)
         if args.command=='init':

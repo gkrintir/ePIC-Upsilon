@@ -1,0 +1,180 @@
+{
+  "status": "conditional-generator-benchmark",
+  "process": "ep_elastic_bh_ee",
+  "unit": "pb",
+  "samples": {
+    "9x130": {
+      "hminus": {
+        "cross_section_pb": 15.0584433496,
+        "integration_uncertainty_pb": 0.515556683287,
+        "propagated_mc_se_pb": 0.288967703139,
+        "between_seed_se_pb": 0.515556683287
+      },
+      "hplus": {
+        "cross_section_pb": 14.8169885436,
+        "integration_uncertainty_pb": 0.481256842278,
+        "propagated_mc_se_pb": 0.481256842278,
+        "between_seed_se_pb": 0.442535579971
+      }
+    },
+    "9x275": {
+      "hminus": {
+        "cross_section_pb": 25.5883724838,
+        "integration_uncertainty_pb": 0.743089916877,
+        "propagated_mc_se_pb": 0.42184997423,
+        "between_seed_se_pb": 0.743089916877
+      },
+      "hplus": {
+        "cross_section_pb": 28.9489089415,
+        "integration_uncertainty_pb": 2.31118568052,
+        "propagated_mc_se_pb": 2.31118568052,
+        "between_seed_se_pb": 1.81710558339
+      }
+    }
+  },
+  "runs": [
+    {
+      "energy": "9x130",
+      "helicity": "hminus",
+      "seed": 141421,
+      "n_generated": 250000,
+      "cross_section_pb": 16.1104258823,
+      "integration_uncertainty_pb": 0.80176748005
+    },
+    {
+      "energy": "9x130",
+      "helicity": "hminus",
+      "seed": 161803,
+      "n_generated": 250000,
+      "cross_section_pb": 14.7767085891,
+      "integration_uncertainty_pb": 0.437099532536
+    },
+    {
+      "energy": "9x130",
+      "helicity": "hminus",
+      "seed": 57721,
+      "n_generated": 250000,
+      "cross_section_pb": 13.7494954044,
+      "integration_uncertainty_pb": 0.226833189848
+    },
+    {
+      "energy": "9x130",
+      "helicity": "hminus",
+      "seed": 69314,
+      "n_generated": 250000,
+      "cross_section_pb": 15.5971435226,
+      "integration_uncertainty_pb": 0.67133966507
+    },
+    {
+      "energy": "9x130",
+      "helicity": "hplus",
+      "seed": 143421,
+      "n_generated": 250000,
+      "cross_section_pb": 16.1427550196,
+      "integration_uncertainty_pb": 1.72362154287
+    },
+    {
+      "energy": "9x130",
+      "helicity": "hplus",
+      "seed": 163803,
+      "n_generated": 250000,
+      "cross_section_pb": 14.3122262875,
+      "integration_uncertainty_pb": 0.562624325574
+    },
+    {
+      "energy": "9x130",
+      "helicity": "hplus",
+      "seed": 59721,
+      "n_generated": 250000,
+      "cross_section_pb": 14.3893512948,
+      "integration_uncertainty_pb": 0.311005265828
+    },
+    {
+      "energy": "9x130",
+      "helicity": "hplus",
+      "seed": 71314,
+      "n_generated": 250000,
+      "cross_section_pb": 14.4236215726,
+      "integration_uncertainty_pb": 0.567087948801
+    },
+    {
+      "energy": "9x275",
+      "helicity": "hminus",
+      "seed": 145421,
+      "n_generated": 250000,
+      "cross_section_pb": 24.1750748471,
+      "integration_uncertainty_pb": 0.562451119286
+    },
+    {
+      "energy": "9x275",
+      "helicity": "hminus",
+      "seed": 165803,
+      "n_generated": 250000,
+      "cross_section_pb": 27.6848215447,
+      "integration_uncertainty_pb": 1.344493017
+    },
+    {
+      "energy": "9x275",
+      "helicity": "hminus",
+      "seed": 61721,
+      "n_generated": 250000,
+      "cross_section_pb": 25.2338606607,
+      "integration_uncertainty_pb": 0.483575722475
+    },
+    {
+      "energy": "9x275",
+      "helicity": "hminus",
+      "seed": 73314,
+      "n_generated": 250000,
+      "cross_section_pb": 25.2597328829,
+      "integration_uncertainty_pb": 0.699614321189
+    },
+    {
+      "energy": "9x275",
+      "helicity": "hplus",
+      "seed": 147421,
+      "n_generated": 250000,
+      "cross_section_pb": 26.4789664725,
+      "integration_uncertainty_pb": 1.35328233727
+    },
+    {
+      "energy": "9x275",
+      "helicity": "hplus",
+      "seed": 167803,
+      "n_generated": 250000,
+      "cross_section_pb": 29.2180842731,
+      "integration_uncertainty_pb": 4.9673501473
+    },
+    {
+      "energy": "9x275",
+      "helicity": "hplus",
+      "seed": 63721,
+      "n_generated": 250000,
+      "cross_section_pb": 33.9880558478,
+      "integration_uncertainty_pb": 7.65068542442
+    },
+    {
+      "energy": "9x275",
+      "helicity": "hplus",
+      "seed": 75314,
+      "n_generated": 250000,
+      "cross_section_pb": 26.1105291727,
+      "integration_uncertainty_pb": 0.652947137075
+    }
+  ],
+  "source": "docs/bh-generator-benchmark.md",
+  "epic_commit": "a57dc34c4de6efaf4688ac79f708fad9ac2e988f",
+  "partons_commit": "1ad0b7d3bf62328f564c4ded06793e5feed00d4f",
+  "image_amd64": "partons/epic@sha256:0dd4ee21d5865c8c5fb2dc46367679b762645d2574fcbbf82566114d8027a4af",
+  "source_card_sha256": {
+    "9x130_ddvcs_ee_bhonly_hminus": "3e1999a838093603713d37fa0379a009ae804efff553d3ab687c666af7cd59d9",
+    "9x130_ddvcs_ee_bhonly_hplus": "bbc6a3aa0ea4bd071c659df088a7abec5105f6f2e8ebe3dde0f2a32d6d4addff",
+    "9x275_ddvcs_ee_bhonly_hminus": "5c826d9fe34502bc6c988bf117d9c2a52c925c7465e6a6344204eb46ae053246",
+    "9x275_ddvcs_ee_bhonly_hplus": "dd50055ec9f71f8f7bf1707c9ee210ab784dd067076eed19497a40d114f14f9e"
+  },
+  "assumptions": [
+    "EpIC 1.1.8, with only the DDVCSKinematicModule same-species guard removed.",
+    "Model treats the two final-state electrons as labeled. Identical-particle and production-model uncertainty are unquantified.",
+    "Arithmetic mean of four independent equal-statistics integrations per helicity. The assigned MC error is the larger of the propagated FOAM standard error and the empirical standard error of the mean."
+  ]
+}
