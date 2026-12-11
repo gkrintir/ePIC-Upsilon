@@ -1,0 +1,287 @@
+# Full Υ → e⁺e⁻ reanalysis with the Bethe–Heitler continuum
+
+This document records the complete reanalysis of the rematched EICrecon `#3011`
+exclusive $\Upsilon(1\text{S}, 2\text{S}, 3\text{S}) \to e^{+}e^{-}$ projections
+with the full 4,000-file (`4,000,000`-event) public ePIC December Bethe–Heitler
+(BH) dielectron continuum ($e^{-}p \to e^{-}p\,e^{+}e^{-}$, generated
+$8 < M_{ee} < 14\text{ GeV}$) included across both beam energies (`9×130` and
+`9×275-hiacc`) and both analysis selections (`proton-tagged` and `inclusive`).
+
+All signal-only baseline outputs and source snapshots remain untouched for
+direct side-by-side comparison. Compact full-sample BH templates are stored in
+[`analysis/data/bh_full/`](../analysis/data/bh_full), deterministic numerical
+outputs in [`analysis/data/bh_yee_results/`](../analysis/data/bh_yee_results/bh_continuum_summary.json),
+and rendered figures in `docs/plots/*-signal-plus-bh.png`. For the generator
+cross-section conventions and identical-electron assignment checks, see
+[Bethe–Heitler continuum under the Υ dielectron peaks](bh-continuum.md) and
+[BH generator benchmark](bh-generator-benchmark.md).
+
+---
+
+## 1. Full 4,000-file BH continuum scan and heavy-tailed TFoam weight audit
+
+All `1,000` RECO RNTuple chunks (`1,000,000` generated events) per helicity
+(`hminus`, `hplus`) at `9×130` and `9×275-hiacc` were processed with
+[`production/bh_kinematics.py`](../production/bh_kinematics.py) and the C++17
+event selector [`production/bh_full_kinematics.cpp`](../production/bh_full_kinematics.cpp)
+using identical full-calorimeter Yee electron identification, central or low-$Q^2$
+tagger scattered-electron tagging, $|(E - p_z)_{\text{tot}} - 18| \le 1.8\text{ GeV}$,
+$W_{\gamma p} \in [20, 70]\text{ GeV}$ (`9×130`) or $[20, 100]\text{ GeV}$
+(`9×275`), reconstructed $m_{e^{+}e^{-}} \in [8, 12]\text{ GeV}$, and optional
+Roman Pot / OMD recoil-proton tagging ([Yee selections](selections-and-normalization.md)).
+
+Normalized to the conditional EpIC v1.1.8 generator benchmark
+($\sigma_{\text{unpol}} = 14.94 \pm 0.35\text{ pb}$ at `9×130` and
+$27.27 \pm 1.21\text{ pb}$ at `9×275`, equal luminosity per helicity), the
+full-sample acceptances and expected BH continuum yields in $8 \le m_{e^{+}e^{-}} \le 12\text{ GeV}$
+([`bh_continuum_summary.json`](../analysis/data/bh_yee_results/bh_continuum_summary.json))
+are:
+
+| Scenario | Selection | $\mathcal{L}$ ($\text{fb}^{-1}$) | Raw selected BH events | `hminus` weighted acc. | `hplus` weighted acc. | Expected BH ($8$–$12\text{ GeV}$) | 20-file pilot BH ($8$–$12\text{ GeV}$) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `9×275` paper | Proton-tagged | 2.5 | 82,906 / 2,000,000 | $4.549 \pm 0.914\%$ | $3.350 \pm 0.128\%$ | $2,667.3 \pm 296.0\text{ (MC)} \pm 105.6\text{ (int)}$ | $2,752.2 \pm 116.6\text{ (MC)}$ |
+| `9×130` early | Proton-tagged | 1.0 | 86,887 / 2,000,000 | $3.441 \pm 0.339\%$ | $4.135 \pm 0.302\%$ | $565.4 \pm 34.0\text{ (MC)} \pm 13.3\text{ (int)}$ | $534.8 \pm 24.5\text{ (MC)}$ |
+| `9×130` high-$\mathcal{L}$ | Proton-tagged | 10.0 | 86,887 / 2,000,000 | $3.441 \pm 0.339\%$ | $4.135 \pm 0.302\%$ | $5,654.3 \pm 339.7\text{ (MC)} \pm 133.3\text{ (int)}$ | $5,348.0 \pm 244.7\text{ (MC)}$ |
+| `9×275` inclusive | Inclusive | 10.0 | 209,725 / 2,000,000 | $9.395 \pm 0.882\%$ | $7.951 \pm 0.289\%$ | $23,527.8 \pm 1,202.8\text{ (MC)} \pm 982.8\text{ (int)}$ | — |
+| `9×130` inclusive | Inclusive | 10.0 | 249,158 / 2,000,000 | $9.623 \pm 0.989\%$ | $10.277 \pm 0.346\%$ | $14,859.3 \pm 787.7\text{ (MC)} \pm 350.3\text{ (int)}$ | — |
+
+### Heavy-tailed EpIC `TFoam` weight audit
+
+Across all `4,000,000` generated events, 99.9% of selected candidates carry
+moderate `TFoam` relative weights (`median = 1.000`, 99th percentile
+`2.12–3.08`, 99.9th percentile `13.7–23.3`), so the central full-sample BH
+yields agree with the 20-file (`80,000`-event) pilot within $3.1\%$ at `9×275`
+and $5.7\%$ at `9×130`. However, $\mathcal{O}(10^{-6})$ of events populate
+under-refined `TFoam` grid cells with large weights:
+
+| Stream (`1,000` files each) | Generated $\sum w$ | Generated $\sum w^2$ | Candidate $w_{0.99}$ | Candidate $w_{0.999}$ | Max candidate $w$ | Max-weight location |
+|---|---:|---:|---:|---:|---:|---|
+| `9x130_hminus` | $1.5866 \times 10^6$ | $2.247 \times 10^{10}$ | 2.98 | 20.58 | 6,590.77 | Chunk `0889`, $m = 11.703\text{ GeV}$ (untagged) |
+| `9x130_hplus` | $1.4690 \times 10^6$ | $7.958 \times 10^8$ | 3.08 | 23.29 | 3,917.75 | Chunk `0192`, $m = 10.493\text{ GeV}$ (tagged) |
+| `9x275-hiacc_hminus` | $1.4003 \times 10^6$ | $8.299 \times 10^8$ | 2.12 | 15.85 | 13,191.35 | Chunk `0090`, $m = 10.558\text{ GeV}$ (tagged) |
+| `9x275-hiacc_hplus` | $1.4361 \times 10^6$ | $2.570 \times 10^9$ | 2.27 | 13.67 | 514.96 | Chunk `0782`, $m = 8.274\text{ GeV}$ (untagged) |
+
+None of these $w > 10^3$ outliers occurred in chunks `0000`–`0019`, which is
+why the 20-file pilot plug-in $\sum w^2$ error underestimated the true
+heavy-tailed `TFoam` variance. Real experimental data consist of unit-weight
+Poisson counts drawn from the smooth physical BH cross section; consequently,
+simultaneous mass fits to the raw MC template must weight each bin by its
+combined data-plus-MC variance rather than treating single-event `TFoam` spikes
+as $15\sigma$ data excesses.
+
+---
+
+## 2. Simultaneous 3-DSCB + continuum mass fits (8–12 GeV)
+
+[`analysis/scripts/background/mass_fit_bh.py`](../analysis/scripts/background/mass_fit_bh.py)
+fits the 80-bin ($50\text{ MeV}$) reconstructed dielectron mass spectrum
+simultaneously for:
+
+- Floating signal yields $N_{\Upsilon(1\text{S})}, N_{\Upsilon(2\text{S})}, N_{\Upsilon(3\text{S})} \ge 0$
+  with single-state double-sided Crystal Ball (DSCB) tail parameters fixed to
+  the full-sample rematched calibrations, plus a floating common mass offset
+  $\Delta m \in [-40, +40]\text{ MeV}$ and common core-width scale
+  $s_\sigma \in [0.70, 1.40]$.
+- Floating continuum yield $N_{\text{bkg}} \ge 0$ and shape parameters under
+  three continuum models:
+  1. **`exp_quadratic` (primary)**:
+     $p_{\text{bkg}}(m) \propto \exp\!\left[b_1 (m - 10) + b_2 (m - 10)^2\right]$,
+     which captures the negative log-curvature ($b_2 \approx -0.10$ to $-0.19\text{ GeV}^{-2}$)
+     induced by detector acceptance turn-on near $8.0$–$8.3\text{ GeV}$.
+  2. **`exp_linear` (shape cross-check)**: single-slope exponential ($b_2 \equiv 0$).
+  3. **`mc_template` (closure cross-check)**: exact MC continuum shape with
+     floating normalization $N_{\text{bkg}}$.
+- Two-step Bohm–Zech / Barlow–Beeston-lite per-bin variance weights
+  $w_i = \mu_i / (\mu_i + \sigma_{\text{MC},i}^2)$ on the full unclipped
+  1,000-file templates, with $\Delta D = 1$ asymmetric profile-likelihood
+  intervals (`TWO_SIDED` or zero-bounded `LOWER_AT_ZERO`) and 400 unit-weight
+  Poisson pseudo-experiments drawn from the smooth continuum expectation
+  ([`mass_fits_with_bh.json`](../analysis/data/bh_yee_results/mass_fits_with_bh.json)).
+
+![Paper Figure 28 configuration with full Bethe–Heitler continuum](plots/figure28-signal-plus-bh.png)
+
+### Nominal (`1.0 × σ_BH`) and `0.5 × σ_BH` mass-fit yields vs signal-only baseline
+
+| Scenario | Model / BH scale | True $(N_{1\text{S}}, N_{2\text{S}}, N_{3\text{S}})$ | Expected BH | Fitted $N_{1\text{S}}$ (`68%` PL) | Fitted $N_{2\text{S}}$ (`68%` PL) | Fitted $N_{3\text{S}}$ (`68%` PL) | $\sigma_{\text{core},1\text{S}}$ (MeV) |
+|---|---|---|---:|---|---|---|---:|
+| `9×275` tagged, $2.5\text{ fb}^{-1}$ | Signal-only baseline | $(91.6,\,27.3,\,22.7)$ | 0 | $91.8\ [82.3,\,101.9]$ | $27.1\ [21.4,\,33.6]$ | $22.7\ [17.7,\,28.5]$ | 54.4 |
+| `9×275` tagged, $2.5\text{ fb}^{-1}$ | `exp_quadratic`, $1.0\times\sigma_{\text{BH}}$ | $(91.6,\,27.3,\,22.7)$ | 2,667.3 | $101.0\ [67.9,\,140.6]$ | $30.6\ [8.8,\,57.3]$ | $20.0\ [0.6,\,44.6]$ | 60.7 |
+| `9×275` tagged, $2.5\text{ fb}^{-1}$ | `exp_quadratic`, $0.5\times\sigma_{\text{BH}}$ | $(91.6,\,27.3,\,22.7)$ | 1,333.7 | $97.0\ [72.8,\,125.4]$ | $29.2\ [13.7,\,47.3]$ | $21.4\ [7.3,\,38.4]$ | 57.6 |
+| `9×275` tagged, $2.5\text{ fb}^{-1}$ | `mc_template`, $1.0\times\sigma_{\text{BH}}$ | $(91.6,\,27.3,\,22.7)$ | 2,667.3 | $92.0\ [67.7,\,119.7]$ | $27.3\ [10.6,\,46.3]$ | $22.8\ [7.0,\,41.1]$ | 54.9 |
+| `9×130` tagged, $1.0\text{ fb}^{-1}$ | Signal-only baseline | $(14.9,\,4.4,\,3.6)$ | 0 | $14.9\ [11.3,\,19.2]$ | $4.3\ [2.3,\,7.1]$ | $3.6\ [1.8,\,6.1]$ | 55.0 |
+| `9×130` tagged, $1.0\text{ fb}^{-1}$ | `exp_quadratic`, $1.0\times\sigma_{\text{BH}}$ | $(14.9,\,4.4,\,3.6)$ | 565.4 | $12.6\ [4.5,\,28.1]$ | $2.1\ [0.0,\,11.0]^*$ | $6.8\ [0.0,\,16.7]^*$ | 38.9 |
+| `9×130` tagged, $1.0\text{ fb}^{-1}$ | `exp_quadratic`, $0.5\times\sigma_{\text{BH}}$ | $(14.9,\,4.4,\,3.6)$ | 282.7 | $13.7\ [6.2,\,25.2]$ | $2.9\ [0.0,\,10.0]^*$ | $5.3\ [0.0,\,13.0]^*$ | 46.7 |
+| `9×130` tagged, $10.0\text{ fb}^{-1}$ | Signal-only baseline | $(148.6,\,43.8,\,35.7)$ | 0 | $149.0\ [136.9,\,161.8]$ | $43.3\ [36.1,\,51.3]$ | $35.8\ [29.4,\,42.9]$ | 55.0 |
+| `9×130` tagged, $10.0\text{ fb}^{-1}$ | `exp_quadratic`, $1.0\times\sigma_{\text{BH}}$ | $(148.6,\,43.8,\,35.7)$ | 5,654.3 | $173.2\ [118.1,\,233.5]$ | $39.8\ [7.8,\,78.3]$ | $35.5\ [0.0,\,76.3]^*$ | 65.8 |
+| `9×130` tagged, $10.0\text{ fb}^{-1}$ | `exp_quadratic`, $0.5\times\sigma_{\text{BH}}$ | $(148.6,\,43.8,\,35.7)$ | 2,827.1 | $154.9\ [119.5,\,194.4]$ | $37.7\ [17.2,\,61.4]$ | $43.5\ [19.2,\,69.7]$ | 55.7 |
+| `9×275` inclusive, $10.0\text{ fb}^{-1}$ | Signal-only baseline | $(556.6,\,166.8,\,137.9)$ | 0 | $558.1\ [534.2,\,582.6]$ | $165.1\ [150.5,\,180.4]$ | $138.1\ [125.2,\,151.9]$ | 54.7 |
+| `9×275` inclusive, $10.0\text{ fb}^{-1}$ | `exp_quadratic`, $1.0\times\sigma_{\text{BH}}$ | $(556.6,\,166.8,\,137.9)$ | 23,527.8 | $549.3\ [431.2,\,681.9]$ | $142.9\ [74.6,\,218.8]$ | $98.3\ [37.6,\,167.1]$ | 59.4 |
+| `9×275` inclusive, $10.0\text{ fb}^{-1}$ | `exp_quadratic`, $0.5\times\sigma_{\text{BH}}$ | $(556.6,\,166.8,\,137.9)$ | 11,763.9 | $548.9\ [470.3,\,634.2]$ | $151.9\ [105.1,\,202.9]$ | $115.4\ [73.0,\,162.1]$ | 56.2 |
+| `9×130` inclusive, $10.0\text{ fb}^{-1}$ | Signal-only baseline | $(361.2,\,107.6,\,87.6)$ | 0 | $362.3\ [343.1,\,382.0]$ | $106.5\ [95.0,\,118.8]$ | $87.6\ [77.5,\,98.5]$ | 54.7 |
+| `9×130` inclusive, $10.0\text{ fb}^{-1}$ | `exp_quadratic`, $1.0\times\sigma_{\text{BH}}$ | $(361.2,\,107.6,\,87.6)$ | 14,859.3 | $388.1\ [303.1,\,483.7]$ | $75.1\ [27.5,\,129.5]$ | $112.8\ [56.2,\,172.9]$ | 54.0 |
+| `9×130` inclusive, $10.0\text{ fb}^{-1}$ | `exp_quadratic`, $0.5\times\sigma_{\text{BH}}$ | $(361.2,\,107.6,\,87.6)$ | 7,429.7 | $367.3\ [310.5,\,429.0]$ | $86.2\ [52.7,\,123.2]$ | $101.6\ [65.1,\,141.0]$ | 53.4 |
+
+$^*$Zero-bounded (`LOWER_AT_ZERO`) profile-likelihood interval; all unstarred entries are `TWO_SIDED`.
+
+**Continuum shape finding:** Single-slope `exp_linear` ($b_2 \equiv 0$) bows
+under the mid-mass $9.3$–$10.5\text{ GeV}$ spectrum because detector acceptance
+turn-on near $8.0$–$8.3\text{ GeV}$ induces negative log-curvature
+($b_2 = -0.10$ to $-0.19\text{ GeV}^{-2}$), pushing $s_\sigma$ to its upper
+bound ($1.34$–$1.40$) and biasing $N_{1\text{S}}$ upward by $+30\%$ to $+50\%$
+(e.g. $845.3$ vs $556.6$ in `9×275` inclusive $10\text{ fb}^{-1}$, deviance
+$81.1$ vs $57.5$). Including quadratic log-curvature (`exp_quadratic`) removes
+this bias across all five scenarios.
+
+### 400-toy unit-weight Poisson pseudo-experiment validation (`exp_quadratic`, `1.0 × σ_BH`)
+
+| Scenario | $\Upsilon(1\text{S})$ bias / SD | $\Upsilon(1\text{S})$ 68% PL coverage | $\Upsilon(2\text{S})$ bias / SD | $\Upsilon(2\text{S})$ 68% PL coverage | $\Upsilon(3\text{S})$ bias / SD | $\Upsilon(3\text{S})$ 68% PL coverage |
+|---|---:|---:|---:|---:|---:|---:|
+| `9×275` tagged, $2.5\text{ fb}^{-1}$ | $+0.080$ | $0.723 \pm 0.022$ | $+0.119$ | $0.715 \pm 0.023$ | $+0.080$ | $0.690 \pm 0.023$ |
+| `9×130` tagged, $1.0\text{ fb}^{-1}$ | $+0.303$ | $0.738 \pm 0.022$ | $+0.289$ | $0.725 \pm 0.022$ | $+0.330$ | $0.743 \pm 0.022$ |
+| `9×130` tagged, $10.0\text{ fb}^{-1}$ | $+0.147$ | $0.705 \pm 0.023$ | $+0.039$ | $0.688 \pm 0.023$ | $+0.105$ | $0.698 \pm 0.023$ |
+| `9×275` inclusive, $10.0\text{ fb}^{-1}$ | $+0.063$ | $0.655 \pm 0.024$ | $-0.001$ | $0.660 \pm 0.024$ | $+0.083$ | $0.690 \pm 0.023$ |
+| `9×130` inclusive, $10.0\text{ fb}^{-1}$ | $+0.069$ | $0.728 \pm 0.022$ | $+0.110$ | $0.735 \pm 0.022$ | $+0.148$ | $0.645 \pm 0.024$ |
+
+All 400 toys converge (`0.0%` failed fits) with profile-likelihood coverage
+consistent with the nominal $0.683$ target and $|\text{bias}|/\text{SD} \le 0.15$
+at every $2.5$ and $10\text{ fb}^{-1}$ working point.
+
+---
+
+## 3. Background-aware proton-tagged differential extraction (`pT²`, `|t|`, `W`, `y`)
+
+[`analysis/scripts/background/differential_bh.py`](../analysis/scripts/background/differential_bh.py)
+extends the reconstructed Poisson forward model of the adaptive binning and
+unfolding pipeline ([Validation](validation.md)) to include both the weighted
+BH continuum $B_{\text{BH}}$ and cross-state $\Upsilon(m\text{S} \neq n\text{S})$
+radiative-tail contamination $B_{\text{cross}}$ inside each state's
+reconstructed mass window:
+
+$$
+\mu_{\text{reco}} = R\,\theta + \mu_{\text{feed-in}} + B_{\text{BH}} + B_{\text{cross}}.
+$$
+
+Every candidate adaptive binning is re-optimized and evaluated with 400 full
+$S + B_{\text{BH}} + B_{\text{cross}}$ Poisson pseudo-experiments, response
+tail/shape closure tests, and coherent $\pm 5\%$ and $\pm 10\%$ BH
+normalization stress shifts
+([`differential_with_bh.json`](../analysis/data/bh_yee_results/differential_with_bh.json),
+[`differential_with_bh_summary.csv`](../analysis/data/bh_yee_results/differential_with_bh_summary.csv)).
+
+![Four-panel proton-tagged differential extraction with Bethe–Heitler continuum](plots/differential-signal-plus-bh.png)
+
+### $\Upsilon(1\text{S})$ $d\sigma_{\gamma p}/dp_T^2$ slope ($0 < p_T^2 < 1\text{ GeV}^2$): `±2σ` vs `±3σ` and BH scale sensitivity
+
+| Run configuration | Window | BH scale | Status | Bins | $S_{1\text{S}}$ in fit | $B_{\text{BH}}$ in fit | $B_{\text{cross}}$ | Fitted $b$ ($\text{GeV}^{-2}$) | $\Delta b$ ($\pm 5\%$ BH) | $\Delta b$ ($\pm 10\%$ BH) |
+|---|---|---:|---|---:|---:|---:|---:|---|---|---|
+| `9×275`, $2.5\text{ fb}^{-1}$ (Paper S-only ref.) | `±3σ` | $0$ (no cross) | `PASS_CONDITIONAL` | 5 | 67.1 | 0.0 | 0.0 | $2.46^{+0.55}_{-0.53}$ | — | — |
+| `9×275`, $2.5\text{ fb}^{-1}$ | `±2σ` | $1.0\times\sigma_{\text{BH}}$ | `PASS_CONDITIONAL` | 5 | 59.1 | 128.2 | 0.85 | $2.43^{+1.03}_{-0.95}$ | $-0.15 / +0.13$ | $-0.32 / +0.25$ |
+| `9×275`, $2.5\text{ fb}^{-1}$ | `±3σ` | $1.0\times\sigma_{\text{BH}}$ | `PASS_CONDITIONAL` | 5 | 67.1 | 234.6 | 1.31 | $2.41^{+1.11}_{-0.98}$ | $-0.16 / +0.12$ | $-0.38 / +0.22$ |
+| `9×275`, $2.5\text{ fb}^{-1}$ | `±2σ` | $0.5\times\sigma_{\text{BH}}$ | `PASS_CONDITIONAL` | 5 | 59.1 | 64.1 | 0.85 | $2.44^{+0.84}_{-0.79}$ | $-0.08 / +0.07$ | $-0.16 / +0.14$ |
+| `9×275`, $2.5\text{ fb}^{-1}$ | `±3σ` | $0.5\times\sigma_{\text{BH}}$ | `PASS_CONDITIONAL` | 5 | 67.1 | 117.3 | 1.31 | $2.42^{+0.87}_{-0.80}$ | $-0.07 / +0.07$ | $-0.16 / +0.12$ |
+| `9×130`, $1.0\text{ fb}^{-1}$ | `±2σ` / `±3σ` | $0.0$–$1.0\times\sigma_{\text{BH}}$ | `NO_FEASIBLE_SLOPE_BINNING` | 0 | ~10.4 | 29–45 | 0.14 | — | — | — |
+| `9×130`, $10.0\text{ fb}^{-1}$ | `±3σ` | $0.0$ (with cross) | `PASS_CONDITIONAL` | 5 | 118.8 | 0.0 | 2.23 | $2.81^{+0.49}_{-0.47}$ | — | — |
+| `9×130`, $10.0\text{ fb}^{-1}$ | `±2σ` | $1.0\times\sigma_{\text{BH}}$ | `PASS_CONDITIONAL` | 5 | 104.3 | 291.9 | 1.44 | $2.83^{+1.03}_{-0.95}$ | $-0.22 / +0.18$ | $-0.50 / +0.34$ |
+| `9×130`, $10.0\text{ fb}^{-1}$ | `±3σ` | $1.0\times\sigma_{\text{BH}}$ | `PASS_CONDITIONAL` | 5 | 118.8 | 444.8 | 2.23 | $2.80^{+1.07}_{-0.96}$ | $-0.28 / +0.22$ | $-0.66 / +0.39$ |
+| `9×130`, $10.0\text{ fb}^{-1}$ | `±2σ` | $0.5\times\sigma_{\text{BH}}$ | `PASS_CONDITIONAL` | 5 | 104.3 | 145.9 | 1.44 | $2.83^{+0.82}_{-0.76}$ | $-0.11 / +0.10$ | $-0.23 / +0.18$ |
+| `9×130`, $10.0\text{ fb}^{-1}$ | `±3σ` | $0.5\times\sigma_{\text{BH}}$ | `PASS_CONDITIONAL` | 5 | 118.8 | 222.4 | 2.23 | $2.80^{+0.82}_{-0.76}$ | $-0.13 / +0.12$ | $-0.29 / +0.22$ |
+
+### Key differential conclusions
+
+1. **$\Upsilon(1\text{S})$ $p_T^2$ slope passes conditional validation with full BH included**
+   at both `9×275` ($2.5\text{ fb}^{-1}$, $b = 2.43^{+1.03}_{-0.95}\text{ GeV}^{-2}$)
+   and `9×130` ($10\text{ fb}^{-1}$, $b = 2.83^{+1.03}_{-0.95}\text{ GeV}^{-2}$).
+   Central slopes agree with the signal-only baselines ($2.46$ and
+   $2.81\text{ GeV}^{-2}$) to within $0.03\text{ GeV}^{-2}$, while profile
+   uncertainties roughly double (`±0.54` → `±0.99 GeV⁻²`) due to Poisson
+   fluctuations of the subtracted continuum.
+2. **`±2σ` outperforms `±3σ` once the continuum is present.** At `9×275`
+   ($1.0\times\sigma_{\text{BH}}$), widening from `±2σ` to `±3σ` adds only
+   $+8.1$ signal events ($+13.6\%$) while adding $+106.4$ BH events ($+83.0\%$),
+   reducing $S/(S+B)$ from $31.4\%$ to $22.1\%$, widening the statistical
+   interval from $^{+1.03}_{-0.95}$ to $^{+1.11}_{-0.98}\text{ GeV}^{-2}$, and
+   enlarging the $\pm 10\%$ BH-subtraction sensitivity from
+   $-0.32/+0.25$ to $-0.38/+0.22\text{ GeV}^{-2}$. The same trend holds at
+   `9×130` ($10\text{ fb}^{-1}$).
+3. **Excited states and other differential observables (`|t|`, `W`, `y`).**
+   With BH included, $\Upsilon(2\text{S})$ and $\Upsilon(3\text{S})$ $p_T^2$
+   slopes either lack a feasible multi-bin grid (`±2σ` at `9×275`) or fail
+   `inference.injected_slope_coverage` (`±3σ` at `9×275` and `9×130`
+   $10\text{ fb}^{-1}$, where $S/B \approx 0.05$–$0.12$ causes frequent
+   zero-boundary truncations), whereas in the signal-only $10\text{ fb}^{-1}$
+   `9×130` baseline excited-state slopes passed conditional validation. As in
+   the signal-only baseline, `|t|` via $p_T^2$ (`9×275` $b_{|t|} \approx 3.39\text{ GeV}^{-2}$,
+   `NOT_VALIDATED`) and unfolded `W` and `y` spectra remain exploratory
+   diagnostics (`inference.injected_spectrum_coverage`). At `9×130`
+   $1\text{ fb}^{-1}$, $S_{1\text{S}} \approx 10$ events in range yields
+   `NO_FEASIBLE_SLOPE_BINNING` for both signal-only and Signal+BH.
+
+---
+
+## 4. Inclusive `10 fb⁻¹` two-energy comparison (`9×130` vs `9×275`, AN Figs. 10–12)
+
+[`analysis/scripts/background/two_energy_bh.py`](../analysis/scripts/background/two_energy_bh.py)
+evaluates the equal-luminosity ($10\text{ fb}^{-1}$) inclusive (`no recoil-proton tag`)
+two-energy comparison across the full $8$–$12\text{ GeV}$ window and inside the
+state-specific `±2σ` and `±3σ` peak windows
+([`two_energy_inclusive_bh.json`](../analysis/data/bh_yee_results/two_energy_inclusive_bh.json)).
+
+![Inclusive 10 fb^-1 two-energy Signal + Bethe–Heitler comparison](plots/two-energy-signal-plus-bh.png)
+
+| Energy ($10\text{ fb}^{-1}$ inclusive) | BH scale | Total $\Upsilon$ ($8$–$12\text{ GeV}$) | Total BH ($8$–$12\text{ GeV}$) | $\Upsilon(1\text{S})$ `±2σ` $S$ vs BH | $\Upsilon(1\text{S})$ `±2σ` $S/(S+B)$ | $\Upsilon(1\text{S})$ `±2σ` $S/\sqrt{S+B}$ | $\Upsilon(1\text{S})$ `±3σ` $S/\sqrt{S+B}$ |
+|---|---:|---:|---:|---|---:|---:|---:|
+| `9×130` | $1.0\times\sigma_{\text{BH}}$ | 557.0 | 14,859.3 | $261.8$ vs $874.2$ | $23.0\%$ | $7.77$ | $7.41$ |
+| `9×275` | $1.0\times\sigma_{\text{BH}}$ | 861.6 | 23,527.8 | $394.1$ vs $1,364.8$ | $22.4\%$ | $9.40$ | $8.72$ |
+| `9×130` | $0.5\times\sigma_{\text{BH}}$ | 557.0 | 7,429.7 | $261.8$ vs $437.1$ | $37.5\%$ | $9.90$ | $9.63$ |
+| `9×275` | $0.5\times\sigma_{\text{BH}}$ | 861.6 | 11,763.9 | $394.1$ vs $682.4$ | $36.6\%$ | $12.01$ | $11.41$ |
+
+For excited states at $10\text{ fb}^{-1}$ inclusive ($1.0\times\sigma_{\text{BH}}$, `±2σ`),
+`9×130` gives $S/\sqrt{S+B} = 2.73$ (`2S`, $75.3$ vs $686.2$) and $2.28$ (`3S`,
+$61.3$ vs $659.3$), increasing at `9×275` to $3.21$ (`2S`, $114.4$ vs $1,157.9$)
+and $2.80$ (`3S`, $94.3$ vs $1,039.6$). Just as in proton-tagged differential
+extraction, `±2σ` maximizes $S/\sqrt{S+B}$ for every state and beam energy.
+Kinematically, the BH continuum peaks more sharply at low dielectron
+$p_{T,e^{+}e^{-}} \approx 0.15$–$0.30\text{ GeV}$ than the photoproduced
+$\Upsilon(1\text{S})$ signal ($p_{T,e^{+}e^{-}} \approx 0.40$–$0.45\text{ GeV}$),
+while `9×275` extends the accessible $W_{\gamma p}$ reach from $70\text{ GeV}$
+to $100\text{ GeV}$.
+
+---
+
+## 5. Reproducing the full Signal + Bethe–Heitler analysis
+
+### Fast deterministic figure regeneration (from saved JSON results, no ROOT required)
+
+```bash
+python3 upsilon.py background figures
+```
+
+### Full statistical and unfolding rerun (from rematched signal workspaces and BH candidate caches)
+
+1. Scan all 4,000 public BH RECO RNTuple files over HTTPS byte-range reads (writes
+   the 8 full-sample mass templates to `analysis/data/bh_full/` and candidate
+   kinematics caches to `work/bh_full_candidates/`):
+
+```bash
+for setting in 9x130 9x275-hiacc; do
+  for helicity in hminus hplus; do
+    python3 upsilon.py background kinematics \
+      --setting "$setting" --helicity "$helicity" --workers 8 \
+      --tagged-template "analysis/data/bh_full/${setting}_tagged_${helicity}.json" \
+      --inclusive-template "analysis/data/bh_full/${setting}_inclusive_${helicity}.json" \
+      --candidates-out "work/bh_full_candidates/${setting}_${helicity}.npz"
+  done
+done
+```
+
+2. Run all four analysis stages (`projections`, simultaneous `mass` fits with
+   400 toys, background-aware `differential` reoptimization with 400 toys, and
+   inclusive `two-energy` comparison) and render the figures:
+
+```bash
+python3 upsilon.py background analysis \
+  --tagged-workspace work/workspaces/tagged-rematch \
+  --inclusive-workspace work/workspaces/inclusive-rematch \
+  --diff-workers 2
+python3 upsilon.py background figures
+```
