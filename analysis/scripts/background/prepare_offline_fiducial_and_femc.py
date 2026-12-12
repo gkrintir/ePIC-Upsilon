@@ -43,8 +43,8 @@ from production.bh_template import EDGES, selection_bins
 
 STATES = ("1S", "2S", "3S")
 ENERGIES = ("9x130", "9x275")
-FEMC_SCENARIOS = ("nominal", "remove_outer", "remove_inner")
-FEMC_MODE_CODE = {"nominal": 0, "remove_inner": 1, "remove_outer": 2}
+FEMC_SCENARIOS = ("nominal", "remove_outer", "half_plane", "remove_inner")
+FEMC_MODE_CODE = {"nominal": 0, "remove_inner": 1, "remove_outer": 2, "half_plane": 3}
 
 MIN_DAUGHTER_PT_GEV = 1.8
 MAX_ABS_DETA_EE = 2.8
@@ -125,15 +125,91 @@ def daughter_fiducial_mask(
     return valid & (np.minimum(ep_pt, em_pt) > float(min_pt)) & (np.abs(ep_eta - em_eta) < float(max_abs_deta))
 
 
+def half_plane_survival_prob(
+    eplus_eta: np.ndarray,
+    eminus_eta: np.ndarray,
+    eplus_pt: np.ndarray,
+    eminus_pt: np.ndarray,
+    pair_pt: np.ndarray,
+    *,
+    eta_crack: float = FEMC_BARREL_ENDCAP_TRACK_ETA,
+) -> np.ndarray:
+    """Exact SO(2) azimuthal-isotropy survival probability under a 180-deg fEMC half-plane."""
+    ep_eta = np.asarray(eplus_eta, dtype=float)
+    em_eta = np.asarray(eminus_eta, dtype=float)
+    ep_pt = np.asarray(eplus_pt, dtype=float)
+    em_pt = np.asarray(eminus_pt, dtype=float)
+    p_pt = np.asarray(pair_pt, dtype=float)
+
+    in_p = np.isfinite(ep_eta) & (np.abs(ep_eta) < 900.0) & (ep_eta >= float(eta_crack))
+    in_m = np.isfinite(em_eta) & (np.abs(em_eta) < 900.0) & (em_eta >= float(eta_crack))
+    n0 = (~in_p) & (~in_m)
+    n1 = in_p ^ in_m
+    n2 = in_p & in_m
+
+    valid_pt = np.isfinite(ep_pt) & np.isfinite(em_pt) & np.isfinite(p_pt) & (ep_pt > 0.0) & (em_pt > 0.0)
+    denom = np.where(valid_pt, np.maximum(2.0 * ep_pt * em_pt, 1e-12), 1.0)
+    num = np.where(valid_pt, p_pt ** 2 - ep_pt ** 2 - em_pt ** 2, -1.0)
+    cos_dphi = np.clip(num / denom, -1.0, 1.0)
+    dphi = np.arccos(cos_dphi)
+    p_both = np.where(valid_pt, np.clip((np.pi - dphi) / (2.0 * np.pi), 0.0, 0.5), 0.0)
+
+    prob = np.zeros(ep_eta.shape, dtype=float)
+    prob[n0] = 1.0
+    prob[n1] = 0.5
+    prob[n2] = p_both[n2]
+    return prob
+
+
+def half_plane_azimuthal_mask(
+    eplus_eta: np.ndarray,
+    eminus_eta: np.ndarray,
+    eplus_pt: np.ndarray,
+    eminus_pt: np.ndarray,
+    pair_pt: np.ndarray,
+    *,
+    eta_crack: float = FEMC_BARREL_ENDCAP_TRACK_ETA,
+    seed: int = 20261212,
+) -> np.ndarray:
+    """Deterministic event-level keep_xpos (cos phi > 0) half-plane realization with exact SO(2) marginals."""
+    ep_eta = np.asarray(eplus_eta, dtype=float)
+    em_eta = np.asarray(eminus_eta, dtype=float)
+    ep_pt = np.asarray(eplus_pt, dtype=float)
+    em_pt = np.asarray(eminus_pt, dtype=float)
+    p_pt = np.asarray(pair_pt, dtype=float)
+
+    in_p = np.isfinite(ep_eta) & (np.abs(ep_eta) < 900.0) & (ep_eta >= float(eta_crack))
+    in_m = np.isfinite(em_eta) & (np.abs(em_eta) < 900.0) & (em_eta >= float(eta_crack))
+
+    valid_pt = np.isfinite(ep_pt) & np.isfinite(em_pt) & np.isfinite(p_pt) & (ep_pt > 0.0) & (em_pt > 0.0)
+    denom = np.where(valid_pt, np.maximum(2.0 * ep_pt * em_pt, 1e-12), 1.0)
+    num = np.where(valid_pt, p_pt ** 2 - ep_pt ** 2 - em_pt ** 2, -1.0)
+    dphi = np.arccos(np.clip(num / denom, -1.0, 1.0))
+
+    rng = np.random.default_rng(int(seed))
+    phi_p = rng.uniform(-np.pi, np.pi, size=ep_eta.shape)
+    chirality = np.where(rng.random(size=ep_eta.shape) < 0.5, -1.0, 1.0)
+    phi_m = phi_p + chirality * dphi
+
+    ok_p = (~in_p) | (np.cos(phi_p) > 0.0)
+    ok_m = (~in_m) | (np.cos(phi_m) > 0.0)
+    both_femc_invalid = (in_p & in_m) & (~valid_pt)
+    return ok_p & ok_m & (~both_femc_invalid)
+
+
 def femc_acceptance_mask(
     eplus_eta: np.ndarray,
     eminus_eta: np.ndarray,
     scenario: str,
     *,
+    eplus_pt: np.ndarray | None = None,
+    eminus_pt: np.ndarray | None = None,
+    pair_pt: np.ndarray | None = None,
     eta_crack: float = FEMC_BARREL_ENDCAP_TRACK_ETA,
     eta_split: float = FEMC_SPLIT_TRACK_ETA,
+    half_plane_seed: int = 20261212,
 ) -> np.ndarray:
-    """Offline fEMC acceptance mask for nominal, remove_outer, and remove_inner."""
+    """Offline fEMC acceptance mask for nominal, remove_outer, half_plane, and remove_inner."""
     if scenario not in FEMC_SCENARIOS:
         raise ValueError(f"Unsupported fEMC scenario: {scenario}")
     ep_eta = np.asarray(eplus_eta, dtype=float)
@@ -142,6 +218,18 @@ def femc_acceptance_mask(
         return np.ones(ep_eta.shape, dtype=bool)
     if scenario == "remove_inner":
         return (ep_eta < float(eta_split)) & (em_eta < float(eta_split))
+    if scenario == "half_plane":
+        if eplus_pt is None or eminus_pt is None or pair_pt is None:
+            raise ValueError("half_plane requires eplus_pt, eminus_pt, and pair_pt")
+        return half_plane_azimuthal_mask(
+            ep_eta,
+            em_eta,
+            eplus_pt,
+            eminus_pt,
+            pair_pt,
+            eta_crack=eta_crack,
+            seed=half_plane_seed,
+        )
     # remove_outer: reject if either decay daughter falls in outer fEMC [eta_crack, eta_split)
     in_outer_p = (ep_eta >= float(eta_crack)) & (ep_eta < float(eta_split))
     in_outer_m = (em_eta >= float(eta_crack)) & (em_eta < float(eta_split))
@@ -180,11 +268,20 @@ def prepare_bh_variant(
             ep_eta = arrays["reco_ePlus_eta"]
             em_pt = arrays["reco_decay_eMinus_pT"]
             em_eta = arrays["reco_decay_eMinus_eta"]
+            pair_pt = arrays["reco_pT"]
 
-            keep = femc_acceptance_mask(ep_eta, em_eta, femc_scenario)
-            keep_alt_168 = femc_acceptance_mask(
-                ep_eta, em_eta, femc_scenario, eta_split=FEMC_SPLIT_CLUSTER_ETA
-            )
+            if femc_scenario == "half_plane":
+                p_half = half_plane_survival_prob(ep_eta, em_eta, ep_pt, em_pt, pair_pt)
+                p_half_alt = p_half
+                keep = p_half > 0.0
+                keep_alt_168 = keep.copy()
+            else:
+                p_half = np.ones(ep_eta.shape, dtype=float)
+                p_half_alt = p_half
+                keep = femc_acceptance_mask(ep_eta, em_eta, femc_scenario)
+                keep_alt_168 = femc_acceptance_mask(
+                    ep_eta, em_eta, femc_scenario, eta_split=FEMC_SPLIT_CLUSTER_ETA
+                )
             if fiducial:
                 fid_mask = daughter_fiducial_mask(ep_pt, ep_eta, em_pt, em_eta)
                 keep &= fid_mask
@@ -194,6 +291,9 @@ def prepare_bh_variant(
             for k, v in arrays.items():
                 if k in ("generated_sumw", "generated_sumw2", "n_generated"):
                     filtered[k] = v
+                elif k == "foam_weight" and femc_scenario == "half_plane":
+                    filtered[k] = v[keep] * p_half[keep]
+                    filtered["foam_weight_sq"] = (v[keep] ** 2) * p_half[keep]
                 else:
                     filtered[k] = v[keep]
 
@@ -207,6 +307,8 @@ def prepare_bh_variant(
             epz = filtered["sigma_epz"]
             tagged = filtered["tagged"].astype(bool)
             fw = filtered["foam_weight"]
+            fw_raw_keep = arrays["foam_weight"][keep]
+            ph_keep = p_half[keep]
 
             stream_summary: dict[str, Any] = {
                 "candidates_before": int(len(ep_pt)),
@@ -221,7 +323,9 @@ def prepare_bh_variant(
                 sel = bins >= 0
                 counts = np.bincount(bins[sel], minlength=n_bins).astype(np.int64)
                 sumw = np.bincount(bins[sel], weights=fw[sel], minlength=n_bins).astype(float)
-                sumw2 = np.bincount(bins[sel], weights=fw[sel] ** 2, minlength=n_bins).astype(float)
+                # Exact conditional E[(I_k w_k)^2] = p_half_k * w_k^2 under azimuthal isotropy
+                w2_eff = (fw_raw_keep[sel] ** 2) * ph_keep[sel]
+                sumw2 = np.bincount(bins[sel], weights=w2_eff, minlength=n_bins).astype(float)
 
                 # Sensitivity check with unshifted track_eta = 1.680
                 bins_alt = selection_bins(
@@ -233,7 +337,9 @@ def prepare_bh_variant(
                     sel_mode,
                 )
                 sel_alt = bins_alt >= 0
-                sumw_alt = float(arrays["foam_weight"][keep_alt_168][sel_alt].sum())
+                sumw_alt = float(
+                    (arrays["foam_weight"][keep_alt_168][sel_alt] * p_half_alt[keep_alt_168][sel_alt]).sum()
+                )
 
                 new_tpl = dict(tpl)
                 new_tpl["counts"] = counts.tolist()
@@ -242,8 +348,8 @@ def prepare_bh_variant(
                 dst_tpl_path = tpl_out_dir / f"{setting}_{sel_short}_{h}.json"
                 dst_tpl_path.write_text(json.dumps(new_tpl, allow_nan=False) + "\n")
 
+                neff = float((sumw.sum() ** 2) / max(float(sumw2.sum()), 1e-30)) if len(fw[sel]) else 0.0
                 ws_sel = fw[sel]
-                neff = float((ws_sel.sum() ** 2) / np.dot(ws_sel, ws_sel)) if len(ws_sel) else 0.0
                 stream_summary[sel_short] = {
                     "selected_raw_counts": int(counts.sum()),
                     "selected_sumw": float(sumw.sum()),
@@ -256,7 +362,7 @@ def prepare_bh_variant(
                     "n_eff": neff,
                     "n_eff_fraction": neff / max(int(counts.sum()), 1),
                     "max_over_mean_weight": (
-                        float(ws_sel.max() / ws_sel.mean()) if len(ws_sel) else 0.0
+                        float(ws_sel.max() / ws_sel.mean()) if len(ws_sel) and ws_sel.mean() > 0 else 0.0
                     ),
                 }
             audit[f"{setting}_{h}"] = stream_summary
@@ -289,7 +395,9 @@ def _process_one_signal_tuple(task: tuple[str, str, Path, Path, list[tuple[bool,
     ep_eta = base_arrays["reco_ePlus_eta"]
     em_pt = base_arrays["reco_decay_eMinus_pT"]
     em_eta = base_arrays["reco_decay_eMinus_eta"]
+    pair_pt = base_arrays["reco_pT"]
     has_reco = base_arrays["reco_topology"] > 0
+    hp_seed = 20261212 + 100 * ENERGIES.index(energy) + STATES.index(state)
 
     w_max = 70.0 if energy == "9x130" else 100.0
     proj_lumi_tagged = 1.0 if energy == "9x130" else 2.5
@@ -300,36 +408,75 @@ def _process_one_signal_tuple(task: tuple[str, str, Path, Path, list[tuple[bool,
     prep_script = REPO / "analysis/scripts/validation/prepare_latest_sample.py"
     perf_script = REPO / "analysis/scripts/validation/plot_latest_sample_performance.py"
 
+    m0 = {"1S": 9.46030, "2S": 10.02326, "3S": 10.35520}[state]
+    truth_ok = (
+        np.isfinite(base_arrays["true_mass"])
+        & (np.abs(base_arrays["true_mass"] - m0) <= 0.2)
+        & (base_arrays["true_Q2"] >= 0.0)
+        & (base_arrays["true_Q2"] <= q2_cut)
+        & (base_arrays["true_W"] >= 20.0)
+        & (base_arrays["true_W"] <= w_max)
+    )
+    reco_base = (
+        truth_ok
+        & (base_arrays["reco_mass"] >= 8.0)
+        & (base_arrays["reco_mass"] <= 12.0)
+        & (base_arrays["reco_W"] >= 20.0)
+        & (base_arrays["reco_W"] <= w_max)
+        & (np.abs(base_arrays["sigma_epz"] - 18.0) <= 1.8)
+    )
+    tag_base = (
+        reco_base
+        & np.isin(base_arrays["reco_topology"], (1, 2))
+        & np.isfinite(base_arrays["reco_tagged_proton_p"])
+        & (base_arrays["reco_tagged_proton_p"] > 0.0)
+    )
+
     tuple_audit: dict[str, Any] = {}
     for fiducial, femc_scenario in variants:
         vkey = variant_key(fiducial, femc_scenario)
         raw_out = out_base / "raw_tuples" / vkey / rel_tuple
         raw_out.parent.mkdir(parents=True, exist_ok=True)
 
-        keep_cand = femc_acceptance_mask(ep_eta, em_eta, femc_scenario)
+        keep_cand = femc_acceptance_mask(
+            ep_eta,
+            em_eta,
+            femc_scenario,
+            eplus_pt=ep_pt,
+            eminus_pt=em_pt,
+            pair_pt=pair_pt,
+            half_plane_seed=hp_seed,
+        )
         keep_alt_168 = femc_acceptance_mask(
-            ep_eta, em_eta, femc_scenario, eta_split=FEMC_SPLIT_CLUSTER_ETA
+            ep_eta,
+            em_eta,
+            femc_scenario,
+            eplus_pt=ep_pt,
+            eminus_pt=em_pt,
+            pair_pt=pair_pt,
+            eta_split=FEMC_SPLIT_CLUSTER_ETA,
+            half_plane_seed=hp_seed,
         )
         if fiducial:
             fmask = daughter_fiducial_mask(ep_pt, ep_eta, em_pt, em_eta)
             keep_cand &= fmask
             keep_alt_168 &= fmask
 
-        drop = has_reco & (~keep_cand)
-        masked_arrays: dict[str, np.ndarray] = {}
-        for b in branch_names:
-            arr = base_arrays[b].copy()
-            if b == "femc_mode":
-                arr[:] = np.int32(FEMC_MODE_CODE[femc_scenario])
-            elif b == "reco_topology":
-                arr[drop] = np.int32(0)
-            elif b == "weight_proj":
-                arr[drop] = np.float64(0.0)
-            elif b in RECO_FLOAT_SENTINEL_BRANCHES:
-                arr[drop] = np.float64(-999.0)
-            masked_arrays[b] = arr
-
         if not raw_out.is_file():
+            drop = has_reco & (~keep_cand)
+            masked_arrays: dict[str, np.ndarray] = {}
+            for b in branch_names:
+                arr = base_arrays[b].copy()
+                if b == "femc_mode":
+                    arr[:] = np.int32(FEMC_MODE_CODE[femc_scenario])
+                elif b == "reco_topology":
+                    arr[drop] = np.int32(0)
+                elif b == "weight_proj":
+                    arr[drop] = np.float64(0.0)
+                elif b in RECO_FLOAT_SENTINEL_BRANCHES:
+                    arr[drop] = np.float64(-999.0)
+                masked_arrays[b] = arr
+
             tmp_raw = raw_out.with_suffix(f".{os.getpid()}.tmp.root")
             with uproot.recreate(tmp_raw) as dst:
                 dst.mktree("UpsilonTree", dtypes, title=tree_title)
@@ -338,30 +485,6 @@ def _process_one_signal_tuple(task: tuple[str, str, Path, Path, list[tuple[bool,
                     dst[hname] = hobj
             os.replace(tmp_raw, raw_out)
 
-        # Record retention audit inside analysis truth+reco window
-        m0 = {"1S": 9.46030, "2S": 10.02326, "3S": 10.35520}[state]
-        truth_ok = (
-            np.isfinite(base_arrays["true_mass"])
-            & (np.abs(base_arrays["true_mass"] - m0) <= 0.2)
-            & (base_arrays["true_Q2"] >= 0.0)
-            & (base_arrays["true_Q2"] <= q2_cut)
-            & (base_arrays["true_W"] >= 20.0)
-            & (base_arrays["true_W"] <= w_max)
-        )
-        reco_base = (
-            truth_ok
-            & (base_arrays["reco_mass"] >= 8.0)
-            & (base_arrays["reco_mass"] <= 12.0)
-            & (base_arrays["reco_W"] >= 20.0)
-            & (base_arrays["reco_W"] <= w_max)
-            & (np.abs(base_arrays["sigma_epz"] - 18.0) <= 1.8)
-        )
-        tag_base = (
-            reco_base
-            & np.isin(base_arrays["reco_topology"], (1, 2))
-            & np.isfinite(base_arrays["reco_tagged_proton_p"])
-            & (base_arrays["reco_tagged_proton_p"] > 0.0)
-        )
         n_inc_before = int(reco_base.sum())
         n_tag_before = int(tag_base.sum())
         n_inc_after = int((reco_base & keep_cand).sum())
@@ -527,12 +650,14 @@ def prepare_all(
     t0 = time.time()
     out_base.mkdir(parents=True, exist_ok=True)
 
-    # All 5 derived variants (unfiltered_nominal is the existing rematched baseline)
+    # All 7 derived variants (unfiltered_nominal is the existing rematched baseline)
     variants: list[tuple[bool, str]] = [
         (True, "nominal"),
         (True, "remove_outer"),
+        (True, "half_plane"),
         (True, "remove_inner"),
         (False, "remove_outer"),
+        (False, "half_plane"),
         (False, "remove_inner"),
     ]
 
@@ -572,7 +697,7 @@ def prepare_all(
             res = fut.result()
             key = f"{res['energy']}_{res['state']}"
             sig_audits[key] = res["variants"]
-            print(f"  - Signal {key} all 5 variants prepared & calibrated", flush=True)
+            print(f"  - Signal {key} all {len(variants)} variants prepared & calibrated", flush=True)
 
     audit_payload = {
         "fiducial_cut": {

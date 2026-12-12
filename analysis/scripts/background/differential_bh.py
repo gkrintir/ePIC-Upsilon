@@ -134,6 +134,11 @@ def bh_reco_histogram(
         epz = np.asarray(cands["sigma_epz"], dtype=float)
         pt = np.asarray(cands["reco_pT"], dtype=float)
         fw = np.asarray(cands["foam_weight"], dtype=float)
+        fw_sq = (
+            np.asarray(cands["foam_weight_sq"], dtype=float)
+            if "foam_weight_sq" in cands
+            else fw ** 2
+        )
         obs_vals, obs_ok = _bh_obs_array(cands, observable)
 
         keep = (
@@ -156,7 +161,7 @@ def bh_reco_histogram(
         sel = (ri >= 0) & (ri < nr)
         c_h = np.bincount(ri[sel], minlength=nr).astype(np.int64)
         sw = np.bincount(ri[sel], weights=fw[sel], minlength=nr).astype(float)
-        sw2 = np.bincount(ri[sel], weights=fw[sel] ** 2, minlength=nr).astype(float)
+        sw2 = np.bincount(ri[sel], weights=fw_sq[sel], minlength=nr).astype(float)
 
         eff = sw / gen_w
         eff_var = ((1.0 - eff) ** 2 * sw2 + eff**2 * np.maximum(0.0, gen_w2 - sw2)) / (gen_w**2)

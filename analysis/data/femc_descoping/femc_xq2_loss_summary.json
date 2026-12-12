@@ -11,6 +11,7 @@
       "1S": {
         "9x130": {
           "audit_status": "WARN",
+          "half_plane_audit_status": "WARN",
           "warnings": [
             "nominal: small Q2 outlier population retained in normalization denominator but excluded by selection",
             "remove_inner: small Q2 outlier population retained in normalization denominator but excluded by selection",
@@ -27,6 +28,14 @@
             },
             {
               "sample": "remove_outer",
+              "nominal_truth_fraction_of_generated": 0.9823146401985111,
+              "scenario_truth_fraction_of_generated": 0.9823146401985111,
+              "scenario_over_nominal_truth_fraction": 1.0,
+              "relative_discrepancy_threshold": 0.05,
+              "interpretation": "Descriptive generated-population fraction check, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "half_plane",
               "nominal_truth_fraction_of_generated": 0.9823146401985111,
               "scenario_truth_fraction_of_generated": 0.9823146401985111,
               "scenario_over_nominal_truth_fraction": 1.0,
@@ -58,6 +67,20 @@
             },
             {
               "sample": "remove_outer",
+              "coordinate": "xv",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "half_plane",
+              "coordinate": "xb",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "half_plane",
               "coordinate": "xv",
               "truth_shape_total_variation": 0.0,
               "threshold": 0.05,
@@ -116,6 +139,15 @@
               "retention_vs_nominal": 0.9085267846433113,
               "relative_loss_percent": 9.147321535668873
             },
+            "half_plane": {
+              "ngen": 1007500,
+              "truth_mc": 989682,
+              "selected_mc": 94972,
+              "conditional_efficiency": 0.09596213733300192,
+              "projected_yield_10invfb": 112.82108009925557,
+              "retention_vs_nominal": 0.7594539915076007,
+              "relative_loss_percent": 24.054600849239925
+            },
             "remove_inner": {
               "ngen": 1007500,
               "truth_mc": 989682,
@@ -133,8 +165,10 @@
               "truth_mc_in_q2_grid": 0,
               "selected_mc_nominal": 0,
               "selected_mc_remove_outer": 0,
+              "selected_mc_half_plane": 0,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": null,
+              "loss_percent_half_plane": null,
               "loss_percent_remove_inner": null
             },
             {
@@ -143,8 +177,10 @@
               "truth_mc_in_q2_grid": 16858,
               "selected_mc_nominal": 0,
               "selected_mc_remove_outer": 0,
+              "selected_mc_half_plane": 0,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": null,
+              "loss_percent_half_plane": null,
               "loss_percent_remove_inner": null
             },
             {
@@ -153,8 +189,10 @@
               "truth_mc_in_q2_grid": 400463,
               "selected_mc_nominal": 43697,
               "selected_mc_remove_outer": 42347,
+              "selected_mc_half_plane": 41163,
               "selected_mc_remove_inner": 39937,
               "loss_percent_remove_outer": 3.089456942124169,
+              "loss_percent_half_plane": 5.799025104698263,
               "loss_percent_remove_inner": 8.60470970547177
             },
             {
@@ -163,8 +201,10 @@
               "truth_mc_in_q2_grid": 302690,
               "selected_mc_nominal": 40676,
               "selected_mc_remove_outer": 36296,
+              "selected_mc_half_plane": 32263,
               "selected_mc_remove_inner": 28370,
               "loss_percent_remove_outer": 10.768020454321958,
+              "loss_percent_half_plane": 20.682958009637133,
               "loss_percent_remove_inner": 30.253712262759368
             },
             {
@@ -173,8 +213,10 @@
               "truth_mc_in_q2_grid": 239381,
               "selected_mc_nominal": 39880,
               "selected_mc_remove_outer": 34342,
+              "selected_mc_half_plane": 21270,
               "selected_mc_remove_inner": 8636,
               "loss_percent_remove_outer": 13.88665997993982,
+              "loss_percent_half_plane": 46.664994984954866,
               "loss_percent_remove_inner": 78.34503510531594
             },
             {
@@ -183,8 +225,10 @@
               "truth_mc_in_q2_grid": 30290,
               "selected_mc_nominal": 800,
               "selected_mc_remove_outer": 629,
+              "selected_mc_half_plane": 276,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": 21.375,
+              "loss_percent_half_plane": 65.5,
               "loss_percent_remove_inner": 100.0
             },
             {
@@ -193,8 +237,10 @@
               "truth_mc_in_q2_grid": 0,
               "selected_mc_nominal": 0,
               "selected_mc_remove_outer": 0,
+              "selected_mc_half_plane": 0,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": null,
+              "loss_percent_half_plane": null,
               "loss_percent_remove_inner": null
             },
             {
@@ -203,14 +249,17 @@
               "truth_mc_in_q2_grid": 0,
               "selected_mc_nominal": 0,
               "selected_mc_remove_outer": 0,
+              "selected_mc_half_plane": 0,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": null,
+              "loss_percent_half_plane": null,
               "loss_percent_remove_inner": null
             }
           ]
         },
         "9x275": {
           "audit_status": "WARN",
+          "half_plane_audit_status": "WARN",
           "warnings": [
             "nominal: small Q2 outlier population retained in normalization denominator but excluded by selection",
             "remove_inner: small Q2 outlier population retained in normalization denominator but excluded by selection",
@@ -227,6 +276,14 @@
             },
             {
               "sample": "remove_outer",
+              "nominal_truth_fraction_of_generated": 0.9906258790436006,
+              "scenario_truth_fraction_of_generated": 0.9906258790436006,
+              "scenario_over_nominal_truth_fraction": 1.0,
+              "relative_discrepancy_threshold": 0.05,
+              "interpretation": "Descriptive generated-population fraction check, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "half_plane",
               "nominal_truth_fraction_of_generated": 0.9906258790436006,
               "scenario_truth_fraction_of_generated": 0.9906258790436006,
               "scenario_over_nominal_truth_fraction": 1.0,
@@ -258,6 +315,20 @@
             },
             {
               "sample": "remove_outer",
+              "coordinate": "xv",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "half_plane",
+              "coordinate": "xb",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "half_plane",
               "coordinate": "xv",
               "truth_shape_total_variation": 0.0,
               "threshold": 0.05,
@@ -316,6 +387,15 @@
               "retention_vs_nominal": 0.9046730386099412,
               "relative_loss_percent": 9.53269613900588
             },
+            "half_plane": {
+              "ngen": 1137600,
+              "truth_mc": 1126936,
+              "selected_mc": 147046,
+              "conditional_efficiency": 0.13048300879553054,
+              "projected_yield_10invfb": 271.62146849507735,
+              "retention_vs_nominal": 0.7416639346329408,
+              "relative_loss_percent": 25.833606536705922
+            },
             "remove_inner": {
               "ngen": 1137600,
               "truth_mc": 1126936,
@@ -333,8 +413,10 @@
               "truth_mc_in_q2_grid": 34885,
               "selected_mc_nominal": 970,
               "selected_mc_remove_outer": 957,
+              "selected_mc_half_plane": 949,
               "selected_mc_remove_inner": 944,
               "loss_percent_remove_outer": 1.3402061855670055,
+              "loss_percent_half_plane": 2.164948453608251,
               "loss_percent_remove_inner": 2.680412371134022
             },
             {
@@ -343,8 +425,10 @@
               "truth_mc_in_q2_grid": 267942,
               "selected_mc_nominal": 43915,
               "selected_mc_remove_outer": 42856,
+              "selected_mc_half_plane": 41613,
               "selected_mc_remove_inner": 40386,
               "loss_percent_remove_outer": 2.41147671638392,
+              "loss_percent_half_plane": 5.2419446658317215,
               "loss_percent_remove_inner": 8.035978595013093
             },
             {
@@ -353,8 +437,10 @@
               "truth_mc_in_q2_grid": 374152,
               "selected_mc_nominal": 90818,
               "selected_mc_remove_outer": 81882,
+              "selected_mc_half_plane": 73751,
               "selected_mc_remove_inner": 65480,
               "loss_percent_remove_outer": 9.839459138056327,
+              "loss_percent_half_plane": 18.79253011517541,
               "loss_percent_remove_inner": 27.899755555066175
             },
             {
@@ -363,8 +449,10 @@
               "truth_mc_in_q2_grid": 246622,
               "selected_mc_nominal": 56266,
               "selected_mc_remove_outer": 48506,
+              "selected_mc_half_plane": 29293,
               "selected_mc_remove_inner": 10771,
               "loss_percent_remove_outer": 13.791632602282021,
+              "loss_percent_half_plane": 47.938364198627944,
               "loss_percent_remove_inner": 80.85700067536345
             },
             {
@@ -373,8 +461,10 @@
               "truth_mc_in_q2_grid": 181136,
               "selected_mc_nominal": 6074,
               "selected_mc_remove_outer": 4946,
+              "selected_mc_half_plane": 1428,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": 18.570958182416863,
+              "loss_percent_half_plane": 76.48995719459994,
               "loss_percent_remove_inner": 100.0
             },
             {
@@ -383,8 +473,10 @@
               "truth_mc_in_q2_grid": 22199,
               "selected_mc_nominal": 222,
               "selected_mc_remove_outer": 218,
+              "selected_mc_half_plane": 12,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": 1.8018018018018056,
+              "loss_percent_half_plane": 94.5945945945946,
               "loss_percent_remove_inner": 100.0
             },
             {
@@ -393,8 +485,10 @@
               "truth_mc_in_q2_grid": 0,
               "selected_mc_nominal": 0,
               "selected_mc_remove_outer": 0,
+              "selected_mc_half_plane": 0,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": null,
+              "loss_percent_half_plane": null,
               "loss_percent_remove_inner": null
             },
             {
@@ -403,8 +497,10 @@
               "truth_mc_in_q2_grid": 0,
               "selected_mc_nominal": 0,
               "selected_mc_remove_outer": 0,
+              "selected_mc_half_plane": 0,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": null,
+              "loss_percent_half_plane": null,
               "loss_percent_remove_inner": null
             }
           ]
@@ -413,6 +509,7 @@
       "2S": {
         "9x130": {
           "audit_status": "WARN",
+          "half_plane_audit_status": "WARN",
           "warnings": [
             "nominal: small Q2 outlier population retained in normalization denominator but excluded by selection",
             "remove_inner: small Q2 outlier population retained in normalization denominator but excluded by selection",
@@ -429,6 +526,14 @@
             },
             {
               "sample": "remove_outer",
+              "nominal_truth_fraction_of_generated": 0.9998412548426722,
+              "scenario_truth_fraction_of_generated": 0.9998412548426722,
+              "scenario_over_nominal_truth_fraction": 1.0,
+              "relative_discrepancy_threshold": 0.05,
+              "interpretation": "Descriptive generated-population fraction check, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "half_plane",
               "nominal_truth_fraction_of_generated": 0.9998412548426722,
               "scenario_truth_fraction_of_generated": 0.9998412548426722,
               "scenario_over_nominal_truth_fraction": 1.0,
@@ -460,6 +565,20 @@
             },
             {
               "sample": "remove_outer",
+              "coordinate": "xv",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "half_plane",
+              "coordinate": "xb",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "half_plane",
               "coordinate": "xv",
               "truth_shape_total_variation": 0.0,
               "threshold": 0.05,
@@ -518,6 +637,15 @@
               "retention_vs_nominal": 0.8955257850581325,
               "relative_loss_percent": 10.447421494186749
             },
+            "half_plane": {
+              "ngen": 1058300,
+              "truth_mc": 1058132,
+              "selected_mc": 113358,
+              "conditional_efficiency": 0.10713030132346436,
+              "projected_yield_10invfb": 31.38098200888217,
+              "retention_vs_nominal": 0.716670986830875,
+              "relative_loss_percent": 28.332901316912494
+            },
             "remove_inner": {
               "ngen": 1058300,
               "truth_mc": 1058132,
@@ -535,8 +663,10 @@
               "truth_mc_in_q2_grid": 0,
               "selected_mc_nominal": 0,
               "selected_mc_remove_outer": 0,
+              "selected_mc_half_plane": 0,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": null,
+              "loss_percent_half_plane": null,
               "loss_percent_remove_inner": null
             },
             {
@@ -545,8 +675,10 @@
               "truth_mc_in_q2_grid": 0,
               "selected_mc_nominal": 0,
               "selected_mc_remove_outer": 0,
+              "selected_mc_half_plane": 0,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": null,
+              "loss_percent_half_plane": null,
               "loss_percent_remove_inner": null
             },
             {
@@ -555,8 +687,10 @@
               "truth_mc_in_q2_grid": 382980,
               "selected_mc_nominal": 33300,
               "selected_mc_remove_outer": 32180,
+              "selected_mc_half_plane": 31097,
               "selected_mc_remove_inner": 30089,
               "loss_percent_remove_outer": 3.3633633633633586,
+              "loss_percent_half_plane": 6.615615615615611,
               "loss_percent_remove_inner": 9.64264264264264
             },
             {
@@ -565,8 +699,10 @@
               "truth_mc_in_q2_grid": 337434,
               "selected_mc_nominal": 55928,
               "selected_mc_remove_outer": 50330,
+              "selected_mc_half_plane": 45523,
               "selected_mc_remove_inner": 40832,
               "loss_percent_remove_outer": 10.00929766843084,
+              "loss_percent_half_plane": 18.604276927478193,
               "loss_percent_remove_inner": 26.991846659991413
             },
             {
@@ -575,8 +711,10 @@
               "truth_mc_in_q2_grid": 281237,
               "selected_mc_nominal": 63944,
               "selected_mc_remove_outer": 55061,
+              "selected_mc_half_plane": 34821,
               "selected_mc_remove_inner": 15464,
               "loss_percent_remove_outer": 13.891842862504689,
+              "loss_percent_half_plane": 45.54453897160015,
               "loss_percent_remove_inner": 75.81633929688478
             },
             {
@@ -585,8 +723,10 @@
               "truth_mc_in_q2_grid": 56481,
               "selected_mc_nominal": 5001,
               "selected_mc_remove_outer": 4077,
+              "selected_mc_half_plane": 1917,
               "selected_mc_remove_inner": 17,
               "loss_percent_remove_outer": 18.476304739052186,
+              "loss_percent_half_plane": 61.66766646670666,
               "loss_percent_remove_inner": 99.66006798640272
             },
             {
@@ -595,8 +735,10 @@
               "truth_mc_in_q2_grid": 0,
               "selected_mc_nominal": 0,
               "selected_mc_remove_outer": 0,
+              "selected_mc_half_plane": 0,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": null,
+              "loss_percent_half_plane": null,
               "loss_percent_remove_inner": null
             },
             {
@@ -605,14 +747,17 @@
               "truth_mc_in_q2_grid": 0,
               "selected_mc_nominal": 0,
               "selected_mc_remove_outer": 0,
+              "selected_mc_half_plane": 0,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": null,
+              "loss_percent_half_plane": null,
               "loss_percent_remove_inner": null
             }
           ]
         },
         "9x275": {
           "audit_status": "WARN",
+          "half_plane_audit_status": "WARN",
           "warnings": [
             "nominal: small Q2 outlier population retained in normalization denominator but excluded by selection",
             "remove_inner: small Q2 outlier population retained in normalization denominator but excluded by selection",
@@ -629,6 +774,14 @@
             },
             {
               "sample": "remove_outer",
+              "nominal_truth_fraction_of_generated": 0.9997696032489847,
+              "scenario_truth_fraction_of_generated": 0.9997696032489847,
+              "scenario_over_nominal_truth_fraction": 1.0,
+              "relative_discrepancy_threshold": 0.05,
+              "interpretation": "Descriptive generated-population fraction check, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "half_plane",
               "nominal_truth_fraction_of_generated": 0.9997696032489847,
               "scenario_truth_fraction_of_generated": 0.9997696032489847,
               "scenario_over_nominal_truth_fraction": 1.0,
@@ -660,6 +813,20 @@
             },
             {
               "sample": "remove_outer",
+              "coordinate": "xv",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "half_plane",
+              "coordinate": "xb",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "half_plane",
               "coordinate": "xv",
               "truth_shape_total_variation": 0.0,
               "threshold": 0.05,
@@ -718,6 +885,15 @@
               "retention_vs_nominal": 0.8939521576127377,
               "relative_loss_percent": 10.604784238726229
             },
+            "half_plane": {
+              "ngen": 1280400,
+              "truth_mc": 1280105,
+              "selected_mc": 186412,
+              "conditional_efficiency": 0.14562242941008746,
+              "projected_yield_10invfb": 77.35573880037488,
+              "retention_vs_nominal": 0.7073600169998331,
+              "relative_loss_percent": 29.26399830001669
+            },
             "remove_inner": {
               "ngen": 1280400,
               "truth_mc": 1280105,
@@ -735,8 +911,10 @@
               "truth_mc_in_q2_grid": 0,
               "selected_mc_nominal": 0,
               "selected_mc_remove_outer": 0,
+              "selected_mc_half_plane": 0,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": null,
+              "loss_percent_half_plane": null,
               "loss_percent_remove_inner": null
             },
             {
@@ -745,8 +923,10 @@
               "truth_mc_in_q2_grid": 277258,
               "selected_mc_nominal": 27477,
               "selected_mc_remove_outer": 26782,
+              "selected_mc_half_plane": 25919,
               "selected_mc_remove_inner": 25100,
               "loss_percent_remove_outer": 2.529388215598505,
+              "loss_percent_half_plane": 5.670196891945989,
               "loss_percent_remove_inner": 8.650871638097312
             },
             {
@@ -755,8 +935,10 @@
               "truth_mc_in_q2_grid": 427676,
               "selected_mc_nominal": 127338,
               "selected_mc_remove_outer": 115715,
+              "selected_mc_half_plane": 105158,
               "selected_mc_remove_inner": 94478,
               "loss_percent_remove_outer": 9.127675949048985,
+              "loss_percent_half_plane": 17.41820980382918,
               "loss_percent_remove_inner": 25.80533697717885
             },
             {
@@ -765,8 +947,10 @@
               "truth_mc_in_q2_grid": 301118,
               "selected_mc_nominal": 98257,
               "selected_mc_remove_outer": 84469,
+              "selected_mc_half_plane": 52278,
               "selected_mc_remove_inner": 20406,
               "loss_percent_remove_outer": 14.032588008996816,
+              "loss_percent_half_plane": 46.79463040801164,
               "loss_percent_remove_inner": 79.23201400409131
             },
             {
@@ -775,8 +959,10 @@
               "truth_mc_in_q2_grid": 229850,
               "selected_mc_nominal": 10231,
               "selected_mc_remove_outer": 8409,
+              "selected_mc_half_plane": 3050,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": 17.808620858176127,
+              "loss_percent_half_plane": 70.18864236145049,
               "loss_percent_remove_inner": 100.0
             },
             {
@@ -785,8 +971,10 @@
               "truth_mc_in_q2_grid": 44203,
               "selected_mc_nominal": 229,
               "selected_mc_remove_outer": 210,
+              "selected_mc_half_plane": 7,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": 8.296943231441045,
+              "loss_percent_half_plane": 96.94323144104804,
               "loss_percent_remove_inner": 100.0
             },
             {
@@ -795,8 +983,10 @@
               "truth_mc_in_q2_grid": 0,
               "selected_mc_nominal": 0,
               "selected_mc_remove_outer": 0,
+              "selected_mc_half_plane": 0,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": null,
+              "loss_percent_half_plane": null,
               "loss_percent_remove_inner": null
             },
             {
@@ -805,8 +995,10 @@
               "truth_mc_in_q2_grid": 0,
               "selected_mc_nominal": 0,
               "selected_mc_remove_outer": 0,
+              "selected_mc_half_plane": 0,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": null,
+              "loss_percent_half_plane": null,
               "loss_percent_remove_inner": null
             }
           ]
@@ -815,6 +1007,7 @@
       "3S": {
         "9x130": {
           "audit_status": "WARN",
+          "half_plane_audit_status": "WARN",
           "warnings": [
             "nominal: small Q2 outlier population retained in normalization denominator but excluded by selection",
             "remove_inner: small Q2 outlier population retained in normalization denominator but excluded by selection",
@@ -831,6 +1024,14 @@
             },
             {
               "sample": "remove_outer",
+              "nominal_truth_fraction_of_generated": 0.9998387561186294,
+              "scenario_truth_fraction_of_generated": 0.9998387561186294,
+              "scenario_over_nominal_truth_fraction": 1.0,
+              "relative_discrepancy_threshold": 0.05,
+              "interpretation": "Descriptive generated-population fraction check, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "half_plane",
               "nominal_truth_fraction_of_generated": 0.9998387561186294,
               "scenario_truth_fraction_of_generated": 0.9998387561186294,
               "scenario_over_nominal_truth_fraction": 1.0,
@@ -862,6 +1063,20 @@
             },
             {
               "sample": "remove_outer",
+              "coordinate": "xv",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "half_plane",
+              "coordinate": "xb",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "half_plane",
               "coordinate": "xv",
               "truth_shape_total_variation": 0.0,
               "threshold": 0.05,
@@ -920,6 +1135,15 @@
               "retention_vs_nominal": 0.894172464817555,
               "relative_loss_percent": 10.582753518244504
             },
+            "half_plane": {
+              "ngen": 1041900,
+              "truth_mc": 1041732,
+              "selected_mc": 113146,
+              "conditional_efficiency": 0.10861334777082782,
+              "projected_yield_10invfb": 25.462465322967656,
+              "retention_vs_nominal": 0.7124390013537764,
+              "relative_loss_percent": 28.756099864622364
+            },
             "remove_inner": {
               "ngen": 1041900,
               "truth_mc": 1041732,
@@ -937,8 +1161,10 @@
               "truth_mc_in_q2_grid": 0,
               "selected_mc_nominal": 0,
               "selected_mc_remove_outer": 0,
+              "selected_mc_half_plane": 0,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": null,
+              "loss_percent_half_plane": null,
               "loss_percent_remove_inner": null
             },
             {
@@ -947,8 +1173,10 @@
               "truth_mc_in_q2_grid": 0,
               "selected_mc_nominal": 0,
               "selected_mc_remove_outer": 0,
+              "selected_mc_half_plane": 0,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": null,
+              "loss_percent_half_plane": null,
               "loss_percent_remove_inner": null
             },
             {
@@ -957,8 +1185,10 @@
               "truth_mc_in_q2_grid": 354106,
               "selected_mc_nominal": 27376,
               "selected_mc_remove_outer": 26441,
+              "selected_mc_half_plane": 25598,
               "selected_mc_remove_inner": 24679,
               "loss_percent_remove_outer": 3.4154003506721264,
+              "loss_percent_half_plane": 6.494739918176506,
               "loss_percent_remove_inner": 9.851694915254239
             },
             {
@@ -967,8 +1197,10 @@
               "truth_mc_in_q2_grid": 339946,
               "selected_mc_nominal": 57023,
               "selected_mc_remove_outer": 51725,
+              "selected_mc_half_plane": 47180,
               "selected_mc_remove_inner": 42611,
               "loss_percent_remove_outer": 9.290987847009102,
+              "loss_percent_half_plane": 17.261455903758126,
               "loss_percent_remove_inner": 25.274012240674814
             },
             {
@@ -977,8 +1209,10 @@
               "truth_mc_in_q2_grid": 286778,
               "selected_mc_nominal": 66114,
               "selected_mc_remove_outer": 56911,
+              "selected_mc_half_plane": 37011,
               "selected_mc_remove_inner": 17502,
               "loss_percent_remove_outer": 13.919895937320382,
+              "loss_percent_half_plane": 44.01942100009075,
               "loss_percent_remove_inner": 73.52754333424085
             },
             {
@@ -987,8 +1221,10 @@
               "truth_mc_in_q2_grid": 60902,
               "selected_mc_nominal": 8302,
               "selected_mc_remove_outer": 6931,
+              "selected_mc_half_plane": 3357,
               "selected_mc_remove_inner": 86,
               "loss_percent_remove_outer": 16.51409298964105,
+              "loss_percent_half_plane": 59.563960491447844,
               "loss_percent_remove_inner": 98.96410503493134
             },
             {
@@ -997,8 +1233,10 @@
               "truth_mc_in_q2_grid": 0,
               "selected_mc_nominal": 0,
               "selected_mc_remove_outer": 0,
+              "selected_mc_half_plane": 0,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": null,
+              "loss_percent_half_plane": null,
               "loss_percent_remove_inner": null
             },
             {
@@ -1007,14 +1245,17 @@
               "truth_mc_in_q2_grid": 0,
               "selected_mc_nominal": 0,
               "selected_mc_remove_outer": 0,
+              "selected_mc_half_plane": 0,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": null,
+              "loss_percent_half_plane": null,
               "loss_percent_remove_inner": null
             }
           ]
         },
         "9x275": {
           "audit_status": "WARN",
+          "half_plane_audit_status": "WARN",
           "warnings": [
             "nominal: small Q2 outlier population retained in normalization denominator but excluded by selection",
             "remove_inner: small Q2 outlier population retained in normalization denominator but excluded by selection",
@@ -1031,6 +1272,14 @@
             },
             {
               "sample": "remove_outer",
+              "nominal_truth_fraction_of_generated": 0.9998454060084468,
+              "scenario_truth_fraction_of_generated": 0.9998454060084468,
+              "scenario_over_nominal_truth_fraction": 1.0,
+              "relative_discrepancy_threshold": 0.05,
+              "interpretation": "Descriptive generated-population fraction check, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "half_plane",
               "nominal_truth_fraction_of_generated": 0.9998454060084468,
               "scenario_truth_fraction_of_generated": 0.9998454060084468,
               "scenario_over_nominal_truth_fraction": 1.0,
@@ -1062,6 +1311,20 @@
             },
             {
               "sample": "remove_outer",
+              "coordinate": "xv",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "half_plane",
+              "coordinate": "xb",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "half_plane",
               "coordinate": "xv",
               "truth_shape_total_variation": 0.0,
               "threshold": 0.05,
@@ -1120,6 +1383,15 @@
               "retention_vs_nominal": 0.8911357727473407,
               "relative_loss_percent": 10.886422725265932
             },
+            "half_plane": {
+              "ngen": 1254900,
+              "truth_mc": 1254706,
+              "selected_mc": 184312,
+              "conditional_efficiency": 0.14689656381654348,
+              "projected_yield_10invfb": 63.11022653597897,
+              "retention_vs_nominal": 0.6954933606028475,
+              "relative_loss_percent": 30.45066393971525
+            },
             "remove_inner": {
               "ngen": 1254900,
               "truth_mc": 1254706,
@@ -1137,8 +1409,10 @@
               "truth_mc_in_q2_grid": 0,
               "selected_mc_nominal": 0,
               "selected_mc_remove_outer": 0,
+              "selected_mc_half_plane": 0,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": null,
+              "loss_percent_half_plane": null,
               "loss_percent_remove_inner": null
             },
             {
@@ -1147,8 +1421,10 @@
               "truth_mc_in_q2_grid": 247905,
               "selected_mc_nominal": 19056,
               "selected_mc_remove_outer": 18526,
+              "selected_mc_half_plane": 17940,
               "selected_mc_remove_inner": 17445,
               "loss_percent_remove_outer": 2.781276238455077,
+              "loss_percent_half_plane": 5.856423173803527,
               "loss_percent_remove_inner": 8.45403022670025
             },
             {
@@ -1157,8 +1433,10 @@
               "truth_mc_in_q2_grid": 425766,
               "selected_mc_nominal": 126681,
               "selected_mc_remove_outer": 115731,
+              "selected_mc_half_plane": 105660,
               "selected_mc_remove_inner": 95593,
               "loss_percent_remove_outer": 8.643758732564477,
+              "loss_percent_half_plane": 16.593648613446376,
               "loss_percent_remove_inner": 24.540380956891717
             },
             {
@@ -1167,8 +1445,10 @@
               "truth_mc_in_q2_grid": 302812,
               "selected_mc_nominal": 101233,
               "selected_mc_remove_outer": 87219,
+              "selected_mc_half_plane": 54707,
               "selected_mc_remove_inner": 22851,
               "loss_percent_remove_outer": 13.843311963490168,
+              "loss_percent_half_plane": 45.959321565102286,
               "loss_percent_remove_inner": 77.42732113046141
             },
             {
@@ -1177,8 +1457,10 @@
               "truth_mc_in_q2_grid": 232418,
               "selected_mc_nominal": 17767,
               "selected_mc_remove_outer": 14430,
+              "selected_mc_half_plane": 5988,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": 18.78201159452918,
+              "loss_percent_half_plane": 66.29706759723082,
               "loss_percent_remove_inner": 100.0
             },
             {
@@ -1187,8 +1469,10 @@
               "truth_mc_in_q2_grid": 45805,
               "selected_mc_nominal": 272,
               "selected_mc_remove_outer": 253,
+              "selected_mc_half_plane": 17,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": 6.985294117647056,
+              "loss_percent_half_plane": 93.75,
               "loss_percent_remove_inner": 100.0
             },
             {
@@ -1197,8 +1481,10 @@
               "truth_mc_in_q2_grid": 0,
               "selected_mc_nominal": 0,
               "selected_mc_remove_outer": 0,
+              "selected_mc_half_plane": 0,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": null,
+              "loss_percent_half_plane": null,
               "loss_percent_remove_inner": null
             },
             {
@@ -1207,8 +1493,10 @@
               "truth_mc_in_q2_grid": 0,
               "selected_mc_nominal": 0,
               "selected_mc_remove_outer": 0,
+              "selected_mc_half_plane": 0,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": null,
+              "loss_percent_half_plane": null,
               "loss_percent_remove_inner": null
             }
           ]
@@ -1219,6 +1507,7 @@
       "1S": {
         "9x130": {
           "audit_status": "WARN",
+          "half_plane_audit_status": "WARN",
           "warnings": [
             "nominal: small Q2 outlier population retained in normalization denominator but excluded by selection",
             "remove_inner: small Q2 outlier population retained in normalization denominator but excluded by selection",
@@ -1235,6 +1524,14 @@
             },
             {
               "sample": "remove_outer",
+              "nominal_truth_fraction_of_generated": 0.9823146401985111,
+              "scenario_truth_fraction_of_generated": 0.9823146401985111,
+              "scenario_over_nominal_truth_fraction": 1.0,
+              "relative_discrepancy_threshold": 0.05,
+              "interpretation": "Descriptive generated-population fraction check, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "half_plane",
               "nominal_truth_fraction_of_generated": 0.9823146401985111,
               "scenario_truth_fraction_of_generated": 0.9823146401985111,
               "scenario_over_nominal_truth_fraction": 1.0,
@@ -1266,6 +1563,20 @@
             },
             {
               "sample": "remove_outer",
+              "coordinate": "xv",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "half_plane",
+              "coordinate": "xb",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "half_plane",
               "coordinate": "xv",
               "truth_shape_total_variation": 0.0,
               "threshold": 0.05,
@@ -1324,6 +1635,15 @@
               "retention_vs_nominal": 0.9045444740058963,
               "relative_loss_percent": 9.545552599410367
             },
+            "half_plane": {
+              "ngen": 1007500,
+              "truth_mc": 989682,
+              "selected_mc": 87655,
+              "conditional_efficiency": 0.08856885342968751,
+              "projected_yield_10invfb": 104.12891985111662,
+              "retention_vs_nominal": 0.787867620622708,
+              "relative_loss_percent": 21.2132379377292
+            },
             "remove_inner": {
               "ngen": 1007500,
               "truth_mc": 989682,
@@ -1341,8 +1661,10 @@
               "truth_mc_in_q2_grid": 0,
               "selected_mc_nominal": 0,
               "selected_mc_remove_outer": 0,
+              "selected_mc_half_plane": 0,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": null,
+              "loss_percent_half_plane": null,
               "loss_percent_remove_inner": null
             },
             {
@@ -1351,8 +1673,10 @@
               "truth_mc_in_q2_grid": 16858,
               "selected_mc_nominal": 0,
               "selected_mc_remove_outer": 0,
+              "selected_mc_half_plane": 0,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": null,
+              "loss_percent_half_plane": null,
               "loss_percent_remove_inner": null
             },
             {
@@ -1361,8 +1685,10 @@
               "truth_mc_in_q2_grid": 400463,
               "selected_mc_nominal": 38442,
               "selected_mc_remove_outer": 37900,
+              "selected_mc_half_plane": 38153,
               "selected_mc_remove_inner": 38402,
               "loss_percent_remove_outer": 1.4099162374486274,
+              "loss_percent_half_plane": 0.7517819052078489,
               "loss_percent_remove_inner": 0.10405285885229931
             },
             {
@@ -1371,8 +1697,10 @@
               "truth_mc_in_q2_grid": 302690,
               "selected_mc_nominal": 35962,
               "selected_mc_remove_outer": 31593,
+              "selected_mc_half_plane": 29890,
               "selected_mc_remove_inner": 28338,
               "loss_percent_remove_outer": 12.148934986930648,
+              "loss_percent_half_plane": 16.88448918302653,
               "loss_percent_remove_inner": 21.200155719926595
             },
             {
@@ -1381,8 +1709,10 @@
               "truth_mc_in_q2_grid": 239381,
               "selected_mc_nominal": 36108,
               "selected_mc_remove_outer": 30570,
+              "selected_mc_half_plane": 19362,
               "selected_mc_remove_inner": 8636,
               "loss_percent_remove_outer": 15.337321369225654,
+              "loss_percent_half_plane": 46.377534064473245,
               "loss_percent_remove_inner": 76.08286252354048
             },
             {
@@ -1391,8 +1721,10 @@
               "truth_mc_in_q2_grid": 30290,
               "selected_mc_nominal": 744,
               "selected_mc_remove_outer": 573,
+              "selected_mc_half_plane": 250,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": 22.983870967741936,
+              "loss_percent_half_plane": 66.3978494623656,
               "loss_percent_remove_inner": 100.0
             },
             {
@@ -1401,8 +1733,10 @@
               "truth_mc_in_q2_grid": 0,
               "selected_mc_nominal": 0,
               "selected_mc_remove_outer": 0,
+              "selected_mc_half_plane": 0,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": null,
+              "loss_percent_half_plane": null,
               "loss_percent_remove_inner": null
             },
             {
@@ -1411,14 +1745,17 @@
               "truth_mc_in_q2_grid": 0,
               "selected_mc_nominal": 0,
               "selected_mc_remove_outer": 0,
+              "selected_mc_half_plane": 0,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": null,
+              "loss_percent_half_plane": null,
               "loss_percent_remove_inner": null
             }
           ]
         },
         "9x275": {
           "audit_status": "WARN",
+          "half_plane_audit_status": "WARN",
           "warnings": [
             "nominal: small Q2 outlier population retained in normalization denominator but excluded by selection",
             "remove_inner: small Q2 outlier population retained in normalization denominator but excluded by selection",
@@ -1435,6 +1772,14 @@
             },
             {
               "sample": "remove_outer",
+              "nominal_truth_fraction_of_generated": 0.9906258790436006,
+              "scenario_truth_fraction_of_generated": 0.9906258790436006,
+              "scenario_over_nominal_truth_fraction": 1.0,
+              "relative_discrepancy_threshold": 0.05,
+              "interpretation": "Descriptive generated-population fraction check, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "half_plane",
               "nominal_truth_fraction_of_generated": 0.9906258790436006,
               "scenario_truth_fraction_of_generated": 0.9906258790436006,
               "scenario_over_nominal_truth_fraction": 1.0,
@@ -1466,6 +1811,20 @@
             },
             {
               "sample": "remove_outer",
+              "coordinate": "xv",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "half_plane",
+              "coordinate": "xb",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "half_plane",
               "coordinate": "xv",
               "truth_shape_total_variation": 0.0,
               "threshold": 0.05,
@@ -1524,6 +1883,15 @@
               "retention_vs_nominal": 0.8997573543136068,
               "relative_loss_percent": 10.024264568639317
             },
+            "half_plane": {
+              "ngen": 1137600,
+              "truth_mc": 1126936,
+              "selected_mc": 135778,
+              "conditional_efficiency": 0.1204842156076299,
+              "projected_yield_10invfb": 250.80736469760902,
+              "retention_vs_nominal": 0.7679707693961006,
+              "relative_loss_percent": 23.202923060389935
+            },
             "remove_inner": {
               "ngen": 1137600,
               "truth_mc": 1126936,
@@ -1541,8 +1909,10 @@
               "truth_mc_in_q2_grid": 34885,
               "selected_mc_nominal": 852,
               "selected_mc_remove_outer": 852,
+              "selected_mc_half_plane": 852,
               "selected_mc_remove_inner": 852,
               "loss_percent_remove_outer": 0.0,
+              "loss_percent_half_plane": 0.0,
               "loss_percent_remove_inner": 0.0
             },
             {
@@ -1551,8 +1921,10 @@
               "truth_mc_in_q2_grid": 267942,
               "selected_mc_nominal": 38713,
               "selected_mc_remove_outer": 38576,
+              "selected_mc_half_plane": 38641,
               "selected_mc_remove_inner": 38711,
               "loss_percent_remove_outer": 0.35388629142665273,
+              "loss_percent_half_plane": 0.18598403637021255,
               "loss_percent_remove_inner": 0.005166223232511147
             },
             {
@@ -1561,8 +1933,10 @@
               "truth_mc_in_q2_grid": 374152,
               "selected_mc_nominal": 79832,
               "selected_mc_remove_outer": 71138,
+              "selected_mc_half_plane": 68137,
               "selected_mc_remove_inner": 65082,
               "loss_percent_remove_outer": 10.890369776530717,
+              "loss_percent_half_plane": 14.649513979356655,
               "loss_percent_remove_inner": 18.47630023048402
             },
             {
@@ -1571,8 +1945,10 @@
               "truth_mc_in_q2_grid": 246622,
               "selected_mc_nominal": 51267,
               "selected_mc_remove_outer": 43507,
+              "selected_mc_half_plane": 26778,
               "selected_mc_remove_inner": 10771,
               "loss_percent_remove_outer": 15.136442545887219,
+              "loss_percent_half_plane": 47.767569781730934,
               "loss_percent_remove_inner": 78.99038367760937
             },
             {
@@ -1581,8 +1957,10 @@
               "truth_mc_in_q2_grid": 181136,
               "selected_mc_nominal": 5915,
               "selected_mc_remove_outer": 4787,
+              "selected_mc_half_plane": 1358,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": 19.070160608622146,
+              "loss_percent_half_plane": 77.0414201183432,
               "loss_percent_remove_inner": 100.0
             },
             {
@@ -1591,8 +1969,10 @@
               "truth_mc_in_q2_grid": 22199,
               "selected_mc_nominal": 222,
               "selected_mc_remove_outer": 218,
+              "selected_mc_half_plane": 12,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": 1.8018018018018056,
+              "loss_percent_half_plane": 94.5945945945946,
               "loss_percent_remove_inner": 100.0
             },
             {
@@ -1601,8 +1981,10 @@
               "truth_mc_in_q2_grid": 0,
               "selected_mc_nominal": 0,
               "selected_mc_remove_outer": 0,
+              "selected_mc_half_plane": 0,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": null,
+              "loss_percent_half_plane": null,
               "loss_percent_remove_inner": null
             },
             {
@@ -1611,8 +1993,10 @@
               "truth_mc_in_q2_grid": 0,
               "selected_mc_nominal": 0,
               "selected_mc_remove_outer": 0,
+              "selected_mc_half_plane": 0,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": null,
+              "loss_percent_half_plane": null,
               "loss_percent_remove_inner": null
             }
           ]
@@ -1621,6 +2005,7 @@
       "2S": {
         "9x130": {
           "audit_status": "WARN",
+          "half_plane_audit_status": "WARN",
           "warnings": [
             "nominal: small Q2 outlier population retained in normalization denominator but excluded by selection",
             "remove_inner: small Q2 outlier population retained in normalization denominator but excluded by selection",
@@ -1637,6 +2022,14 @@
             },
             {
               "sample": "remove_outer",
+              "nominal_truth_fraction_of_generated": 0.9998412548426722,
+              "scenario_truth_fraction_of_generated": 0.9998412548426722,
+              "scenario_over_nominal_truth_fraction": 1.0,
+              "relative_discrepancy_threshold": 0.05,
+              "interpretation": "Descriptive generated-population fraction check, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "half_plane",
               "nominal_truth_fraction_of_generated": 0.9998412548426722,
               "scenario_truth_fraction_of_generated": 0.9998412548426722,
               "scenario_over_nominal_truth_fraction": 1.0,
@@ -1668,6 +2061,20 @@
             },
             {
               "sample": "remove_outer",
+              "coordinate": "xv",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "half_plane",
+              "coordinate": "xb",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "half_plane",
               "coordinate": "xv",
               "truth_shape_total_variation": 0.0,
               "threshold": 0.05,
@@ -1726,6 +2133,15 @@
               "retention_vs_nominal": 0.8878687548298818,
               "relative_loss_percent": 11.213124517011819
             },
+            "half_plane": {
+              "ngen": 1058300,
+              "truth_mc": 1058132,
+              "selected_mc": 104798,
+              "conditional_efficiency": 0.09904057338781928,
+              "projected_yield_10invfb": 29.011310649154307,
+              "retention_vs_nominal": 0.7429900247431743,
+              "relative_loss_percent": 25.700997525682567
+            },
             "remove_inner": {
               "ngen": 1058300,
               "truth_mc": 1058132,
@@ -1743,8 +2159,10 @@
               "truth_mc_in_q2_grid": 0,
               "selected_mc_nominal": 0,
               "selected_mc_remove_outer": 0,
+              "selected_mc_half_plane": 0,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": null,
+              "loss_percent_half_plane": null,
               "loss_percent_remove_inner": null
             },
             {
@@ -1753,8 +2171,10 @@
               "truth_mc_in_q2_grid": 0,
               "selected_mc_nominal": 0,
               "selected_mc_remove_outer": 0,
+              "selected_mc_half_plane": 0,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": null,
+              "loss_percent_half_plane": null,
               "loss_percent_remove_inner": null
             },
             {
@@ -1763,8 +2183,10 @@
               "truth_mc_in_q2_grid": 382980,
               "selected_mc_nominal": 29322,
               "selected_mc_remove_outer": 28885,
+              "selected_mc_half_plane": 29105,
               "selected_mc_remove_inner": 29309,
               "loss_percent_remove_outer": 1.4903485437555375,
+              "loss_percent_half_plane": 0.7400586590273539,
               "loss_percent_remove_inner": 0.044335311370302666
             },
             {
@@ -1773,8 +2195,10 @@
               "truth_mc_in_q2_grid": 337434,
               "selected_mc_nominal": 49152,
               "selected_mc_remove_outer": 43580,
+              "selected_mc_half_plane": 42117,
               "selected_mc_remove_inner": 40806,
               "loss_percent_remove_outer": 11.336263020833337,
+              "loss_percent_half_plane": 14.312744140625,
               "loss_percent_remove_inner": 16.97998046875
             },
             {
@@ -1783,8 +2207,10 @@
               "truth_mc_in_q2_grid": 281237,
               "selected_mc_nominal": 57835,
               "selected_mc_remove_outer": 48952,
+              "selected_mc_half_plane": 31802,
               "selected_mc_remove_inner": 15464,
               "loss_percent_remove_outer": 15.359211550099417,
+              "loss_percent_half_plane": 45.01253566179649,
               "loss_percent_remove_inner": 73.26186565228667
             },
             {
@@ -1793,8 +2219,10 @@
               "truth_mc_in_q2_grid": 56481,
               "selected_mc_nominal": 4740,
               "selected_mc_remove_outer": 3816,
+              "selected_mc_half_plane": 1774,
               "selected_mc_remove_inner": 17,
               "loss_percent_remove_outer": 19.493670886075954,
+              "loss_percent_half_plane": 62.57383966244725,
               "loss_percent_remove_inner": 99.64135021097047
             },
             {
@@ -1803,8 +2231,10 @@
               "truth_mc_in_q2_grid": 0,
               "selected_mc_nominal": 0,
               "selected_mc_remove_outer": 0,
+              "selected_mc_half_plane": 0,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": null,
+              "loss_percent_half_plane": null,
               "loss_percent_remove_inner": null
             },
             {
@@ -1813,14 +2243,17 @@
               "truth_mc_in_q2_grid": 0,
               "selected_mc_nominal": 0,
               "selected_mc_remove_outer": 0,
+              "selected_mc_half_plane": 0,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": null,
+              "loss_percent_half_plane": null,
               "loss_percent_remove_inner": null
             }
           ]
         },
         "9x275": {
           "audit_status": "WARN",
+          "half_plane_audit_status": "WARN",
           "warnings": [
             "nominal: small Q2 outlier population retained in normalization denominator but excluded by selection",
             "remove_inner: small Q2 outlier population retained in normalization denominator but excluded by selection",
@@ -1837,6 +2270,14 @@
             },
             {
               "sample": "remove_outer",
+              "nominal_truth_fraction_of_generated": 0.9997696032489847,
+              "scenario_truth_fraction_of_generated": 0.9997696032489847,
+              "scenario_over_nominal_truth_fraction": 1.0,
+              "relative_discrepancy_threshold": 0.05,
+              "interpretation": "Descriptive generated-population fraction check, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "half_plane",
               "nominal_truth_fraction_of_generated": 0.9997696032489847,
               "scenario_truth_fraction_of_generated": 0.9997696032489847,
               "scenario_over_nominal_truth_fraction": 1.0,
@@ -1868,6 +2309,20 @@
             },
             {
               "sample": "remove_outer",
+              "coordinate": "xv",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "half_plane",
+              "coordinate": "xb",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "half_plane",
               "coordinate": "xv",
               "truth_shape_total_variation": 0.0,
               "threshold": 0.05,
@@ -1926,6 +2381,15 @@
               "retention_vs_nominal": 0.8860283642703749,
               "relative_loss_percent": 11.39716357296251
             },
+            "half_plane": {
+              "ngen": 1280400,
+              "truth_mc": 1280105,
+              "selected_mc": 172098,
+              "conditional_efficiency": 0.13444053417493096,
+              "projected_yield_10invfb": 71.41583125585754,
+              "retention_vs_nominal": 0.7318492058429547,
+              "relative_loss_percent": 26.815079415704535
+            },
             "remove_inner": {
               "ngen": 1280400,
               "truth_mc": 1280105,
@@ -1943,8 +2407,10 @@
               "truth_mc_in_q2_grid": 0,
               "selected_mc_nominal": 0,
               "selected_mc_remove_outer": 0,
+              "selected_mc_half_plane": 0,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": null,
+              "loss_percent_half_plane": null,
               "loss_percent_remove_inner": null
             },
             {
@@ -1953,8 +2419,10 @@
               "truth_mc_in_q2_grid": 277258,
               "selected_mc_nominal": 24326,
               "selected_mc_remove_outer": 24253,
+              "selected_mc_half_plane": 24293,
               "selected_mc_remove_inner": 24326,
               "loss_percent_remove_outer": 0.3000904382142511,
+              "loss_percent_half_plane": 0.13565732138453024,
               "loss_percent_remove_inner": 0.0
             },
             {
@@ -1963,8 +2431,10 @@
               "truth_mc_in_q2_grid": 427676,
               "selected_mc_nominal": 111423,
               "selected_mc_remove_outer": 100324,
+              "selected_mc_half_plane": 97168,
               "selected_mc_remove_inner": 93953,
               "loss_percent_remove_outer": 9.96113908259516,
+              "loss_percent_half_plane": 12.793588397368582,
               "loss_percent_remove_inner": 15.678989077659011
             },
             {
@@ -1973,8 +2443,10 @@
               "truth_mc_in_q2_grid": 301118,
               "selected_mc_nominal": 89305,
               "selected_mc_remove_outer": 75517,
+              "selected_mc_half_plane": 47743,
               "selected_mc_remove_inner": 20406,
               "loss_percent_remove_outer": 15.439225127372492,
+              "loss_percent_half_plane": 46.539387492301664,
               "loss_percent_remove_inner": 77.15021555344046
             },
             {
@@ -1983,8 +2455,10 @@
               "truth_mc_in_q2_grid": 229850,
               "selected_mc_nominal": 9872,
               "selected_mc_remove_outer": 8050,
+              "selected_mc_half_plane": 2887,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": 18.45623987034035,
+              "loss_percent_half_plane": 70.75567260940032,
               "loss_percent_remove_inner": 100.0
             },
             {
@@ -1993,8 +2467,10 @@
               "truth_mc_in_q2_grid": 44203,
               "selected_mc_nominal": 229,
               "selected_mc_remove_outer": 210,
+              "selected_mc_half_plane": 7,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": 8.296943231441045,
+              "loss_percent_half_plane": 96.94323144104804,
               "loss_percent_remove_inner": 100.0
             },
             {
@@ -2003,8 +2479,10 @@
               "truth_mc_in_q2_grid": 0,
               "selected_mc_nominal": 0,
               "selected_mc_remove_outer": 0,
+              "selected_mc_half_plane": 0,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": null,
+              "loss_percent_half_plane": null,
               "loss_percent_remove_inner": null
             },
             {
@@ -2013,8 +2491,10 @@
               "truth_mc_in_q2_grid": 0,
               "selected_mc_nominal": 0,
               "selected_mc_remove_outer": 0,
+              "selected_mc_half_plane": 0,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": null,
+              "loss_percent_half_plane": null,
               "loss_percent_remove_inner": null
             }
           ]
@@ -2023,6 +2503,7 @@
       "3S": {
         "9x130": {
           "audit_status": "WARN",
+          "half_plane_audit_status": "WARN",
           "warnings": [
             "nominal: small Q2 outlier population retained in normalization denominator but excluded by selection",
             "remove_inner: small Q2 outlier population retained in normalization denominator but excluded by selection",
@@ -2039,6 +2520,14 @@
             },
             {
               "sample": "remove_outer",
+              "nominal_truth_fraction_of_generated": 0.9998387561186294,
+              "scenario_truth_fraction_of_generated": 0.9998387561186294,
+              "scenario_over_nominal_truth_fraction": 1.0,
+              "relative_discrepancy_threshold": 0.05,
+              "interpretation": "Descriptive generated-population fraction check, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "half_plane",
               "nominal_truth_fraction_of_generated": 0.9998387561186294,
               "scenario_truth_fraction_of_generated": 0.9998387561186294,
               "scenario_over_nominal_truth_fraction": 1.0,
@@ -2070,6 +2559,20 @@
             },
             {
               "sample": "remove_outer",
+              "coordinate": "xv",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "half_plane",
+              "coordinate": "xb",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "half_plane",
               "coordinate": "xv",
               "truth_shape_total_variation": 0.0,
               "threshold": 0.05,
@@ -2128,6 +2631,15 @@
               "retention_vs_nominal": 0.8859568512130295,
               "relative_loss_percent": 11.404314878697052
             },
+            "half_plane": {
+              "ngen": 1041900,
+              "truth_mc": 1041732,
+              "selected_mc": 104476,
+              "conditional_efficiency": 0.10029066976919207,
+              "projected_yield_10invfb": 23.511361666186776,
+              "retention_vs_nominal": 0.7385341853757846,
+              "relative_loss_percent": 26.146581462421537
+            },
             "remove_inner": {
               "ngen": 1041900,
               "truth_mc": 1041732,
@@ -2145,8 +2657,10 @@
               "truth_mc_in_q2_grid": 0,
               "selected_mc_nominal": 0,
               "selected_mc_remove_outer": 0,
+              "selected_mc_half_plane": 0,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": null,
+              "loss_percent_half_plane": null,
               "loss_percent_remove_inner": null
             },
             {
@@ -2155,8 +2669,10 @@
               "truth_mc_in_q2_grid": 0,
               "selected_mc_nominal": 0,
               "selected_mc_remove_outer": 0,
+              "selected_mc_half_plane": 0,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": null,
+              "loss_percent_half_plane": null,
               "loss_percent_remove_inner": null
             },
             {
@@ -2165,8 +2681,10 @@
               "truth_mc_in_q2_grid": 354106,
               "selected_mc_nominal": 24009,
               "selected_mc_remove_outer": 23699,
+              "selected_mc_half_plane": 23867,
               "selected_mc_remove_inner": 24004,
               "loss_percent_remove_outer": 1.2911824732392052,
+              "loss_percent_half_plane": 0.5914448748385981,
               "loss_percent_remove_inner": 0.020825523761924813
             },
             {
@@ -2175,8 +2693,10 @@
               "truth_mc_in_q2_grid": 339946,
               "selected_mc_nominal": 49974,
               "selected_mc_remove_outer": 44725,
+              "selected_mc_half_plane": 43683,
               "selected_mc_remove_inner": 42562,
               "loss_percent_remove_outer": 10.503461800136071,
+              "loss_percent_half_plane": 12.58854604394285,
               "loss_percent_remove_inner": 14.831712490495052
             },
             {
@@ -2185,8 +2705,10 @@
               "truth_mc_in_q2_grid": 286778,
               "selected_mc_nominal": 59635,
               "selected_mc_remove_outer": 50432,
+              "selected_mc_half_plane": 33807,
               "selected_mc_remove_inner": 17502,
               "loss_percent_remove_outer": 15.432212626813113,
+              "loss_percent_half_plane": 43.31013666471032,
               "loss_percent_remove_inner": 70.65146306699086
             },
             {
@@ -2195,8 +2717,10 @@
               "truth_mc_in_q2_grid": 60902,
               "selected_mc_nominal": 7846,
               "selected_mc_remove_outer": 6475,
+              "selected_mc_half_plane": 3119,
               "selected_mc_remove_inner": 86,
               "loss_percent_remove_outer": 17.473872036706606,
+              "loss_percent_half_plane": 60.24725975019118,
               "loss_percent_remove_inner": 98.90390007647208
             },
             {
@@ -2205,8 +2729,10 @@
               "truth_mc_in_q2_grid": 0,
               "selected_mc_nominal": 0,
               "selected_mc_remove_outer": 0,
+              "selected_mc_half_plane": 0,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": null,
+              "loss_percent_half_plane": null,
               "loss_percent_remove_inner": null
             },
             {
@@ -2215,14 +2741,17 @@
               "truth_mc_in_q2_grid": 0,
               "selected_mc_nominal": 0,
               "selected_mc_remove_outer": 0,
+              "selected_mc_half_plane": 0,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": null,
+              "loss_percent_half_plane": null,
               "loss_percent_remove_inner": null
             }
           ]
         },
         "9x275": {
           "audit_status": "WARN",
+          "half_plane_audit_status": "WARN",
           "warnings": [
             "nominal: small Q2 outlier population retained in normalization denominator but excluded by selection",
             "remove_inner: small Q2 outlier population retained in normalization denominator but excluded by selection",
@@ -2239,6 +2768,14 @@
             },
             {
               "sample": "remove_outer",
+              "nominal_truth_fraction_of_generated": 0.9998454060084468,
+              "scenario_truth_fraction_of_generated": 0.9998454060084468,
+              "scenario_over_nominal_truth_fraction": 1.0,
+              "relative_discrepancy_threshold": 0.05,
+              "interpretation": "Descriptive generated-population fraction check, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "half_plane",
               "nominal_truth_fraction_of_generated": 0.9998454060084468,
               "scenario_truth_fraction_of_generated": 0.9998454060084468,
               "scenario_over_nominal_truth_fraction": 1.0,
@@ -2270,6 +2807,20 @@
             },
             {
               "sample": "remove_outer",
+              "coordinate": "xv",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "half_plane",
+              "coordinate": "xb",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "half_plane",
               "coordinate": "xv",
               "truth_shape_total_variation": 0.0,
               "threshold": 0.05,
@@ -2328,6 +2879,15 @@
               "retention_vs_nominal": 0.8826965722612938,
               "relative_loss_percent": 11.730342773870618
             },
+            "half_plane": {
+              "ngen": 1254900,
+              "truth_mc": 1254706,
+              "selected_mc": 170068,
+              "conditional_efficiency": 0.13554410355892138,
+              "projected_yield_10invfb": 58.232942003346885,
+              "retention_vs_nominal": 0.7183594162495512,
+              "relative_loss_percent": 28.164058375044874
+            },
             "remove_inner": {
               "ngen": 1254900,
               "truth_mc": 1254706,
@@ -2345,8 +2905,10 @@
               "truth_mc_in_q2_grid": 0,
               "selected_mc_nominal": 0,
               "selected_mc_remove_outer": 0,
+              "selected_mc_half_plane": 0,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": null,
+              "loss_percent_half_plane": null,
               "loss_percent_remove_inner": null
             },
             {
@@ -2355,8 +2917,10 @@
               "truth_mc_in_q2_grid": 247905,
               "selected_mc_nominal": 16833,
               "selected_mc_remove_outer": 16797,
+              "selected_mc_half_plane": 16811,
               "selected_mc_remove_inner": 16833,
               "loss_percent_remove_outer": 0.2138656211014056,
+              "loss_percent_half_plane": 0.1306956573397522,
               "loss_percent_remove_inner": 0.0
             },
             {
@@ -2365,8 +2929,10 @@
               "truth_mc_in_q2_grid": 425766,
               "selected_mc_nominal": 110834,
               "selected_mc_remove_outer": 100469,
+              "selected_mc_half_plane": 97693,
               "selected_mc_remove_inner": 95007,
               "loss_percent_remove_outer": 9.351823447678509,
+              "loss_percent_half_plane": 11.856470036270462,
               "loss_percent_remove_inner": 14.279914105779811
             },
             {
@@ -2375,8 +2941,10 @@
               "truth_mc_in_q2_grid": 302812,
               "selected_mc_nominal": 91779,
               "selected_mc_remove_outer": 77765,
+              "selected_mc_half_plane": 49952,
               "selected_mc_remove_inner": 22851,
               "loss_percent_remove_outer": 15.269288181392259,
+              "loss_percent_half_plane": 45.5736061626298,
               "loss_percent_remove_inner": 75.10214755009315
             },
             {
@@ -2385,8 +2953,10 @@
               "truth_mc_in_q2_grid": 232418,
               "selected_mc_nominal": 17027,
               "selected_mc_remove_outer": 13690,
+              "selected_mc_half_plane": 5595,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": 19.598285076642973,
+              "loss_percent_half_plane": 67.1404240324191,
               "loss_percent_remove_inner": 100.0
             },
             {
@@ -2395,8 +2965,10 @@
               "truth_mc_in_q2_grid": 45805,
               "selected_mc_nominal": 272,
               "selected_mc_remove_outer": 253,
+              "selected_mc_half_plane": 17,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": 6.985294117647056,
+              "loss_percent_half_plane": 93.75,
               "loss_percent_remove_inner": 100.0
             },
             {
@@ -2405,8 +2977,10 @@
               "truth_mc_in_q2_grid": 0,
               "selected_mc_nominal": 0,
               "selected_mc_remove_outer": 0,
+              "selected_mc_half_plane": 0,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": null,
+              "loss_percent_half_plane": null,
               "loss_percent_remove_inner": null
             },
             {
@@ -2415,8 +2989,10 @@
               "truth_mc_in_q2_grid": 0,
               "selected_mc_nominal": 0,
               "selected_mc_remove_outer": 0,
+              "selected_mc_half_plane": 0,
               "selected_mc_remove_inner": 0,
               "loss_percent_remove_outer": null,
+              "loss_percent_half_plane": null,
               "loss_percent_remove_inner": null
             }
           ]
