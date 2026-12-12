@@ -384,6 +384,8 @@ BACKGROUND_COMMANDS = {
     "verify-qed": "analysis/scripts/background/verify_bh_qed_benchmark.py",
     "analysis": "analysis/scripts/background/run_full_yee_with_bh.py",
     "figures": "analysis/scripts/background/render_signal_bh_figures.py",
+    "prepare-offline": "analysis/scripts/background/prepare_offline_fiducial_and_femc.py",
+    "femc": "analysis/scripts/background/run_femc_descoping_with_bh.py",
 }
 
 

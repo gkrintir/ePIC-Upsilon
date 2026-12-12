@@ -126,6 +126,8 @@ def render_figure28_signal_plus_bh(
     mass_data: dict[str, Any],
     diff_data: dict[str, Any],
     output_path: Path,
+    *,
+    subtitle_tag: str | None = None,
 ) -> dict[str, Any]:
     """Render Paper Figure 28 with full Bethe–Heitler continuum included."""
     set_style()
@@ -149,6 +151,10 @@ def render_figure28_signal_plus_bh(
     ax_sub = fig.add_subplot(gs_top[1], sharex=ax_m)
     ax_pt2 = fig.add_subplot(gs[2])
 
+    subtitle_line = f"{CAMPAIGN}  ·  Signal + Bethe–Heitler"
+    if subtitle_tag:
+        subtitle_line += f" ({subtitle_tag})"
+
     # Header above panel (a)
     header_a = [
         ax_m.text(
@@ -156,8 +162,8 @@ def render_figure28_signal_plus_bh(
             fontsize=16.5, weight="bold", ha="left", va="bottom",
         ),
         ax_m.text(
-            0.0, 1.145, f"{CAMPAIGN}  ·  Signal + Bethe–Heitler", transform=ax_m.transAxes,
-            fontsize=12.5, ha="left", va="bottom",
+            0.0, 1.145, subtitle_line, transform=ax_m.transAxes,
+            fontsize=12.0 if subtitle_tag else 12.5, ha="left", va="bottom",
         ),
         ax_m.text(
             0.0, 1.04, r"$e+p$, $9\times275$ GeV, $\mathcal{L}=2.5$ fb$^{-1}$ (proton-tagged)",
@@ -456,7 +462,7 @@ def render_figure28_signal_plus_bh(
             Line2D([], [], marker="o", ls="none", color="#333333", mfc="white", ms=4.2),
         ],
         ["S+BH", "S-only"],
-        loc="lower left",
+        loc="upper left",
         frameon=False,
         fontsize=8.3,
         handletextpad=0.3,
@@ -481,14 +487,22 @@ def render_figure28_signal_plus_bh(
     return {"output": str(output_path), "layout_verified": True}
 
 
-def render_differential_summary(diff_data: dict[str, Any], output_path: Path) -> dict[str, Any]:
+def render_differential_summary(
+    diff_data: dict[str, Any],
+    output_path: Path,
+    *,
+    subtitle_tag: str | None = None,
+) -> dict[str, Any]:
     """Render 4-panel differential extraction comparison (+-2sigma vs +-3sigma, y, W, and 9x130)."""
     set_style()
     fig, axes = plt.subplots(2, 2, figsize=(12.8, 9.6))
     fig.subplots_adjust(left=0.08, right=0.98, top=0.90, bottom=0.09, wspace=0.26, hspace=0.32)
+    title_diff = r"Proton-tagged $\Upsilon \to e^{+}e^{-}$ differential extraction with Bethe–Heitler continuum"
+    if subtitle_tag:
+        title_diff += f" ({subtitle_tag})"
     fig.suptitle(
-        r"Proton-tagged $\Upsilon \to e^{+}e^{-}$ differential extraction with Bethe–Heitler continuum",
-        fontsize=15.5,
+        title_diff,
+        fontsize=14.8 if subtitle_tag else 15.5,
         weight="bold",
         y=0.965,
     )
@@ -635,14 +649,19 @@ def render_two_energy_comparison(
     mass_data: dict[str, Any],
     two_energy_data: dict[str, Any],
     output_path: Path,
+    *,
+    subtitle_tag: str | None = None,
 ) -> dict[str, Any]:
     """Render inclusive 10 fb^-1 two-energy (9x130 vs 9x275) Signal+BH comparison."""
     set_style()
     fig, axes = plt.subplots(2, 2, figsize=(13.0, 9.6))
     fig.subplots_adjust(left=0.08, right=0.98, top=0.90, bottom=0.09, wspace=0.25, hspace=0.33)
+    title_te = r"Inclusive $10\ \mathrm{fb}^{-1}$ two-energy comparison ($9\times130$ vs $9\times275$ GeV): Signal + Bethe–Heitler"
+    if subtitle_tag:
+        title_te += f" ({subtitle_tag})"
     fig.suptitle(
-        r"Inclusive $10\ \mathrm{fb}^{-1}$ two-energy comparison ($9\times130$ vs $9\times275$ GeV): Signal + Bethe–Heitler",
-        fontsize=15.0,
+        title_te,
+        fontsize=14.0 if subtitle_tag else 15.0,
         weight="bold",
         y=0.965,
     )
@@ -753,20 +772,39 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--results-dir", type=Path, default=REPO / "analysis/data/bh_yee_results")
     p.add_argument("--plots-dir", type=Path, default=REPO / "docs/plots")
+    p.add_argument(
+        "--name-tag",
+        default="",
+        help="Optional filename tag (e.g. 'fiducial' -> figure28-fiducial-signal-plus-bh.png)",
+    )
+    p.add_argument(
+        "--subtitle-tag",
+        default=None,
+        help="Optional subtitle annotation (e.g. 'offline daughter fiducial')",
+    )
     args = p.parse_args(argv)
 
     mass_data = json.loads((args.results_dir / "mass_fits_with_bh.json").read_text())
     diff_data = json.loads((args.results_dir / "differential_with_bh.json").read_text())
     two_energy_data = json.loads((args.results_dir / "two_energy_inclusive_bh.json").read_text())
 
+    mid = f"-{args.name_tag.strip('-')}" if args.name_tag.strip("-") else ""
     out1 = render_figure28_signal_plus_bh(
-        mass_data, diff_data, args.plots_dir / "figure28-signal-plus-bh.png"
+        mass_data,
+        diff_data,
+        args.plots_dir / f"figure28{mid}-signal-plus-bh.png",
+        subtitle_tag=args.subtitle_tag,
     )
     out2 = render_differential_summary(
-        diff_data, args.plots_dir / "differential-signal-plus-bh.png"
+        diff_data,
+        args.plots_dir / f"differential{mid}-signal-plus-bh.png",
+        subtitle_tag=args.subtitle_tag,
     )
     out3 = render_two_energy_comparison(
-        mass_data, two_energy_data, args.plots_dir / "two-energy-signal-plus-bh.png"
+        mass_data,
+        two_energy_data,
+        args.plots_dir / f"two-energy{mid}-signal-plus-bh.png",
+        subtitle_tag=args.subtitle_tag,
     )
     print(json.dumps({"rendered": [out1, out2, out3]}, indent=2))
 

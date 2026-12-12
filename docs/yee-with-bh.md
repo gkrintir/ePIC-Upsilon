@@ -285,3 +285,96 @@ python3 upsilon.py background analysis \
   --diff-workers 2
 python3 upsilon.py background figures
 ```
+
+---
+
+## 6. Offline daughter-fiducial treatment: spike-free Signal + BH reanalysis (no MC regeneration)
+
+Direct inspection of `PARTONS::DDVCSProcessDMSW22` in EpIC v1.1.8 traced the
+single-bin `TFoam` weight spikes (`max w = 13,191` at `9×275`, `6,591` and
+`3,918` at `9×130`) to an interior massless-lepton propagator pole at rest-frame
+polar angle $\theta_L \approx \theta_q \le 0.354\text{ rad}$ (or
+$\pi - \theta_q \ge 2.788\text{ rad}$) inside the default generator range
+`range_thetaL="0.0|pi"`. While future MC campaigns should restrict the generator
+steering card to `range_thetaL="0.40|2.74"` with `nCells=5000, nSamples=200`,
+**100% of this collinear pole region can be excised offline on the existing
+4,000,000 BH events and 6,780,600 rematched signal events without regenerating
+Monte Carlo** by applying a symmetric daughter-electron kinematic selection
+([`prepare_offline_fiducial_and_femc.py`](../analysis/scripts/background/prepare_offline_fiducial_and_femc.py)):
+
+$$
+\min\!\left(p_T(e^{+}),\, p_T(e^{-}_{\text{decay}})\right) > 1.8\text{ GeV}
+\qquad\text{and}\qquad
+\left|\eta(e^{+}) - \eta(e^{-}_{\text{decay}})\right| < 2.8.
+$$
+
+All generated event denominators (`h_EventCount`, truth histograms $T_i$, and
+per-chunk `TFoam` `generated_sumw` / `generated_sumw2`) remain unchanged, while
+the fiducial selection is applied identically to signal mass histograms, DSCB
+shape calibrations, unfolding response matrices $A_{ji}$, cross-state
+$\Upsilon(m\text{S} \neq n\text{S})$ tails, and BH templates
+([`analysis/data/bh_yee_fiducial/`](../analysis/data/bh_yee_fiducial/bh_continuum_summary.json)).
+For the accompanying ECAL-rematched forward calorimeter (`fEMC`) descoping study
+under this selection, see [ECAL-rematched fEMC descoping with Bethe–Heitler continuum](femc-descoping.md).
+
+![Paper Figure 28 configuration with spike-free offline daughter-fiducial Signal + BH](plots/figure28-fiducial-signal-plus-bh.png)
+
+### Impact on BH continuum variance and signal retention
+
+- **100% bin-to-bin spike elimination (`66.8×` numerator error reduction):**
+  In the `9×275` proton-tagged Paper Figure 28 configuration ($2.5\text{ fb}^{-1}$),
+  effective BH MC statistics jump by **`448×`** (`N_eff: 76.2 → 34,164`),
+  eliminating every single-bin spike (`max / median bin = 1.55×`, uncorrelated
+  bin-to-bin shape uncertainty `±4.57` events = `0.54%`). Through the exact
+  ratio-estimator variance formula in [`project_bh.py`](../analysis/scripts/background/project_bh.py),
+  the un-regenerated denominator $\sum_{j=1}^{N_{\text{gen}}} w_j$ contributes
+  only a coherent `2.15%` overall normalization statistical uncertainty
+  (`±18.2` events, a **`16.3×` reduction** from `±296.0` events and already half
+  the `±37.0`-event = `4.39%` EpIC cross-section integration uncertainty).
+- **Uniform `89%` $\Upsilon(1\text{S}, 2\text{S}, 3\text{S})$ signal retention
+  with `67%–73%` BH suppression:** Because heavy $\Upsilon(n\text{S})$ decays
+  populate central $p_{T,e} \approx M_\Upsilon / 2 \approx 4.7\text{–}5.2\text{ GeV}$
+  and $|\Delta\eta_{ee}| \lesssim 2$, the cut retains **`89.2%, 89.2%, 89.3%`**
+  of $\Upsilon(1\text{S}, 2\text{S}, 3\text{S})$ at `9×275` (`88.9%–89.2%` at
+  `9×130`) while removing **`68.3%`** (`9×275` tagged) to **`73.0%`** (`9×130`
+  tagged) of the forward/soft BH continuum, nearly tripling $S/B$:
+
+| Scenario (offline fiducial) | True $(N_{1\text{S}}, N_{2\text{S}}, N_{3\text{S}})$ | Expected BH ($8$–$12\text{ GeV}$) | Fitted $N_{1\text{S}}$ (`68%` PL) | Fitted $N_{2\text{S}}$ (`68%` PL) | Fitted $N_{3\text{S}}$ (`68%` PL) | $\sigma_{\text{core},1\text{S}}$ (MeV) | 400-toy $1\text{S}$ coverage |
+|---|---|---:|---|---|---|---:|---:|
+| `9×275` tagged, $2.5\text{ fb}^{-1}$ (`1.0× σ_BH`) | $(81.6,\,24.4,\,20.3)$ | $844.4 \pm 18.2\text{ (MC)} \pm 37.0\text{ (int)}$ | $78.2\ [60.8,\,97.5]$ | $24.3\ [12.5,\,37.9]$ | $20.5\ [9.0,\,34.0]$ | 50.4 | $0.693 \pm 0.023$ |
+| `9×275` tagged, $2.5\text{ fb}^{-1}$ (`0.5× σ_BH`) | $(81.6,\,24.4,\,20.3)$ | $422.2 \pm 9.1\text{ (MC)}$ | $79.9\ [65.3,\,95.8]$ | $24.2\ [14.7,\,34.9]$ | $20.3\ [11.3,\,30.8]$ | 52.2 | $0.635 \pm 0.024$ |
+| `9×130` tagged, $1.0\text{ fb}^{-1}$ (`1.0× σ_BH`) | $(13.2,\,3.9,\,3.2)$ | $152.7 \pm 7.2\text{ (MC)} \pm 3.6\text{ (int)}$ | $13.2\ [6.6,\,22.0]$ | $4.1\ [0.0,\,10.4]^*$ | $2.8\ [0.0,\,8.7]^*$ | 54.1 | $0.670 \pm 0.024$ |
+| `9×130` tagged, $10.0\text{ fb}^{-1}$ (`1.0× σ_BH`) | $(132.2,\,39.0,\,31.8)$ | $1,527.5 \pm 72.0\text{ (MC)} \pm 36.0\text{ (int)}$ | $131.9\ [107.8,\,158.3]$ | $40.6\ [24.4,\,58.8]$ | $28.0\ [13.2,\,44.6]$ | 54.1 | $0.700 \pm 0.023$ |
+| `9×275` inclusive, $10.0\text{ fb}^{-1}$ (`1.0× σ_BH`) | $(496.1,\,148.8,\,123.1)$ | $7,848.5 \pm 165.8\text{ (MC)} \pm 342.5\text{ (int)}$ | $473.7\ [419.6,\,531.0]$ | $139.5\ [103.7,\,177.8]$ | $127.8\ [93.0,\,165.5]$ | 51.3 | $0.700 \pm 0.023$ |
+| `9×130` inclusive, $10.0\text{ fb}^{-1}$ (`1.0× σ_BH`) | $(320.5,\,95.7,\,77.8)$ | $4,196.9 \pm 197.6\text{ (MC)} \pm 98.9\text{ (int)}$ | $320.1\ [280.1,\,362.8]$ | $90.2\ [64.0,\,118.6]$ | $72.5\ [48.0,\,99.2]$ | 54.2 | $0.670 \pm 0.024$ |
+
+$^*$Zero-bounded (`LOWER_AT_ZERO`) profile-likelihood interval; note that at `9×130` $10\text{ fb}^{-1}$ (`1.0× σ_BH`), $\Upsilon(3\text{S})$ upgrades from zero-bounded (`[0.0, 76.3]*` unfiltered) to a clean two-sided observation (`28.0 [13.2, 44.6]`), and at `9×275` $2.5\text{ fb}^{-1}$ the relative $\Upsilon(1\text{S})$ yield error improves from $\pm 36.0\%$ to $\pm 23.5\%$.
+
+![Spike-free proton-tagged differential extraction with offline daughter-fiducial selection](plots/differential-fiducial-signal-plus-bh.png)
+
+### Spike-free differential unfolding and inclusive two-energy comparison
+
+- **Sharper unfolded $\Upsilon(1\text{S})$ $p_T^2$ slopes with $4\times$–$10\times$ smaller BH-subtraction systematic:**
+  Inside the `±2σ` $\Upsilon(1\text{S})$ fit region (`1.0× σ_BH`), signal now
+  **exceeds** BH background at both beam energies (`S = 54.9` vs `BH = 39.9`,
+  purity `57.5%` at `9×275` $2.5\text{ fb}^{-1}$; `S = 96.8` vs `BH = 81.1`,
+  purity `54.1%` at `9×130` $10\text{ fb}^{-1}$). Unfolded slopes recover the
+  unfiltered generator truth without bias while tightening statistical intervals
+  by `21%–25%` and collapsing the $\pm 10\%$ BH-normalization stress shift by
+  `4×` to `10×`:
+  - `9×275`, $2.5\text{ fb}^{-1}$ (`±2σ`, $1.0\times\sigma_{\text{BH}}$):
+    $b = 2.45^{+0.82}_{-0.76}\text{ GeV}^{-2}$ (`PASS_CONDITIONAL`,
+    $\Delta b_{\pm 10\%\text{ BH}} = -0.08 / +0.07\text{ GeV}^{-2}$, vs
+    $2.46^{+0.59}_{-0.56}\text{ GeV}^{-2}$ signal-only).
+  - `9×130`, $10.0\text{ fb}^{-1}$ (`±2σ`, $1.0\times\sigma_{\text{BH}}$):
+    $b = 2.81^{+0.77}_{-0.71}\text{ GeV}^{-2}$ (`PASS_CONDITIONAL`,
+    $\Delta b_{\pm 10\%\text{ BH}} = -0.05 / +0.04\text{ GeV}^{-2}$, vs
+    $2.80^{+0.51}_{-0.49}\text{ GeV}^{-2}$ signal-only).
+- **Inclusive `10 fb⁻¹` two-energy significance boost:** Inside the `±2σ`
+  $\Upsilon(1\text{S})$ window (`1.0× σ_BH`), purity doubles from `23.0% → 49.1%`
+  at `9×130` ($242.6$ signal vs $251.8$ BH, $S/\sqrt{S+B} = 10.91$, up from
+  $7.77$) and from `22.4% → 44.2%` at `9×275` ($366.2$ signal vs $462.8$ BH,
+  $S/\sqrt{S+B} = 12.72$, up from $9.40$).
+
+![Spike-free inclusive 10 fb^-1 two-energy Signal + BH comparison](plots/two-energy-fiducial-signal-plus-bh.png)
+

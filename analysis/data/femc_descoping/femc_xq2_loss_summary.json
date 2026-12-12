@@ -1,0 +1,2427 @@
+{
+  "engine": "analysis/scripts/validation/plot_femc_xq2.py",
+  "catalog": "analysis/config/femc_xq2.json",
+  "lumi_invfb": 10.0,
+  "selection_scope": "analysis",
+  "cluster_eta_split": 1.68,
+  "track_eta_split": 1.671,
+  "barrel_endcap_track_eta": 1.375,
+  "modes": {
+    "unfiltered": {
+      "1S": {
+        "9x130": {
+          "audit_status": "WARN",
+          "warnings": [
+            "nominal: small Q2 outlier population retained in normalization denominator but excluded by selection",
+            "remove_inner: small Q2 outlier population retained in normalization denominator but excluded by selection",
+            "remove_outer: small Q2 outlier population retained in normalization denominator but excluded by selection"
+          ],
+          "truth_fraction_comparisons": [
+            {
+              "sample": "remove_inner",
+              "nominal_truth_fraction_of_generated": 0.9823146401985111,
+              "scenario_truth_fraction_of_generated": 0.9823146401985111,
+              "scenario_over_nominal_truth_fraction": 1.0,
+              "relative_discrepancy_threshold": 0.05,
+              "interpretation": "Descriptive generated-population fraction check, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_outer",
+              "nominal_truth_fraction_of_generated": 0.9823146401985111,
+              "scenario_truth_fraction_of_generated": 0.9823146401985111,
+              "scenario_over_nominal_truth_fraction": 1.0,
+              "relative_discrepancy_threshold": 0.05,
+              "interpretation": "Descriptive generated-population fraction check, not a p-value; unknown sample correlation"
+            }
+          ],
+          "truth_shape_comparisons": [
+            {
+              "sample": "remove_inner",
+              "coordinate": "xb",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_inner",
+              "coordinate": "xv",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_outer",
+              "coordinate": "xb",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_outer",
+              "coordinate": "xv",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            }
+          ],
+          "q2_edges": [
+            1e-08,
+            2.1544346900318822e-07,
+            4.641588833612773e-06,
+            0.0001,
+            0.002154434690031882,
+            0.046415888336127725,
+            1.0
+          ],
+          "xb_edges": [
+            1e-11,
+            1.5837519428705037e-10,
+            2.508270216546105e-09,
+            3.972477828699112e-08,
+            6.291419479212231e-07,
+            9.964047823615724e-06,
+            0.00015780580099506017,
+            0.0024992524392216295
+          ],
+          "xv_edges": [
+            0.005,
+            0.01,
+            0.02,
+            0.05,
+            0.1,
+            0.2,
+            0.4,
+            0.8,
+            1.0
+          ],
+          "nominal_truth_mc": 989682,
+          "nominal_selected_mc": 125053,
+          "nominal_projected_yield_10invfb": 148.55551667493796,
+          "scenarios": {
+            "nominal": {
+              "ngen": 1007500,
+              "truth_mc": 989682,
+              "selected_mc": 125053,
+              "conditional_efficiency": 0.12635674893551666,
+              "projected_yield_10invfb": 148.55551667493796,
+              "retention_vs_nominal": 1.0,
+              "relative_loss_percent": 0.0
+            },
+            "remove_outer": {
+              "ngen": 1007500,
+              "truth_mc": 989682,
+              "selected_mc": 113614,
+              "conditional_efficiency": 0.11479849082836709,
+              "projected_yield_10invfb": 134.96666590570717,
+              "retention_vs_nominal": 0.9085267846433113,
+              "relative_loss_percent": 9.147321535668873
+            },
+            "remove_inner": {
+              "ngen": 1007500,
+              "truth_mc": 989682,
+              "selected_mc": 76943,
+              "conditional_efficiency": 0.0777451747126855,
+              "projected_yield_10invfb": 91.4037017866005,
+              "retention_vs_nominal": 0.6152831199571381,
+              "relative_loss_percent": 38.471688004286186
+            }
+          },
+          "xv_marginal_loss_profile": [
+            {
+              "xv_low": 0.005,
+              "xv_high": 0.01,
+              "truth_mc_in_q2_grid": 0,
+              "selected_mc_nominal": 0,
+              "selected_mc_remove_outer": 0,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": null,
+              "loss_percent_remove_inner": null
+            },
+            {
+              "xv_low": 0.01,
+              "xv_high": 0.02,
+              "truth_mc_in_q2_grid": 16858,
+              "selected_mc_nominal": 0,
+              "selected_mc_remove_outer": 0,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": null,
+              "loss_percent_remove_inner": null
+            },
+            {
+              "xv_low": 0.02,
+              "xv_high": 0.05,
+              "truth_mc_in_q2_grid": 400463,
+              "selected_mc_nominal": 43697,
+              "selected_mc_remove_outer": 42347,
+              "selected_mc_remove_inner": 39937,
+              "loss_percent_remove_outer": 3.089456942124169,
+              "loss_percent_remove_inner": 8.60470970547177
+            },
+            {
+              "xv_low": 0.05,
+              "xv_high": 0.1,
+              "truth_mc_in_q2_grid": 302690,
+              "selected_mc_nominal": 40676,
+              "selected_mc_remove_outer": 36296,
+              "selected_mc_remove_inner": 28370,
+              "loss_percent_remove_outer": 10.768020454321958,
+              "loss_percent_remove_inner": 30.253712262759368
+            },
+            {
+              "xv_low": 0.1,
+              "xv_high": 0.2,
+              "truth_mc_in_q2_grid": 239381,
+              "selected_mc_nominal": 39880,
+              "selected_mc_remove_outer": 34342,
+              "selected_mc_remove_inner": 8636,
+              "loss_percent_remove_outer": 13.88665997993982,
+              "loss_percent_remove_inner": 78.34503510531594
+            },
+            {
+              "xv_low": 0.2,
+              "xv_high": 0.4,
+              "truth_mc_in_q2_grid": 30290,
+              "selected_mc_nominal": 800,
+              "selected_mc_remove_outer": 629,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": 21.375,
+              "loss_percent_remove_inner": 100.0
+            },
+            {
+              "xv_low": 0.4,
+              "xv_high": 0.8,
+              "truth_mc_in_q2_grid": 0,
+              "selected_mc_nominal": 0,
+              "selected_mc_remove_outer": 0,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": null,
+              "loss_percent_remove_inner": null
+            },
+            {
+              "xv_low": 0.8,
+              "xv_high": 1.0,
+              "truth_mc_in_q2_grid": 0,
+              "selected_mc_nominal": 0,
+              "selected_mc_remove_outer": 0,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": null,
+              "loss_percent_remove_inner": null
+            }
+          ]
+        },
+        "9x275": {
+          "audit_status": "WARN",
+          "warnings": [
+            "nominal: small Q2 outlier population retained in normalization denominator but excluded by selection",
+            "remove_inner: small Q2 outlier population retained in normalization denominator but excluded by selection",
+            "remove_outer: small Q2 outlier population retained in normalization denominator but excluded by selection"
+          ],
+          "truth_fraction_comparisons": [
+            {
+              "sample": "remove_inner",
+              "nominal_truth_fraction_of_generated": 0.9906258790436006,
+              "scenario_truth_fraction_of_generated": 0.9906258790436006,
+              "scenario_over_nominal_truth_fraction": 1.0,
+              "relative_discrepancy_threshold": 0.05,
+              "interpretation": "Descriptive generated-population fraction check, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_outer",
+              "nominal_truth_fraction_of_generated": 0.9906258790436006,
+              "scenario_truth_fraction_of_generated": 0.9906258790436006,
+              "scenario_over_nominal_truth_fraction": 1.0,
+              "relative_discrepancy_threshold": 0.05,
+              "interpretation": "Descriptive generated-population fraction check, not a p-value; unknown sample correlation"
+            }
+          ],
+          "truth_shape_comparisons": [
+            {
+              "sample": "remove_inner",
+              "coordinate": "xb",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_inner",
+              "coordinate": "xv",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_outer",
+              "coordinate": "xb",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_outer",
+              "coordinate": "xv",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            }
+          ],
+          "q2_edges": [
+            1e-08,
+            2.1544346900318822e-07,
+            4.641588833612773e-06,
+            0.0001,
+            0.002154434690031882,
+            0.046415888336127725,
+            1.0
+          ],
+          "xb_edges": [
+            1e-11,
+            1.5837519428705037e-10,
+            2.508270216546105e-09,
+            3.972477828699112e-08,
+            6.291419479212231e-07,
+            9.964047823615724e-06,
+            0.00015780580099506017,
+            0.0024992524392216295
+          ],
+          "xv_edges": [
+            0.005,
+            0.01,
+            0.02,
+            0.05,
+            0.1,
+            0.2,
+            0.4,
+            0.8,
+            1.0
+          ],
+          "nominal_truth_mc": 1126936,
+          "nominal_selected_mc": 198265,
+          "nominal_projected_yield_10invfb": 366.2325425457103,
+          "scenarios": {
+            "nominal": {
+              "ngen": 1137600,
+              "truth_mc": 1126936,
+              "selected_mc": 198265,
+              "conditional_efficiency": 0.17593279476385526,
+              "projected_yield_10invfb": 366.2325425457103,
+              "retention_vs_nominal": 1.0,
+              "relative_loss_percent": 0.0
+            },
+            "remove_outer": {
+              "ngen": 1137600,
+              "truth_mc": 1126936,
+              "selected_mc": 179365,
+              "conditional_efficiency": 0.1591616560301561,
+              "projected_yield_10invfb": 331.3207071026723,
+              "retention_vs_nominal": 0.9046730386099412,
+              "relative_loss_percent": 9.53269613900588
+            },
+            "remove_inner": {
+              "ngen": 1137600,
+              "truth_mc": 1126936,
+              "selected_mc": 117581,
+              "conditional_efficiency": 0.10433689224587732,
+              "projected_yield_10invfb": 217.1941017580872,
+              "retention_vs_nominal": 0.5930497062012963,
+              "relative_loss_percent": 40.69502937987038
+            }
+          },
+          "xv_marginal_loss_profile": [
+            {
+              "xv_low": 0.005,
+              "xv_high": 0.01,
+              "truth_mc_in_q2_grid": 34885,
+              "selected_mc_nominal": 970,
+              "selected_mc_remove_outer": 957,
+              "selected_mc_remove_inner": 944,
+              "loss_percent_remove_outer": 1.3402061855670055,
+              "loss_percent_remove_inner": 2.680412371134022
+            },
+            {
+              "xv_low": 0.01,
+              "xv_high": 0.02,
+              "truth_mc_in_q2_grid": 267942,
+              "selected_mc_nominal": 43915,
+              "selected_mc_remove_outer": 42856,
+              "selected_mc_remove_inner": 40386,
+              "loss_percent_remove_outer": 2.41147671638392,
+              "loss_percent_remove_inner": 8.035978595013093
+            },
+            {
+              "xv_low": 0.02,
+              "xv_high": 0.05,
+              "truth_mc_in_q2_grid": 374152,
+              "selected_mc_nominal": 90818,
+              "selected_mc_remove_outer": 81882,
+              "selected_mc_remove_inner": 65480,
+              "loss_percent_remove_outer": 9.839459138056327,
+              "loss_percent_remove_inner": 27.899755555066175
+            },
+            {
+              "xv_low": 0.05,
+              "xv_high": 0.1,
+              "truth_mc_in_q2_grid": 246622,
+              "selected_mc_nominal": 56266,
+              "selected_mc_remove_outer": 48506,
+              "selected_mc_remove_inner": 10771,
+              "loss_percent_remove_outer": 13.791632602282021,
+              "loss_percent_remove_inner": 80.85700067536345
+            },
+            {
+              "xv_low": 0.1,
+              "xv_high": 0.2,
+              "truth_mc_in_q2_grid": 181136,
+              "selected_mc_nominal": 6074,
+              "selected_mc_remove_outer": 4946,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": 18.570958182416863,
+              "loss_percent_remove_inner": 100.0
+            },
+            {
+              "xv_low": 0.2,
+              "xv_high": 0.4,
+              "truth_mc_in_q2_grid": 22199,
+              "selected_mc_nominal": 222,
+              "selected_mc_remove_outer": 218,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": 1.8018018018018056,
+              "loss_percent_remove_inner": 100.0
+            },
+            {
+              "xv_low": 0.4,
+              "xv_high": 0.8,
+              "truth_mc_in_q2_grid": 0,
+              "selected_mc_nominal": 0,
+              "selected_mc_remove_outer": 0,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": null,
+              "loss_percent_remove_inner": null
+            },
+            {
+              "xv_low": 0.8,
+              "xv_high": 1.0,
+              "truth_mc_in_q2_grid": 0,
+              "selected_mc_nominal": 0,
+              "selected_mc_remove_outer": 0,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": null,
+              "loss_percent_remove_inner": null
+            }
+          ]
+        }
+      },
+      "2S": {
+        "9x130": {
+          "audit_status": "WARN",
+          "warnings": [
+            "nominal: small Q2 outlier population retained in normalization denominator but excluded by selection",
+            "remove_inner: small Q2 outlier population retained in normalization denominator but excluded by selection",
+            "remove_outer: small Q2 outlier population retained in normalization denominator but excluded by selection"
+          ],
+          "truth_fraction_comparisons": [
+            {
+              "sample": "remove_inner",
+              "nominal_truth_fraction_of_generated": 0.9998412548426722,
+              "scenario_truth_fraction_of_generated": 0.9998412548426722,
+              "scenario_over_nominal_truth_fraction": 1.0,
+              "relative_discrepancy_threshold": 0.05,
+              "interpretation": "Descriptive generated-population fraction check, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_outer",
+              "nominal_truth_fraction_of_generated": 0.9998412548426722,
+              "scenario_truth_fraction_of_generated": 0.9998412548426722,
+              "scenario_over_nominal_truth_fraction": 1.0,
+              "relative_discrepancy_threshold": 0.05,
+              "interpretation": "Descriptive generated-population fraction check, not a p-value; unknown sample correlation"
+            }
+          ],
+          "truth_shape_comparisons": [
+            {
+              "sample": "remove_inner",
+              "coordinate": "xb",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_inner",
+              "coordinate": "xv",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_outer",
+              "coordinate": "xb",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_outer",
+              "coordinate": "xv",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            }
+          ],
+          "q2_edges": [
+            1e-08,
+            1e-07,
+            1e-06,
+            1e-05,
+            0.0001,
+            0.001,
+            0.01
+          ],
+          "xb_edges": [
+            1e-11,
+            8.205906673252897e-11,
+            6.733690433013645e-10,
+            5.525603525988586e-09,
+            4.534258684765948e-08,
+            3.7207703599575724e-07,
+            3.053229432641743e-06,
+            2.5054515776287024e-05
+          ],
+          "xv_edges": [
+            0.005,
+            0.01,
+            0.02,
+            0.05,
+            0.1,
+            0.2,
+            0.4,
+            0.8,
+            1.0
+          ],
+          "nominal_truth_mc": 1058132,
+          "nominal_selected_mc": 158173,
+          "nominal_projected_yield_10invfb": 43.78715280166305,
+          "scenarios": {
+            "nominal": {
+              "ngen": 1058300,
+              "truth_mc": 1058132,
+              "selected_mc": 158173,
+              "conditional_efficiency": 0.14948324027626042,
+              "projected_yield_10invfb": 43.78715280166305,
+              "retention_vs_nominal": 1.0,
+              "relative_loss_percent": 0.0
+            },
+            "remove_outer": {
+              "ngen": 1058300,
+              "truth_mc": 1058132,
+              "selected_mc": 141648,
+              "conditional_efficiency": 0.13386609610143158,
+              "projected_yield_10invfb": 39.21252438816971,
+              "retention_vs_nominal": 0.8955257850581325,
+              "relative_loss_percent": 10.447421494186749
+            },
+            "remove_inner": {
+              "ngen": 1058300,
+              "truth_mc": 1058132,
+              "selected_mc": 86402,
+              "conditional_efficiency": 0.08165521881958017,
+              "projected_yield_10invfb": 23.918731871869984,
+              "retention_vs_nominal": 0.5462499920972606,
+              "relative_loss_percent": 45.375000790273944
+            }
+          },
+          "xv_marginal_loss_profile": [
+            {
+              "xv_low": 0.005,
+              "xv_high": 0.01,
+              "truth_mc_in_q2_grid": 0,
+              "selected_mc_nominal": 0,
+              "selected_mc_remove_outer": 0,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": null,
+              "loss_percent_remove_inner": null
+            },
+            {
+              "xv_low": 0.01,
+              "xv_high": 0.02,
+              "truth_mc_in_q2_grid": 0,
+              "selected_mc_nominal": 0,
+              "selected_mc_remove_outer": 0,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": null,
+              "loss_percent_remove_inner": null
+            },
+            {
+              "xv_low": 0.02,
+              "xv_high": 0.05,
+              "truth_mc_in_q2_grid": 382980,
+              "selected_mc_nominal": 33300,
+              "selected_mc_remove_outer": 32180,
+              "selected_mc_remove_inner": 30089,
+              "loss_percent_remove_outer": 3.3633633633633586,
+              "loss_percent_remove_inner": 9.64264264264264
+            },
+            {
+              "xv_low": 0.05,
+              "xv_high": 0.1,
+              "truth_mc_in_q2_grid": 337434,
+              "selected_mc_nominal": 55928,
+              "selected_mc_remove_outer": 50330,
+              "selected_mc_remove_inner": 40832,
+              "loss_percent_remove_outer": 10.00929766843084,
+              "loss_percent_remove_inner": 26.991846659991413
+            },
+            {
+              "xv_low": 0.1,
+              "xv_high": 0.2,
+              "truth_mc_in_q2_grid": 281237,
+              "selected_mc_nominal": 63944,
+              "selected_mc_remove_outer": 55061,
+              "selected_mc_remove_inner": 15464,
+              "loss_percent_remove_outer": 13.891842862504689,
+              "loss_percent_remove_inner": 75.81633929688478
+            },
+            {
+              "xv_low": 0.2,
+              "xv_high": 0.4,
+              "truth_mc_in_q2_grid": 56481,
+              "selected_mc_nominal": 5001,
+              "selected_mc_remove_outer": 4077,
+              "selected_mc_remove_inner": 17,
+              "loss_percent_remove_outer": 18.476304739052186,
+              "loss_percent_remove_inner": 99.66006798640272
+            },
+            {
+              "xv_low": 0.4,
+              "xv_high": 0.8,
+              "truth_mc_in_q2_grid": 0,
+              "selected_mc_nominal": 0,
+              "selected_mc_remove_outer": 0,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": null,
+              "loss_percent_remove_inner": null
+            },
+            {
+              "xv_low": 0.8,
+              "xv_high": 1.0,
+              "truth_mc_in_q2_grid": 0,
+              "selected_mc_nominal": 0,
+              "selected_mc_remove_outer": 0,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": null,
+              "loss_percent_remove_inner": null
+            }
+          ]
+        },
+        "9x275": {
+          "audit_status": "WARN",
+          "warnings": [
+            "nominal: small Q2 outlier population retained in normalization denominator but excluded by selection",
+            "remove_inner: small Q2 outlier population retained in normalization denominator but excluded by selection",
+            "remove_outer: small Q2 outlier population retained in normalization denominator but excluded by selection"
+          ],
+          "truth_fraction_comparisons": [
+            {
+              "sample": "remove_inner",
+              "nominal_truth_fraction_of_generated": 0.9997696032489847,
+              "scenario_truth_fraction_of_generated": 0.9997696032489847,
+              "scenario_over_nominal_truth_fraction": 1.0,
+              "relative_discrepancy_threshold": 0.05,
+              "interpretation": "Descriptive generated-population fraction check, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_outer",
+              "nominal_truth_fraction_of_generated": 0.9997696032489847,
+              "scenario_truth_fraction_of_generated": 0.9997696032489847,
+              "scenario_over_nominal_truth_fraction": 1.0,
+              "relative_discrepancy_threshold": 0.05,
+              "interpretation": "Descriptive generated-population fraction check, not a p-value; unknown sample correlation"
+            }
+          ],
+          "truth_shape_comparisons": [
+            {
+              "sample": "remove_inner",
+              "coordinate": "xb",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_inner",
+              "coordinate": "xv",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_outer",
+              "coordinate": "xb",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_outer",
+              "coordinate": "xv",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            }
+          ],
+          "q2_edges": [
+            1e-08,
+            1e-07,
+            1e-06,
+            1e-05,
+            0.0001,
+            0.001,
+            0.01
+          ],
+          "xb_edges": [
+            1e-11,
+            8.205906673252897e-11,
+            6.733690433013645e-10,
+            5.525603525988586e-09,
+            4.534258684765948e-08,
+            3.7207703599575724e-07,
+            3.053229432641743e-06,
+            2.5054515776287024e-05
+          ],
+          "xv_edges": [
+            0.005,
+            0.01,
+            0.02,
+            0.05,
+            0.1,
+            0.2,
+            0.4,
+            0.8,
+            1.0
+          ],
+          "nominal_truth_mc": 1280105,
+          "nominal_selected_mc": 263532,
+          "nominal_projected_yield_10invfb": 109.35837047797564,
+          "scenarios": {
+            "nominal": {
+              "ngen": 1280400,
+              "truth_mc": 1280105,
+              "selected_mc": 263532,
+              "conditional_efficiency": 0.20586748743267153,
+              "projected_yield_10invfb": 109.35837047797564,
+              "retention_vs_nominal": 1.0,
+              "relative_loss_percent": 0.0
+            },
+            "remove_outer": {
+              "ngen": 1280400,
+              "truth_mc": 1280105,
+              "selected_mc": 235585,
+              "conditional_efficiency": 0.18403568457274988,
+              "projected_yield_10invfb": 97.76115124179944,
+              "retention_vs_nominal": 0.8939521576127377,
+              "relative_loss_percent": 10.604784238726229
+            },
+            "remove_inner": {
+              "ngen": 1280400,
+              "truth_mc": 1280105,
+              "selected_mc": 139984,
+              "conditional_efficiency": 0.10935352959327556,
+              "projected_yield_10invfb": 58.08942417994377,
+              "retention_vs_nominal": 0.5311840687278965,
+              "relative_loss_percent": 46.88159312721035
+            }
+          },
+          "xv_marginal_loss_profile": [
+            {
+              "xv_low": 0.005,
+              "xv_high": 0.01,
+              "truth_mc_in_q2_grid": 0,
+              "selected_mc_nominal": 0,
+              "selected_mc_remove_outer": 0,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": null,
+              "loss_percent_remove_inner": null
+            },
+            {
+              "xv_low": 0.01,
+              "xv_high": 0.02,
+              "truth_mc_in_q2_grid": 277258,
+              "selected_mc_nominal": 27477,
+              "selected_mc_remove_outer": 26782,
+              "selected_mc_remove_inner": 25100,
+              "loss_percent_remove_outer": 2.529388215598505,
+              "loss_percent_remove_inner": 8.650871638097312
+            },
+            {
+              "xv_low": 0.02,
+              "xv_high": 0.05,
+              "truth_mc_in_q2_grid": 427676,
+              "selected_mc_nominal": 127338,
+              "selected_mc_remove_outer": 115715,
+              "selected_mc_remove_inner": 94478,
+              "loss_percent_remove_outer": 9.127675949048985,
+              "loss_percent_remove_inner": 25.80533697717885
+            },
+            {
+              "xv_low": 0.05,
+              "xv_high": 0.1,
+              "truth_mc_in_q2_grid": 301118,
+              "selected_mc_nominal": 98257,
+              "selected_mc_remove_outer": 84469,
+              "selected_mc_remove_inner": 20406,
+              "loss_percent_remove_outer": 14.032588008996816,
+              "loss_percent_remove_inner": 79.23201400409131
+            },
+            {
+              "xv_low": 0.1,
+              "xv_high": 0.2,
+              "truth_mc_in_q2_grid": 229850,
+              "selected_mc_nominal": 10231,
+              "selected_mc_remove_outer": 8409,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": 17.808620858176127,
+              "loss_percent_remove_inner": 100.0
+            },
+            {
+              "xv_low": 0.2,
+              "xv_high": 0.4,
+              "truth_mc_in_q2_grid": 44203,
+              "selected_mc_nominal": 229,
+              "selected_mc_remove_outer": 210,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": 8.296943231441045,
+              "loss_percent_remove_inner": 100.0
+            },
+            {
+              "xv_low": 0.4,
+              "xv_high": 0.8,
+              "truth_mc_in_q2_grid": 0,
+              "selected_mc_nominal": 0,
+              "selected_mc_remove_outer": 0,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": null,
+              "loss_percent_remove_inner": null
+            },
+            {
+              "xv_low": 0.8,
+              "xv_high": 1.0,
+              "truth_mc_in_q2_grid": 0,
+              "selected_mc_nominal": 0,
+              "selected_mc_remove_outer": 0,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": null,
+              "loss_percent_remove_inner": null
+            }
+          ]
+        }
+      },
+      "3S": {
+        "9x130": {
+          "audit_status": "WARN",
+          "warnings": [
+            "nominal: small Q2 outlier population retained in normalization denominator but excluded by selection",
+            "remove_inner: small Q2 outlier population retained in normalization denominator but excluded by selection",
+            "remove_outer: small Q2 outlier population retained in normalization denominator but excluded by selection"
+          ],
+          "truth_fraction_comparisons": [
+            {
+              "sample": "remove_inner",
+              "nominal_truth_fraction_of_generated": 0.9998387561186294,
+              "scenario_truth_fraction_of_generated": 0.9998387561186294,
+              "scenario_over_nominal_truth_fraction": 1.0,
+              "relative_discrepancy_threshold": 0.05,
+              "interpretation": "Descriptive generated-population fraction check, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_outer",
+              "nominal_truth_fraction_of_generated": 0.9998387561186294,
+              "scenario_truth_fraction_of_generated": 0.9998387561186294,
+              "scenario_over_nominal_truth_fraction": 1.0,
+              "relative_discrepancy_threshold": 0.05,
+              "interpretation": "Descriptive generated-population fraction check, not a p-value; unknown sample correlation"
+            }
+          ],
+          "truth_shape_comparisons": [
+            {
+              "sample": "remove_inner",
+              "coordinate": "xb",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_inner",
+              "coordinate": "xv",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_outer",
+              "coordinate": "xb",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_outer",
+              "coordinate": "xv",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            }
+          ],
+          "q2_edges": [
+            1e-08,
+            1e-07,
+            1e-06,
+            1e-05,
+            0.0001,
+            0.001,
+            0.01
+          ],
+          "xb_edges": [
+            1e-11,
+            8.205906673252897e-11,
+            6.733690433013645e-10,
+            5.525603525988586e-09,
+            4.534258684765948e-08,
+            3.7207703599575724e-07,
+            3.053229432641743e-06,
+            2.5054515776287024e-05
+          ],
+          "xv_edges": [
+            0.005,
+            0.01,
+            0.02,
+            0.05,
+            0.1,
+            0.2,
+            0.4,
+            0.8,
+            1.0
+          ],
+          "nominal_truth_mc": 1041732,
+          "nominal_selected_mc": 158815,
+          "nominal_projected_yield_10invfb": 35.739853200883005,
+          "scenarios": {
+            "nominal": {
+              "ngen": 1041900,
+              "truth_mc": 1041732,
+              "selected_mc": 158815,
+              "conditional_efficiency": 0.15245283815799074,
+              "projected_yield_10invfb": 35.739853200883005,
+              "retention_vs_nominal": 1.0,
+              "relative_loss_percent": 0.0
+            },
+            "remove_outer": {
+              "ngen": 1041900,
+              "truth_mc": 1041732,
+              "selected_mc": 142008,
+              "conditional_efficiency": 0.13631913006416238,
+              "projected_yield_10invfb": 31.95759262885114,
+              "retention_vs_nominal": 0.894172464817555,
+              "relative_loss_percent": 10.582753518244504
+            },
+            "remove_inner": {
+              "ngen": 1041900,
+              "truth_mc": 1041732,
+              "selected_mc": 84878,
+              "conditional_efficiency": 0.08147776971428353,
+              "projected_yield_10invfb": 19.101012246856705,
+              "retention_vs_nominal": 0.5344457387526367,
+              "relative_loss_percent": 46.55542612473633
+            }
+          },
+          "xv_marginal_loss_profile": [
+            {
+              "xv_low": 0.005,
+              "xv_high": 0.01,
+              "truth_mc_in_q2_grid": 0,
+              "selected_mc_nominal": 0,
+              "selected_mc_remove_outer": 0,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": null,
+              "loss_percent_remove_inner": null
+            },
+            {
+              "xv_low": 0.01,
+              "xv_high": 0.02,
+              "truth_mc_in_q2_grid": 0,
+              "selected_mc_nominal": 0,
+              "selected_mc_remove_outer": 0,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": null,
+              "loss_percent_remove_inner": null
+            },
+            {
+              "xv_low": 0.02,
+              "xv_high": 0.05,
+              "truth_mc_in_q2_grid": 354106,
+              "selected_mc_nominal": 27376,
+              "selected_mc_remove_outer": 26441,
+              "selected_mc_remove_inner": 24679,
+              "loss_percent_remove_outer": 3.4154003506721264,
+              "loss_percent_remove_inner": 9.851694915254239
+            },
+            {
+              "xv_low": 0.05,
+              "xv_high": 0.1,
+              "truth_mc_in_q2_grid": 339946,
+              "selected_mc_nominal": 57023,
+              "selected_mc_remove_outer": 51725,
+              "selected_mc_remove_inner": 42611,
+              "loss_percent_remove_outer": 9.290987847009102,
+              "loss_percent_remove_inner": 25.274012240674814
+            },
+            {
+              "xv_low": 0.1,
+              "xv_high": 0.2,
+              "truth_mc_in_q2_grid": 286778,
+              "selected_mc_nominal": 66114,
+              "selected_mc_remove_outer": 56911,
+              "selected_mc_remove_inner": 17502,
+              "loss_percent_remove_outer": 13.919895937320382,
+              "loss_percent_remove_inner": 73.52754333424085
+            },
+            {
+              "xv_low": 0.2,
+              "xv_high": 0.4,
+              "truth_mc_in_q2_grid": 60902,
+              "selected_mc_nominal": 8302,
+              "selected_mc_remove_outer": 6931,
+              "selected_mc_remove_inner": 86,
+              "loss_percent_remove_outer": 16.51409298964105,
+              "loss_percent_remove_inner": 98.96410503493134
+            },
+            {
+              "xv_low": 0.4,
+              "xv_high": 0.8,
+              "truth_mc_in_q2_grid": 0,
+              "selected_mc_nominal": 0,
+              "selected_mc_remove_outer": 0,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": null,
+              "loss_percent_remove_inner": null
+            },
+            {
+              "xv_low": 0.8,
+              "xv_high": 1.0,
+              "truth_mc_in_q2_grid": 0,
+              "selected_mc_nominal": 0,
+              "selected_mc_remove_outer": 0,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": null,
+              "loss_percent_remove_inner": null
+            }
+          ]
+        },
+        "9x275": {
+          "audit_status": "WARN",
+          "warnings": [
+            "nominal: small Q2 outlier population retained in normalization denominator but excluded by selection",
+            "remove_inner: small Q2 outlier population retained in normalization denominator but excluded by selection",
+            "remove_outer: small Q2 outlier population retained in normalization denominator but excluded by selection"
+          ],
+          "truth_fraction_comparisons": [
+            {
+              "sample": "remove_inner",
+              "nominal_truth_fraction_of_generated": 0.9998454060084468,
+              "scenario_truth_fraction_of_generated": 0.9998454060084468,
+              "scenario_over_nominal_truth_fraction": 1.0,
+              "relative_discrepancy_threshold": 0.05,
+              "interpretation": "Descriptive generated-population fraction check, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_outer",
+              "nominal_truth_fraction_of_generated": 0.9998454060084468,
+              "scenario_truth_fraction_of_generated": 0.9998454060084468,
+              "scenario_over_nominal_truth_fraction": 1.0,
+              "relative_discrepancy_threshold": 0.05,
+              "interpretation": "Descriptive generated-population fraction check, not a p-value; unknown sample correlation"
+            }
+          ],
+          "truth_shape_comparisons": [
+            {
+              "sample": "remove_inner",
+              "coordinate": "xb",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_inner",
+              "coordinate": "xv",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_outer",
+              "coordinate": "xb",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_outer",
+              "coordinate": "xv",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            }
+          ],
+          "q2_edges": [
+            1e-08,
+            1e-07,
+            1e-06,
+            1e-05,
+            0.0001,
+            0.001,
+            0.01
+          ],
+          "xb_edges": [
+            1e-11,
+            8.205906673252897e-11,
+            6.733690433013645e-10,
+            5.525603525988586e-09,
+            4.534258684765948e-08,
+            3.7207703599575724e-07,
+            3.053229432641743e-06,
+            2.5054515776287024e-05
+          ],
+          "xv_edges": [
+            0.005,
+            0.01,
+            0.02,
+            0.05,
+            0.1,
+            0.2,
+            0.4,
+            0.8,
+            1.0
+          ],
+          "nominal_truth_mc": 1254706,
+          "nominal_selected_mc": 265009,
+          "nominal_projected_yield_10invfb": 90.74166643557257,
+          "scenarios": {
+            "nominal": {
+              "ngen": 1254900,
+              "truth_mc": 1254706,
+              "selected_mc": 265009,
+              "conditional_efficiency": 0.21121202895339625,
+              "projected_yield_10invfb": 90.74166643557257,
+              "retention_vs_nominal": 1.0,
+              "relative_loss_percent": 0.0
+            },
+            "remove_outer": {
+              "ngen": 1254900,
+              "truth_mc": 1254706,
+              "selected_mc": 236159,
+              "conditional_efficiency": 0.18821859463491847,
+              "projected_yield_10invfb": 80.86314503944539,
+              "retention_vs_nominal": 0.8911357727473407,
+              "relative_loss_percent": 10.886422725265932
+            },
+            "remove_inner": {
+              "ngen": 1254900,
+              "truth_mc": 1254706,
+              "selected_mc": 135889,
+              "conditional_efficiency": 0.10830345913704087,
+              "projected_yield_10invfb": 46.52971902940474,
+              "retention_vs_nominal": 0.5127712643721534,
+              "relative_loss_percent": 48.72287356278466
+            }
+          },
+          "xv_marginal_loss_profile": [
+            {
+              "xv_low": 0.005,
+              "xv_high": 0.01,
+              "truth_mc_in_q2_grid": 0,
+              "selected_mc_nominal": 0,
+              "selected_mc_remove_outer": 0,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": null,
+              "loss_percent_remove_inner": null
+            },
+            {
+              "xv_low": 0.01,
+              "xv_high": 0.02,
+              "truth_mc_in_q2_grid": 247905,
+              "selected_mc_nominal": 19056,
+              "selected_mc_remove_outer": 18526,
+              "selected_mc_remove_inner": 17445,
+              "loss_percent_remove_outer": 2.781276238455077,
+              "loss_percent_remove_inner": 8.45403022670025
+            },
+            {
+              "xv_low": 0.02,
+              "xv_high": 0.05,
+              "truth_mc_in_q2_grid": 425766,
+              "selected_mc_nominal": 126681,
+              "selected_mc_remove_outer": 115731,
+              "selected_mc_remove_inner": 95593,
+              "loss_percent_remove_outer": 8.643758732564477,
+              "loss_percent_remove_inner": 24.540380956891717
+            },
+            {
+              "xv_low": 0.05,
+              "xv_high": 0.1,
+              "truth_mc_in_q2_grid": 302812,
+              "selected_mc_nominal": 101233,
+              "selected_mc_remove_outer": 87219,
+              "selected_mc_remove_inner": 22851,
+              "loss_percent_remove_outer": 13.843311963490168,
+              "loss_percent_remove_inner": 77.42732113046141
+            },
+            {
+              "xv_low": 0.1,
+              "xv_high": 0.2,
+              "truth_mc_in_q2_grid": 232418,
+              "selected_mc_nominal": 17767,
+              "selected_mc_remove_outer": 14430,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": 18.78201159452918,
+              "loss_percent_remove_inner": 100.0
+            },
+            {
+              "xv_low": 0.2,
+              "xv_high": 0.4,
+              "truth_mc_in_q2_grid": 45805,
+              "selected_mc_nominal": 272,
+              "selected_mc_remove_outer": 253,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": 6.985294117647056,
+              "loss_percent_remove_inner": 100.0
+            },
+            {
+              "xv_low": 0.4,
+              "xv_high": 0.8,
+              "truth_mc_in_q2_grid": 0,
+              "selected_mc_nominal": 0,
+              "selected_mc_remove_outer": 0,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": null,
+              "loss_percent_remove_inner": null
+            },
+            {
+              "xv_low": 0.8,
+              "xv_high": 1.0,
+              "truth_mc_in_q2_grid": 0,
+              "selected_mc_nominal": 0,
+              "selected_mc_remove_outer": 0,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": null,
+              "loss_percent_remove_inner": null
+            }
+          ]
+        }
+      }
+    },
+    "fiducial": {
+      "1S": {
+        "9x130": {
+          "audit_status": "WARN",
+          "warnings": [
+            "nominal: small Q2 outlier population retained in normalization denominator but excluded by selection",
+            "remove_inner: small Q2 outlier population retained in normalization denominator but excluded by selection",
+            "remove_outer: small Q2 outlier population retained in normalization denominator but excluded by selection"
+          ],
+          "truth_fraction_comparisons": [
+            {
+              "sample": "remove_inner",
+              "nominal_truth_fraction_of_generated": 0.9823146401985111,
+              "scenario_truth_fraction_of_generated": 0.9823146401985111,
+              "scenario_over_nominal_truth_fraction": 1.0,
+              "relative_discrepancy_threshold": 0.05,
+              "interpretation": "Descriptive generated-population fraction check, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_outer",
+              "nominal_truth_fraction_of_generated": 0.9823146401985111,
+              "scenario_truth_fraction_of_generated": 0.9823146401985111,
+              "scenario_over_nominal_truth_fraction": 1.0,
+              "relative_discrepancy_threshold": 0.05,
+              "interpretation": "Descriptive generated-population fraction check, not a p-value; unknown sample correlation"
+            }
+          ],
+          "truth_shape_comparisons": [
+            {
+              "sample": "remove_inner",
+              "coordinate": "xb",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_inner",
+              "coordinate": "xv",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_outer",
+              "coordinate": "xb",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_outer",
+              "coordinate": "xv",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            }
+          ],
+          "q2_edges": [
+            1e-08,
+            2.1544346900318822e-07,
+            4.641588833612773e-06,
+            0.0001,
+            0.002154434690031882,
+            0.046415888336127725,
+            1.0
+          ],
+          "xb_edges": [
+            1e-11,
+            1.5837519428705037e-10,
+            2.508270216546105e-09,
+            3.972477828699112e-08,
+            6.291419479212231e-07,
+            9.964047823615724e-06,
+            0.00015780580099506017,
+            0.0024992524392216295
+          ],
+          "xv_edges": [
+            0.005,
+            0.01,
+            0.02,
+            0.05,
+            0.1,
+            0.2,
+            0.4,
+            0.8,
+            1.0
+          ],
+          "nominal_truth_mc": 989682,
+          "nominal_selected_mc": 111256,
+          "nominal_projected_yield_10invfb": 132.16550233250618,
+          "scenarios": {
+            "nominal": {
+              "ngen": 1007500,
+              "truth_mc": 989682,
+              "selected_mc": 111256,
+              "conditional_efficiency": 0.11241590733185003,
+              "projected_yield_10invfb": 132.16550233250618,
+              "retention_vs_nominal": 1.0,
+              "relative_loss_percent": 0.0
+            },
+            "remove_outer": {
+              "ngen": 1007500,
+              "truth_mc": 989682,
+              "selected_mc": 100636,
+              "conditional_efficiency": 0.10168518776738386,
+              "projected_yield_10invfb": 119.54957478908187,
+              "retention_vs_nominal": 0.9045444740058963,
+              "relative_loss_percent": 9.545552599410367
+            },
+            "remove_inner": {
+              "ngen": 1007500,
+              "truth_mc": 989682,
+              "selected_mc": 75376,
+              "conditional_efficiency": 0.07616183784286265,
+              "projected_yield_10invfb": 89.54219910669974,
+              "retention_vs_nominal": 0.677500539296757,
+              "relative_loss_percent": 32.2499460703243
+            }
+          },
+          "xv_marginal_loss_profile": [
+            {
+              "xv_low": 0.005,
+              "xv_high": 0.01,
+              "truth_mc_in_q2_grid": 0,
+              "selected_mc_nominal": 0,
+              "selected_mc_remove_outer": 0,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": null,
+              "loss_percent_remove_inner": null
+            },
+            {
+              "xv_low": 0.01,
+              "xv_high": 0.02,
+              "truth_mc_in_q2_grid": 16858,
+              "selected_mc_nominal": 0,
+              "selected_mc_remove_outer": 0,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": null,
+              "loss_percent_remove_inner": null
+            },
+            {
+              "xv_low": 0.02,
+              "xv_high": 0.05,
+              "truth_mc_in_q2_grid": 400463,
+              "selected_mc_nominal": 38442,
+              "selected_mc_remove_outer": 37900,
+              "selected_mc_remove_inner": 38402,
+              "loss_percent_remove_outer": 1.4099162374486274,
+              "loss_percent_remove_inner": 0.10405285885229931
+            },
+            {
+              "xv_low": 0.05,
+              "xv_high": 0.1,
+              "truth_mc_in_q2_grid": 302690,
+              "selected_mc_nominal": 35962,
+              "selected_mc_remove_outer": 31593,
+              "selected_mc_remove_inner": 28338,
+              "loss_percent_remove_outer": 12.148934986930648,
+              "loss_percent_remove_inner": 21.200155719926595
+            },
+            {
+              "xv_low": 0.1,
+              "xv_high": 0.2,
+              "truth_mc_in_q2_grid": 239381,
+              "selected_mc_nominal": 36108,
+              "selected_mc_remove_outer": 30570,
+              "selected_mc_remove_inner": 8636,
+              "loss_percent_remove_outer": 15.337321369225654,
+              "loss_percent_remove_inner": 76.08286252354048
+            },
+            {
+              "xv_low": 0.2,
+              "xv_high": 0.4,
+              "truth_mc_in_q2_grid": 30290,
+              "selected_mc_nominal": 744,
+              "selected_mc_remove_outer": 573,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": 22.983870967741936,
+              "loss_percent_remove_inner": 100.0
+            },
+            {
+              "xv_low": 0.4,
+              "xv_high": 0.8,
+              "truth_mc_in_q2_grid": 0,
+              "selected_mc_nominal": 0,
+              "selected_mc_remove_outer": 0,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": null,
+              "loss_percent_remove_inner": null
+            },
+            {
+              "xv_low": 0.8,
+              "xv_high": 1.0,
+              "truth_mc_in_q2_grid": 0,
+              "selected_mc_nominal": 0,
+              "selected_mc_remove_outer": 0,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": null,
+              "loss_percent_remove_inner": null
+            }
+          ]
+        },
+        "9x275": {
+          "audit_status": "WARN",
+          "warnings": [
+            "nominal: small Q2 outlier population retained in normalization denominator but excluded by selection",
+            "remove_inner: small Q2 outlier population retained in normalization denominator but excluded by selection",
+            "remove_outer: small Q2 outlier population retained in normalization denominator but excluded by selection"
+          ],
+          "truth_fraction_comparisons": [
+            {
+              "sample": "remove_inner",
+              "nominal_truth_fraction_of_generated": 0.9906258790436006,
+              "scenario_truth_fraction_of_generated": 0.9906258790436006,
+              "scenario_over_nominal_truth_fraction": 1.0,
+              "relative_discrepancy_threshold": 0.05,
+              "interpretation": "Descriptive generated-population fraction check, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_outer",
+              "nominal_truth_fraction_of_generated": 0.9906258790436006,
+              "scenario_truth_fraction_of_generated": 0.9906258790436006,
+              "scenario_over_nominal_truth_fraction": 1.0,
+              "relative_discrepancy_threshold": 0.05,
+              "interpretation": "Descriptive generated-population fraction check, not a p-value; unknown sample correlation"
+            }
+          ],
+          "truth_shape_comparisons": [
+            {
+              "sample": "remove_inner",
+              "coordinate": "xb",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_inner",
+              "coordinate": "xv",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_outer",
+              "coordinate": "xb",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_outer",
+              "coordinate": "xv",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            }
+          ],
+          "q2_edges": [
+            1e-08,
+            2.1544346900318822e-07,
+            4.641588833612773e-06,
+            0.0001,
+            0.002154434690031882,
+            0.046415888336127725,
+            1.0
+          ],
+          "xb_edges": [
+            1e-11,
+            1.5837519428705037e-10,
+            2.508270216546105e-09,
+            3.972477828699112e-08,
+            6.291419479212231e-07,
+            9.964047823615724e-06,
+            0.00015780580099506017,
+            0.0024992524392216295
+          ],
+          "xv_edges": [
+            0.005,
+            0.01,
+            0.02,
+            0.05,
+            0.1,
+            0.2,
+            0.4,
+            0.8,
+            1.0
+          ],
+          "nominal_truth_mc": 1126936,
+          "nominal_selected_mc": 176801,
+          "nominal_projected_yield_10invfb": 326.58451947960623,
+          "scenarios": {
+            "nominal": {
+              "ngen": 1137600,
+              "truth_mc": 1126936,
+              "selected_mc": 176801,
+              "conditional_efficiency": 0.1568864602781347,
+              "projected_yield_10invfb": 326.58451947960623,
+              "retention_vs_nominal": 1.0,
+              "relative_loss_percent": 0.0
+            },
+            "remove_outer": {
+              "ngen": 1137600,
+              "truth_mc": 1126936,
+              "selected_mc": 159078,
+              "conditional_efficiency": 0.14115974642748125,
+              "projected_yield_10invfb": 293.8468232067511,
+              "retention_vs_nominal": 0.8997573543136068,
+              "relative_loss_percent": 10.024264568639317
+            },
+            "remove_inner": {
+              "ngen": 1137600,
+              "truth_mc": 1126936,
+              "selected_mc": 115416,
+              "conditional_efficiency": 0.10241575386712289,
+              "projected_yield_10invfb": 213.1949417721519,
+              "retention_vs_nominal": 0.6528017375467333,
+              "relative_loss_percent": 34.719826245326665
+            }
+          },
+          "xv_marginal_loss_profile": [
+            {
+              "xv_low": 0.005,
+              "xv_high": 0.01,
+              "truth_mc_in_q2_grid": 34885,
+              "selected_mc_nominal": 852,
+              "selected_mc_remove_outer": 852,
+              "selected_mc_remove_inner": 852,
+              "loss_percent_remove_outer": 0.0,
+              "loss_percent_remove_inner": 0.0
+            },
+            {
+              "xv_low": 0.01,
+              "xv_high": 0.02,
+              "truth_mc_in_q2_grid": 267942,
+              "selected_mc_nominal": 38713,
+              "selected_mc_remove_outer": 38576,
+              "selected_mc_remove_inner": 38711,
+              "loss_percent_remove_outer": 0.35388629142665273,
+              "loss_percent_remove_inner": 0.005166223232511147
+            },
+            {
+              "xv_low": 0.02,
+              "xv_high": 0.05,
+              "truth_mc_in_q2_grid": 374152,
+              "selected_mc_nominal": 79832,
+              "selected_mc_remove_outer": 71138,
+              "selected_mc_remove_inner": 65082,
+              "loss_percent_remove_outer": 10.890369776530717,
+              "loss_percent_remove_inner": 18.47630023048402
+            },
+            {
+              "xv_low": 0.05,
+              "xv_high": 0.1,
+              "truth_mc_in_q2_grid": 246622,
+              "selected_mc_nominal": 51267,
+              "selected_mc_remove_outer": 43507,
+              "selected_mc_remove_inner": 10771,
+              "loss_percent_remove_outer": 15.136442545887219,
+              "loss_percent_remove_inner": 78.99038367760937
+            },
+            {
+              "xv_low": 0.1,
+              "xv_high": 0.2,
+              "truth_mc_in_q2_grid": 181136,
+              "selected_mc_nominal": 5915,
+              "selected_mc_remove_outer": 4787,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": 19.070160608622146,
+              "loss_percent_remove_inner": 100.0
+            },
+            {
+              "xv_low": 0.2,
+              "xv_high": 0.4,
+              "truth_mc_in_q2_grid": 22199,
+              "selected_mc_nominal": 222,
+              "selected_mc_remove_outer": 218,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": 1.8018018018018056,
+              "loss_percent_remove_inner": 100.0
+            },
+            {
+              "xv_low": 0.4,
+              "xv_high": 0.8,
+              "truth_mc_in_q2_grid": 0,
+              "selected_mc_nominal": 0,
+              "selected_mc_remove_outer": 0,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": null,
+              "loss_percent_remove_inner": null
+            },
+            {
+              "xv_low": 0.8,
+              "xv_high": 1.0,
+              "truth_mc_in_q2_grid": 0,
+              "selected_mc_nominal": 0,
+              "selected_mc_remove_outer": 0,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": null,
+              "loss_percent_remove_inner": null
+            }
+          ]
+        }
+      },
+      "2S": {
+        "9x130": {
+          "audit_status": "WARN",
+          "warnings": [
+            "nominal: small Q2 outlier population retained in normalization denominator but excluded by selection",
+            "remove_inner: small Q2 outlier population retained in normalization denominator but excluded by selection",
+            "remove_outer: small Q2 outlier population retained in normalization denominator but excluded by selection"
+          ],
+          "truth_fraction_comparisons": [
+            {
+              "sample": "remove_inner",
+              "nominal_truth_fraction_of_generated": 0.9998412548426722,
+              "scenario_truth_fraction_of_generated": 0.9998412548426722,
+              "scenario_over_nominal_truth_fraction": 1.0,
+              "relative_discrepancy_threshold": 0.05,
+              "interpretation": "Descriptive generated-population fraction check, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_outer",
+              "nominal_truth_fraction_of_generated": 0.9998412548426722,
+              "scenario_truth_fraction_of_generated": 0.9998412548426722,
+              "scenario_over_nominal_truth_fraction": 1.0,
+              "relative_discrepancy_threshold": 0.05,
+              "interpretation": "Descriptive generated-population fraction check, not a p-value; unknown sample correlation"
+            }
+          ],
+          "truth_shape_comparisons": [
+            {
+              "sample": "remove_inner",
+              "coordinate": "xb",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_inner",
+              "coordinate": "xv",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_outer",
+              "coordinate": "xb",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_outer",
+              "coordinate": "xv",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            }
+          ],
+          "q2_edges": [
+            1e-08,
+            1e-07,
+            1e-06,
+            1e-05,
+            0.0001,
+            0.001,
+            0.01
+          ],
+          "xb_edges": [
+            1e-11,
+            8.205906673252897e-11,
+            6.733690433013645e-10,
+            5.525603525988586e-09,
+            4.534258684765948e-08,
+            3.7207703599575724e-07,
+            3.053229432641743e-06,
+            2.5054515776287024e-05
+          ],
+          "xv_edges": [
+            0.005,
+            0.01,
+            0.02,
+            0.05,
+            0.1,
+            0.2,
+            0.4,
+            0.8,
+            1.0
+          ],
+          "nominal_truth_mc": 1058132,
+          "nominal_selected_mc": 141049,
+          "nominal_projected_yield_10invfb": 39.04670275914202,
+          "scenarios": {
+            "nominal": {
+              "ngen": 1058300,
+              "truth_mc": 1058132,
+              "selected_mc": 141049,
+              "conditional_efficiency": 0.13330000415827137,
+              "projected_yield_10invfb": 39.04670275914202,
+              "retention_vs_nominal": 1.0,
+              "relative_loss_percent": 0.0
+            },
+            "remove_outer": {
+              "ngen": 1058300,
+              "truth_mc": 1058132,
+              "selected_mc": 125233,
+              "conditional_efficiency": 0.11835290871082246,
+              "projected_yield_10invfb": 34.668347358971936,
+              "retention_vs_nominal": 0.8878687548298818,
+              "relative_loss_percent": 11.213124517011819
+            },
+            "remove_inner": {
+              "ngen": 1058300,
+              "truth_mc": 1058132,
+              "selected_mc": 85596,
+              "conditional_efficiency": 0.0808934991097519,
+              "projected_yield_10invfb": 23.695606274213365,
+              "retention_vs_nominal": 0.6068529376316032,
+              "relative_loss_percent": 39.31470623683968
+            }
+          },
+          "xv_marginal_loss_profile": [
+            {
+              "xv_low": 0.005,
+              "xv_high": 0.01,
+              "truth_mc_in_q2_grid": 0,
+              "selected_mc_nominal": 0,
+              "selected_mc_remove_outer": 0,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": null,
+              "loss_percent_remove_inner": null
+            },
+            {
+              "xv_low": 0.01,
+              "xv_high": 0.02,
+              "truth_mc_in_q2_grid": 0,
+              "selected_mc_nominal": 0,
+              "selected_mc_remove_outer": 0,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": null,
+              "loss_percent_remove_inner": null
+            },
+            {
+              "xv_low": 0.02,
+              "xv_high": 0.05,
+              "truth_mc_in_q2_grid": 382980,
+              "selected_mc_nominal": 29322,
+              "selected_mc_remove_outer": 28885,
+              "selected_mc_remove_inner": 29309,
+              "loss_percent_remove_outer": 1.4903485437555375,
+              "loss_percent_remove_inner": 0.044335311370302666
+            },
+            {
+              "xv_low": 0.05,
+              "xv_high": 0.1,
+              "truth_mc_in_q2_grid": 337434,
+              "selected_mc_nominal": 49152,
+              "selected_mc_remove_outer": 43580,
+              "selected_mc_remove_inner": 40806,
+              "loss_percent_remove_outer": 11.336263020833337,
+              "loss_percent_remove_inner": 16.97998046875
+            },
+            {
+              "xv_low": 0.1,
+              "xv_high": 0.2,
+              "truth_mc_in_q2_grid": 281237,
+              "selected_mc_nominal": 57835,
+              "selected_mc_remove_outer": 48952,
+              "selected_mc_remove_inner": 15464,
+              "loss_percent_remove_outer": 15.359211550099417,
+              "loss_percent_remove_inner": 73.26186565228667
+            },
+            {
+              "xv_low": 0.2,
+              "xv_high": 0.4,
+              "truth_mc_in_q2_grid": 56481,
+              "selected_mc_nominal": 4740,
+              "selected_mc_remove_outer": 3816,
+              "selected_mc_remove_inner": 17,
+              "loss_percent_remove_outer": 19.493670886075954,
+              "loss_percent_remove_inner": 99.64135021097047
+            },
+            {
+              "xv_low": 0.4,
+              "xv_high": 0.8,
+              "truth_mc_in_q2_grid": 0,
+              "selected_mc_nominal": 0,
+              "selected_mc_remove_outer": 0,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": null,
+              "loss_percent_remove_inner": null
+            },
+            {
+              "xv_low": 0.8,
+              "xv_high": 1.0,
+              "truth_mc_in_q2_grid": 0,
+              "selected_mc_nominal": 0,
+              "selected_mc_remove_outer": 0,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": null,
+              "loss_percent_remove_inner": null
+            }
+          ]
+        },
+        "9x275": {
+          "audit_status": "WARN",
+          "warnings": [
+            "nominal: small Q2 outlier population retained in normalization denominator but excluded by selection",
+            "remove_inner: small Q2 outlier population retained in normalization denominator but excluded by selection",
+            "remove_outer: small Q2 outlier population retained in normalization denominator but excluded by selection"
+          ],
+          "truth_fraction_comparisons": [
+            {
+              "sample": "remove_inner",
+              "nominal_truth_fraction_of_generated": 0.9997696032489847,
+              "scenario_truth_fraction_of_generated": 0.9997696032489847,
+              "scenario_over_nominal_truth_fraction": 1.0,
+              "relative_discrepancy_threshold": 0.05,
+              "interpretation": "Descriptive generated-population fraction check, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_outer",
+              "nominal_truth_fraction_of_generated": 0.9997696032489847,
+              "scenario_truth_fraction_of_generated": 0.9997696032489847,
+              "scenario_over_nominal_truth_fraction": 1.0,
+              "relative_discrepancy_threshold": 0.05,
+              "interpretation": "Descriptive generated-population fraction check, not a p-value; unknown sample correlation"
+            }
+          ],
+          "truth_shape_comparisons": [
+            {
+              "sample": "remove_inner",
+              "coordinate": "xb",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_inner",
+              "coordinate": "xv",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_outer",
+              "coordinate": "xb",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_outer",
+              "coordinate": "xv",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            }
+          ],
+          "q2_edges": [
+            1e-08,
+            1e-07,
+            1e-06,
+            1e-05,
+            0.0001,
+            0.001,
+            0.01
+          ],
+          "xb_edges": [
+            1e-11,
+            8.205906673252897e-11,
+            6.733690433013645e-10,
+            5.525603525988586e-09,
+            4.534258684765948e-08,
+            3.7207703599575724e-07,
+            3.053229432641743e-06,
+            2.5054515776287024e-05
+          ],
+          "xv_edges": [
+            0.005,
+            0.01,
+            0.02,
+            0.05,
+            0.1,
+            0.2,
+            0.4,
+            0.8,
+            1.0
+          ],
+          "nominal_truth_mc": 1280105,
+          "nominal_selected_mc": 235155,
+          "nominal_projected_yield_10invfb": 97.58271333177133,
+          "scenarios": {
+            "nominal": {
+              "ngen": 1280400,
+              "truth_mc": 1280105,
+              "selected_mc": 235155,
+              "conditional_efficiency": 0.18369977462786255,
+              "projected_yield_10invfb": 97.58271333177133,
+              "retention_vs_nominal": 1.0,
+              "relative_loss_percent": 0.0
+            },
+            "remove_outer": {
+              "ngen": 1280400,
+              "truth_mc": 1280105,
+              "selected_mc": 208354,
+              "conditional_efficiency": 0.16276321083036158,
+              "projected_yield_10invfb": 86.46105187441425,
+              "retention_vs_nominal": 0.8860283642703749,
+              "relative_loss_percent": 11.39716357296251
+            },
+            "remove_inner": {
+              "ngen": 1280400,
+              "truth_mc": 1280105,
+              "selected_mc": 138685,
+              "conditional_efficiency": 0.10833876908534847,
+              "projected_yield_10invfb": 57.55037570290534,
+              "retention_vs_nominal": 0.589759945567817,
+              "relative_loss_percent": 41.0240054432183
+            }
+          },
+          "xv_marginal_loss_profile": [
+            {
+              "xv_low": 0.005,
+              "xv_high": 0.01,
+              "truth_mc_in_q2_grid": 0,
+              "selected_mc_nominal": 0,
+              "selected_mc_remove_outer": 0,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": null,
+              "loss_percent_remove_inner": null
+            },
+            {
+              "xv_low": 0.01,
+              "xv_high": 0.02,
+              "truth_mc_in_q2_grid": 277258,
+              "selected_mc_nominal": 24326,
+              "selected_mc_remove_outer": 24253,
+              "selected_mc_remove_inner": 24326,
+              "loss_percent_remove_outer": 0.3000904382142511,
+              "loss_percent_remove_inner": 0.0
+            },
+            {
+              "xv_low": 0.02,
+              "xv_high": 0.05,
+              "truth_mc_in_q2_grid": 427676,
+              "selected_mc_nominal": 111423,
+              "selected_mc_remove_outer": 100324,
+              "selected_mc_remove_inner": 93953,
+              "loss_percent_remove_outer": 9.96113908259516,
+              "loss_percent_remove_inner": 15.678989077659011
+            },
+            {
+              "xv_low": 0.05,
+              "xv_high": 0.1,
+              "truth_mc_in_q2_grid": 301118,
+              "selected_mc_nominal": 89305,
+              "selected_mc_remove_outer": 75517,
+              "selected_mc_remove_inner": 20406,
+              "loss_percent_remove_outer": 15.439225127372492,
+              "loss_percent_remove_inner": 77.15021555344046
+            },
+            {
+              "xv_low": 0.1,
+              "xv_high": 0.2,
+              "truth_mc_in_q2_grid": 229850,
+              "selected_mc_nominal": 9872,
+              "selected_mc_remove_outer": 8050,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": 18.45623987034035,
+              "loss_percent_remove_inner": 100.0
+            },
+            {
+              "xv_low": 0.2,
+              "xv_high": 0.4,
+              "truth_mc_in_q2_grid": 44203,
+              "selected_mc_nominal": 229,
+              "selected_mc_remove_outer": 210,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": 8.296943231441045,
+              "loss_percent_remove_inner": 100.0
+            },
+            {
+              "xv_low": 0.4,
+              "xv_high": 0.8,
+              "truth_mc_in_q2_grid": 0,
+              "selected_mc_nominal": 0,
+              "selected_mc_remove_outer": 0,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": null,
+              "loss_percent_remove_inner": null
+            },
+            {
+              "xv_low": 0.8,
+              "xv_high": 1.0,
+              "truth_mc_in_q2_grid": 0,
+              "selected_mc_nominal": 0,
+              "selected_mc_remove_outer": 0,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": null,
+              "loss_percent_remove_inner": null
+            }
+          ]
+        }
+      },
+      "3S": {
+        "9x130": {
+          "audit_status": "WARN",
+          "warnings": [
+            "nominal: small Q2 outlier population retained in normalization denominator but excluded by selection",
+            "remove_inner: small Q2 outlier population retained in normalization denominator but excluded by selection",
+            "remove_outer: small Q2 outlier population retained in normalization denominator but excluded by selection"
+          ],
+          "truth_fraction_comparisons": [
+            {
+              "sample": "remove_inner",
+              "nominal_truth_fraction_of_generated": 0.9998387561186294,
+              "scenario_truth_fraction_of_generated": 0.9998387561186294,
+              "scenario_over_nominal_truth_fraction": 1.0,
+              "relative_discrepancy_threshold": 0.05,
+              "interpretation": "Descriptive generated-population fraction check, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_outer",
+              "nominal_truth_fraction_of_generated": 0.9998387561186294,
+              "scenario_truth_fraction_of_generated": 0.9998387561186294,
+              "scenario_over_nominal_truth_fraction": 1.0,
+              "relative_discrepancy_threshold": 0.05,
+              "interpretation": "Descriptive generated-population fraction check, not a p-value; unknown sample correlation"
+            }
+          ],
+          "truth_shape_comparisons": [
+            {
+              "sample": "remove_inner",
+              "coordinate": "xb",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_inner",
+              "coordinate": "xv",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_outer",
+              "coordinate": "xb",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_outer",
+              "coordinate": "xv",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            }
+          ],
+          "q2_edges": [
+            1e-08,
+            1e-07,
+            1e-06,
+            1e-05,
+            0.0001,
+            0.001,
+            0.01
+          ],
+          "xb_edges": [
+            1e-11,
+            8.205906673252897e-11,
+            6.733690433013645e-10,
+            5.525603525988586e-09,
+            4.534258684765948e-08,
+            3.7207703599575724e-07,
+            3.053229432641743e-06,
+            2.5054515776287024e-05
+          ],
+          "xv_edges": [
+            0.005,
+            0.01,
+            0.02,
+            0.05,
+            0.1,
+            0.2,
+            0.4,
+            0.8,
+            1.0
+          ],
+          "nominal_truth_mc": 1041732,
+          "nominal_selected_mc": 141464,
+          "nominal_projected_yield_10invfb": 31.83517043862175,
+          "scenarios": {
+            "nominal": {
+              "ngen": 1041900,
+              "truth_mc": 1041732,
+              "selected_mc": 141464,
+              "conditional_efficiency": 0.13579692281700093,
+              "projected_yield_10invfb": 31.83517043862175,
+              "retention_vs_nominal": 1.0,
+              "relative_loss_percent": 0.0
+            },
+            "remove_outer": {
+              "ngen": 1041900,
+              "truth_mc": 1041732,
+              "selected_mc": 125331,
+              "conditional_efficiency": 0.12031021414336893,
+              "projected_yield_10invfb": 28.204587359631443,
+              "retention_vs_nominal": 0.8859568512130295,
+              "relative_loss_percent": 11.404314878697052
+            },
+            "remove_inner": {
+              "ngen": 1041900,
+              "truth_mc": 1041732,
+              "selected_mc": 84154,
+              "conditional_efficiency": 0.08078277330445835,
+              "projected_yield_10invfb": 18.938082714272003,
+              "retention_vs_nominal": 0.5948792625685687,
+              "relative_loss_percent": 40.51207374314313
+            }
+          },
+          "xv_marginal_loss_profile": [
+            {
+              "xv_low": 0.005,
+              "xv_high": 0.01,
+              "truth_mc_in_q2_grid": 0,
+              "selected_mc_nominal": 0,
+              "selected_mc_remove_outer": 0,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": null,
+              "loss_percent_remove_inner": null
+            },
+            {
+              "xv_low": 0.01,
+              "xv_high": 0.02,
+              "truth_mc_in_q2_grid": 0,
+              "selected_mc_nominal": 0,
+              "selected_mc_remove_outer": 0,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": null,
+              "loss_percent_remove_inner": null
+            },
+            {
+              "xv_low": 0.02,
+              "xv_high": 0.05,
+              "truth_mc_in_q2_grid": 354106,
+              "selected_mc_nominal": 24009,
+              "selected_mc_remove_outer": 23699,
+              "selected_mc_remove_inner": 24004,
+              "loss_percent_remove_outer": 1.2911824732392052,
+              "loss_percent_remove_inner": 0.020825523761924813
+            },
+            {
+              "xv_low": 0.05,
+              "xv_high": 0.1,
+              "truth_mc_in_q2_grid": 339946,
+              "selected_mc_nominal": 49974,
+              "selected_mc_remove_outer": 44725,
+              "selected_mc_remove_inner": 42562,
+              "loss_percent_remove_outer": 10.503461800136071,
+              "loss_percent_remove_inner": 14.831712490495052
+            },
+            {
+              "xv_low": 0.1,
+              "xv_high": 0.2,
+              "truth_mc_in_q2_grid": 286778,
+              "selected_mc_nominal": 59635,
+              "selected_mc_remove_outer": 50432,
+              "selected_mc_remove_inner": 17502,
+              "loss_percent_remove_outer": 15.432212626813113,
+              "loss_percent_remove_inner": 70.65146306699086
+            },
+            {
+              "xv_low": 0.2,
+              "xv_high": 0.4,
+              "truth_mc_in_q2_grid": 60902,
+              "selected_mc_nominal": 7846,
+              "selected_mc_remove_outer": 6475,
+              "selected_mc_remove_inner": 86,
+              "loss_percent_remove_outer": 17.473872036706606,
+              "loss_percent_remove_inner": 98.90390007647208
+            },
+            {
+              "xv_low": 0.4,
+              "xv_high": 0.8,
+              "truth_mc_in_q2_grid": 0,
+              "selected_mc_nominal": 0,
+              "selected_mc_remove_outer": 0,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": null,
+              "loss_percent_remove_inner": null
+            },
+            {
+              "xv_low": 0.8,
+              "xv_high": 1.0,
+              "truth_mc_in_q2_grid": 0,
+              "selected_mc_nominal": 0,
+              "selected_mc_remove_outer": 0,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": null,
+              "loss_percent_remove_inner": null
+            }
+          ]
+        },
+        "9x275": {
+          "audit_status": "WARN",
+          "warnings": [
+            "nominal: small Q2 outlier population retained in normalization denominator but excluded by selection",
+            "remove_inner: small Q2 outlier population retained in normalization denominator but excluded by selection",
+            "remove_outer: small Q2 outlier population retained in normalization denominator but excluded by selection"
+          ],
+          "truth_fraction_comparisons": [
+            {
+              "sample": "remove_inner",
+              "nominal_truth_fraction_of_generated": 0.9998454060084468,
+              "scenario_truth_fraction_of_generated": 0.9998454060084468,
+              "scenario_over_nominal_truth_fraction": 1.0,
+              "relative_discrepancy_threshold": 0.05,
+              "interpretation": "Descriptive generated-population fraction check, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_outer",
+              "nominal_truth_fraction_of_generated": 0.9998454060084468,
+              "scenario_truth_fraction_of_generated": 0.9998454060084468,
+              "scenario_over_nominal_truth_fraction": 1.0,
+              "relative_discrepancy_threshold": 0.05,
+              "interpretation": "Descriptive generated-population fraction check, not a p-value; unknown sample correlation"
+            }
+          ],
+          "truth_shape_comparisons": [
+            {
+              "sample": "remove_inner",
+              "coordinate": "xb",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_inner",
+              "coordinate": "xv",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_outer",
+              "coordinate": "xb",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            },
+            {
+              "sample": "remove_outer",
+              "coordinate": "xv",
+              "truth_shape_total_variation": 0.0,
+              "threshold": 0.05,
+              "interpretation": "Descriptive shape diagnostic, not a p-value; unknown sample correlation"
+            }
+          ],
+          "q2_edges": [
+            1e-08,
+            1e-07,
+            1e-06,
+            1e-05,
+            0.0001,
+            0.001,
+            0.01
+          ],
+          "xb_edges": [
+            1e-11,
+            8.205906673252897e-11,
+            6.733690433013645e-10,
+            5.525603525988586e-09,
+            4.534258684765948e-08,
+            3.7207703599575724e-07,
+            3.053229432641743e-06,
+            2.5054515776287024e-05
+          ],
+          "xv_edges": [
+            0.005,
+            0.01,
+            0.02,
+            0.05,
+            0.1,
+            0.2,
+            0.4,
+            0.8,
+            1.0
+          ],
+          "nominal_truth_mc": 1254706,
+          "nominal_selected_mc": 236745,
+          "nominal_projected_yield_10invfb": 81.0637971551518,
+          "scenarios": {
+            "nominal": {
+              "ngen": 1254900,
+              "truth_mc": 1254706,
+              "selected_mc": 236745,
+              "conditional_efficiency": 0.18868563631639604,
+              "projected_yield_10invfb": 81.0637971551518,
+              "retention_vs_nominal": 1.0,
+              "relative_loss_percent": 0.0
+            },
+            "remove_outer": {
+              "ngen": 1254900,
+              "truth_mc": 1254706,
+              "selected_mc": 208974,
+              "conditional_efficiency": 0.16655216441142387,
+              "projected_yield_10invfb": 71.55473588333733,
+              "retention_vs_nominal": 0.8826965722612938,
+              "relative_loss_percent": 11.730342773870618
+            },
+            "remove_inner": {
+              "ngen": 1254900,
+              "truth_mc": 1254706,
+              "selected_mc": 134691,
+              "conditional_efficiency": 0.10734865378821812,
+              "projected_yield_10invfb": 46.11951214439398,
+              "retention_vs_nominal": 0.5689285940568967,
+              "relative_loss_percent": 43.10714059431034
+            }
+          },
+          "xv_marginal_loss_profile": [
+            {
+              "xv_low": 0.005,
+              "xv_high": 0.01,
+              "truth_mc_in_q2_grid": 0,
+              "selected_mc_nominal": 0,
+              "selected_mc_remove_outer": 0,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": null,
+              "loss_percent_remove_inner": null
+            },
+            {
+              "xv_low": 0.01,
+              "xv_high": 0.02,
+              "truth_mc_in_q2_grid": 247905,
+              "selected_mc_nominal": 16833,
+              "selected_mc_remove_outer": 16797,
+              "selected_mc_remove_inner": 16833,
+              "loss_percent_remove_outer": 0.2138656211014056,
+              "loss_percent_remove_inner": 0.0
+            },
+            {
+              "xv_low": 0.02,
+              "xv_high": 0.05,
+              "truth_mc_in_q2_grid": 425766,
+              "selected_mc_nominal": 110834,
+              "selected_mc_remove_outer": 100469,
+              "selected_mc_remove_inner": 95007,
+              "loss_percent_remove_outer": 9.351823447678509,
+              "loss_percent_remove_inner": 14.279914105779811
+            },
+            {
+              "xv_low": 0.05,
+              "xv_high": 0.1,
+              "truth_mc_in_q2_grid": 302812,
+              "selected_mc_nominal": 91779,
+              "selected_mc_remove_outer": 77765,
+              "selected_mc_remove_inner": 22851,
+              "loss_percent_remove_outer": 15.269288181392259,
+              "loss_percent_remove_inner": 75.10214755009315
+            },
+            {
+              "xv_low": 0.1,
+              "xv_high": 0.2,
+              "truth_mc_in_q2_grid": 232418,
+              "selected_mc_nominal": 17027,
+              "selected_mc_remove_outer": 13690,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": 19.598285076642973,
+              "loss_percent_remove_inner": 100.0
+            },
+            {
+              "xv_low": 0.2,
+              "xv_high": 0.4,
+              "truth_mc_in_q2_grid": 45805,
+              "selected_mc_nominal": 272,
+              "selected_mc_remove_outer": 253,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": 6.985294117647056,
+              "loss_percent_remove_inner": 100.0
+            },
+            {
+              "xv_low": 0.4,
+              "xv_high": 0.8,
+              "truth_mc_in_q2_grid": 0,
+              "selected_mc_nominal": 0,
+              "selected_mc_remove_outer": 0,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": null,
+              "loss_percent_remove_inner": null
+            },
+            {
+              "xv_low": 0.8,
+              "xv_high": 1.0,
+              "truth_mc_in_q2_grid": 0,
+              "selected_mc_nominal": 0,
+              "selected_mc_remove_outer": 0,
+              "selected_mc_remove_inner": 0,
+              "loss_percent_remove_outer": null,
+              "loss_percent_remove_inner": null
+            }
+          ]
+        }
+      }
+    }
+  }
+}

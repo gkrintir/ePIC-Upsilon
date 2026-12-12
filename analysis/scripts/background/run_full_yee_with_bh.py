@@ -300,6 +300,7 @@ def run_all(
     stages: tuple[str, ...] = ("projections", "mass", "differential", "two-energy"),
     diff_prefix: str | None = None,
     diff_workers: int = 2,
+    allow_modified_signal: bool = False,
 ) -> dict[str, Path]:
     t_start = time.time()
     results_dir.mkdir(parents=True, exist_ok=True)
@@ -369,18 +370,46 @@ def run_all(
                 ),
             }
 
+        unfiltered_dir = (REPO / "analysis/data/bh_full").resolve()
+        unfiltered_comparisons = {}
+        if bh_templates_dir.resolve() != unfiltered_dir and unfiltered_dir.is_dir():
+            for key, setting, sel_short, lumi, fig28 in projection_specs:
+                u_paths = [
+                    unfiltered_dir / f"{setting}_{sel_short}_hminus.json",
+                    unfiltered_dir / f"{setting}_{sel_short}_hplus.json",
+                ]
+                if all(p.is_file() for p in u_paths):
+                    u_proj = project_bh_templates(
+                        u_paths, luminosity=lumi, figure28=fig28, generator_benchmark=True
+                    )
+                    c_proj = bh_projections[key]
+                    unfiltered_comparisons[key] = {
+                        "unfiltered_total_expected": u_proj["bh_expected_total"],
+                        "unfiltered_mc_error": u_proj["bh_template_mc_error_total"],
+                        "selected_total_expected": c_proj["bh_expected_total"],
+                        "selected_mc_error": c_proj["bh_template_mc_error_total"],
+                        "bh_retention_fraction": (
+                            c_proj["bh_expected_total"] / u_proj["bh_expected_total"]
+                            if u_proj["bh_expected_total"] > 0
+                            else None
+                        ),
+                        "mc_error_reduction_factor": (
+                            u_proj["bh_template_mc_error_total"] / c_proj["bh_template_mc_error_total"]
+                            if c_proj["bh_template_mc_error_total"] > 0
+                            else None
+                        ),
+                    }
+
+        summary_payload: dict[str, Any] = {
+            "benchmark_source": str(BENCHMARK_PATH.relative_to(REPO)),
+            "benchmark_sha256": _sha256(BENCHMARK_PATH),
+            "pilot_vs_full_tagged_comparison": pilot_comparisons,
+            "projections": bh_projections,
+        }
+        if unfiltered_comparisons:
+            summary_payload["unfiltered_vs_selected_comparison"] = unfiltered_comparisons
         bh_summary_path.write_text(
-            json.dumps(
-                {
-                    "benchmark_source": str(BENCHMARK_PATH.relative_to(REPO)),
-                    "benchmark_sha256": _sha256(BENCHMARK_PATH),
-                    "pilot_vs_full_tagged_comparison": pilot_comparisons,
-                    "projections": bh_projections,
-                },
-                indent=2,
-                allow_nan=False,
-            )
-            + "\n"
+            json.dumps(summary_payload, indent=2, allow_nan=False) + "\n"
         )
     elif "mass" in active:
         bh_projections = json.loads(bh_summary_path.read_text())["projections"]
@@ -443,15 +472,21 @@ def run_all(
 
             assert edges_50 is not None
             paper_closure_max_diff = None
+            paper_signal_retention = None
             if scen_key == "9x275_tagged_L2p5":
                 with MASS_REFERENCE.open(newline="") as f:
                     ref_rows = list(csv.DictReader(f))
                 diffs = []
+                paper_signal_retention = {}
                 for s in STATES:
                     ref_s = np.array([float(r[f"expected_{s}"]) for r in ref_rows], dtype=float)
                     diffs.append(float(np.max(np.abs(sig_means[s] - ref_s))))
+                    ref_tot = float(ref_s.sum())
+                    paper_signal_retention[s] = (
+                        float(sig_means[s].sum()) / ref_tot if ref_tot > 0 else None
+                    )
                 paper_closure_max_diff = max(diffs)
-                if paper_closure_max_diff > 1e-8:
+                if paper_closure_max_diff > 1e-8 and not allow_modified_signal:
                     raise ValueError(
                         f"9x275 tagged signal histogram differs from paper Figure 28 reference by {paper_closure_max_diff}"
                     )
@@ -527,6 +562,7 @@ def run_all(
                 "expected_signal_totals": {s: float(sig_means[s].sum()) for s in STATES},
                 "upstream_dscb_shapes": cal_shapes,
                 "paper_reference_closure_max_abs_diff": paper_closure_max_diff,
+                "signal_retention_vs_paper_reference": paper_signal_retention,
                 "signal_only_baseline": sig_only,
                 "signal_plus_bh": by_scale,
             }
@@ -765,6 +801,11 @@ def main(argv=None):
     p.add_argument("--diff-prefix", type=str, default=None)
     p.add_argument("--diff-workers", type=int, default=2)
     p.add_argument(
+        "--allow-modified-signal",
+        action="store_true",
+        help="Allow modified/fiducial/descoped signal histograms and record retention vs paper Figure 28 reference",
+    )
+    p.add_argument(
         "--stages",
         nargs="+",
         choices=("all", "projections", "mass", "differential", "two-energy"),
@@ -785,6 +826,7 @@ def main(argv=None):
         stages=tuple(args.stages),
         diff_prefix=args.diff_prefix,
         diff_workers=args.diff_workers,
+        allow_modified_signal=args.allow_modified_signal,
     )
 
 
