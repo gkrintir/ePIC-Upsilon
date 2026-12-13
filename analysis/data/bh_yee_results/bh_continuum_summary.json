@@ -13501,5 +13501,507 @@
       "bh_template_mc_error_total": 787.7227300403707,
       "bh_integration_error_total": 350.27506412531864
     }
+  },
+  "q2_composition_and_pauli_exchange_audit": {
+    "9x275": {
+      "tagged": {
+        "luminosity_invfb": 2.5,
+        "total_expected_8_12_GeV": 2667.3320629221575,
+        "weighted_reco_q2_fractions": {
+          "q2_lt_0p05": 0.7876196374151833,
+          "q2_0p05_to_1p0": 0.1053705323221954,
+          "q2_1p0_to_10p0": 0.10229942710101078,
+          "q2_gt_10p0": 0.0047104031616106955
+        },
+        "fraction_reco_q2_lt_1_GeV2": 0.8929901697373787,
+        "fraction_scattered_electron_detected_when_reco_q2_ge_1": 1.0,
+        "pauli_folded_q2_lt_1_core": {
+          "effective_pauli_over_labeled_ratio": 1.0147,
+          "effective_pauli_mc_se": 0.00128,
+          "unmodeled_exchange_shift_pct": 1.47
+        },
+        "pauli_folded_unordered_upper_bound_all_q2": {
+          "effective_pauli_over_labeled_ratio": 1.12351,
+          "effective_pauli_mc_se": 0.01549,
+          "unmodeled_exchange_shift_pct": 12.351
+        },
+        "modeling_note": "1.0x is kept as the working benchmark: 84%-88% of selected BH events have reco_Q2 < 1 GeV^2 (where Pauli antisymmetrization shifts the rate by only +1.6% to +2.1%), while the remaining 12%-16% have reco_Q2 in [1, 10) GeV^2 with a detected backward scattered electron; unordered truth folding sets an upper bound on unmodeled t-channel exchange, which is partially suppressed by experimental electron assignment and absorbed by floating N_bkg in sideband mass fits."
+      },
+      "inclusive": {
+        "luminosity_invfb": 10.0,
+        "total_expected_8_12_GeV": 23527.82856644107,
+        "weighted_reco_q2_fractions": {
+          "q2_lt_0p05": 0.7428656055368899,
+          "q2_0p05_to_1p0": 0.13326974564129493,
+          "q2_1p0_to_10p0": 0.11663134667776318,
+          "q2_gt_10p0": 0.007233302144051939
+        },
+        "fraction_reco_q2_lt_1_GeV2": 0.8761353511781848,
+        "fraction_scattered_electron_detected_when_reco_q2_ge_1": 1.0,
+        "pauli_folded_q2_lt_1_core": {
+          "effective_pauli_over_labeled_ratio": 1.01842,
+          "effective_pauli_mc_se": 0.00161,
+          "unmodeled_exchange_shift_pct": 1.842
+        },
+        "pauli_folded_unordered_upper_bound_all_q2": {
+          "effective_pauli_over_labeled_ratio": 1.14391,
+          "effective_pauli_mc_se": 0.01794,
+          "unmodeled_exchange_shift_pct": 14.391
+        },
+        "modeling_note": "1.0x is kept as the working benchmark: 84%-88% of selected BH events have reco_Q2 < 1 GeV^2 (where Pauli antisymmetrization shifts the rate by only +1.6% to +2.1%), while the remaining 12%-16% have reco_Q2 in [1, 10) GeV^2 with a detected backward scattered electron; unordered truth folding sets an upper bound on unmodeled t-channel exchange, which is partially suppressed by experimental electron assignment and absorbed by floating N_bkg in sideband mass fits."
+      }
+    },
+    "9x130": {
+      "tagged": {
+        "luminosity_invfb": 10.0,
+        "total_expected_8_12_GeV": 5654.251549377354,
+        "weighted_reco_q2_fractions": {
+          "q2_lt_0p05": 0.7876345367176125,
+          "q2_0p05_to_1p0": 0.11471520999218465,
+          "q2_1p0_to_10p0": 0.09205826579619246,
+          "q2_gt_10p0": 0.005591987494010242
+        },
+        "fraction_reco_q2_lt_1_GeV2": 0.9023497467097972,
+        "fraction_scattered_electron_detected_when_reco_q2_ge_1": 1.0,
+        "pauli_folded_q2_lt_1_core": {
+          "effective_pauli_over_labeled_ratio": 1.02258,
+          "effective_pauli_mc_se": 0.0028,
+          "unmodeled_exchange_shift_pct": 2.258
+        },
+        "pauli_folded_unordered_upper_bound_all_q2": {
+          "effective_pauli_over_labeled_ratio": 1.14961,
+          "effective_pauli_mc_se": 0.0169,
+          "unmodeled_exchange_shift_pct": 14.961
+        },
+        "modeling_note": "1.0x is kept as the working benchmark: 84%-88% of selected BH events have reco_Q2 < 1 GeV^2 (where Pauli antisymmetrization shifts the rate by only +1.6% to +2.1%), while the remaining 12%-16% have reco_Q2 in [1, 10) GeV^2 with a detected backward scattered electron; unordered truth folding sets an upper bound on unmodeled t-channel exchange, which is partially suppressed by experimental electron assignment and absorbed by floating N_bkg in sideband mass fits."
+      },
+      "inclusive": {
+        "luminosity_invfb": 10.0,
+        "total_expected_8_12_GeV": 14859.348581871942,
+        "weighted_reco_q2_fractions": {
+          "q2_lt_0p05": 0.7519406725761238,
+          "q2_0p05_to_1p0": 0.1354306842274946,
+          "q2_1p0_to_10p0": 0.10484664887693096,
+          "q2_gt_10p0": 0.0077819943194506495
+        },
+        "fraction_reco_q2_lt_1_GeV2": 0.8873713568036184,
+        "fraction_scattered_electron_detected_when_reco_q2_ge_1": 1.0,
+        "pauli_folded_q2_lt_1_core": {
+          "effective_pauli_over_labeled_ratio": 1.0266,
+          "effective_pauli_mc_se": 0.00333,
+          "unmodeled_exchange_shift_pct": 2.66
+        },
+        "pauli_folded_unordered_upper_bound_all_q2": {
+          "effective_pauli_over_labeled_ratio": 1.17266,
+          "effective_pauli_mc_se": 0.0195,
+          "unmodeled_exchange_shift_pct": 17.266
+        },
+        "modeling_note": "1.0x is kept as the working benchmark: 84%-88% of selected BH events have reco_Q2 < 1 GeV^2 (where Pauli antisymmetrization shifts the rate by only +1.6% to +2.1%), while the remaining 12%-16% have reco_Q2 in [1, 10) GeV^2 with a detected backward scattered electron; unordered truth folding sets an upper bound on unmodeled t-channel exchange, which is partially suppressed by experimental electron assignment and absorbed by floating N_bkg in sideband mass fits."
+      }
+    }
+  },
+  "zeus_upsilon_window_cutflow_audit": {
+    "zeus_reference": {
+      "paper": "ZEUS Collaboration, Phys. Lett. B 680 (2009) 4 (arXiv:0903.4205), Table 1",
+      "channel_and_kinematics": "ep -> e mu+ mu- p (quasi-elastic untagged, 60 < W < 130 GeV, 9.0 <= M <= 10.7 GeV, pT > 1.5 GeV, |Delta eta| <= 1.5)",
+      "observed_candidates_total": 159,
+      "extracted_signal_all_states": 41.0,
+      "extracted_signal_uncertainty": 13.0,
+      "inferred_bh_background_anticorrelated": 118.0,
+      "selected_yield_ratio_B_over_S_all_states": 2.8780487804878048,
+      "channel_comparison_caveat": "Approximate cross-channel yield-ratio check: ZEUS measures dimuons at 60 < W < 130 GeV with a forward-calorimeter proton-dissociation veto (before the ~25% proton-dissociation subtraction) and normalizes BH in mass sidebands, whereas ePIC 9x275 evaluates dielectrons over the overlapping 60 < W < 100 GeV range using longitudinal E-pz exclusivity. Formal 9.30-sigma HERA exclusion of a universal 0.5x BH rescaling is established in analysis/data/bh_pilot/qed_literature_validation.json combining H1 elastic Table 5 (6.28 sigma), H1+ZEUS identical-electron ep -> e e+e- X Table 4 (6.57 sigma), and ZEUS N_tot=159 anti-correlated B = 159 - S consistency (1.97 sigma)."
+    },
+    "epic_executable_cutflows": {
+      "epic_9x275_zeus_like_inclusive_W60_100": {
+        "energy": "9x275",
+        "proton_tagged": false,
+        "luminosity_invfb": 10.0,
+        "cuts": {
+          "reco_mass_GeV": [
+            9.0,
+            10.7
+          ],
+          "reco_W_GeV": [
+            60.0,
+            100.0
+          ],
+          "sigma_epz_GeV": [
+            16.2,
+            19.8
+          ],
+          "min_daughter_pT_GeV": 1.5,
+          "max_abs_deta_ee": 1.5,
+          "max_reco_Q2_GeV2": 1.0
+        },
+        "signal_components": {
+          "1S": {
+            "n_generated_h_EventCount": 1137600,
+            "visible_cross_section_ee_fb": 210.136,
+            "selected_mc_rows": 62137,
+            "acceptance_fraction": 0.05462113220815752,
+            "expected_events": 114.77866237693385,
+            "mc_stat_error_events": 0.46045375442238307
+          },
+          "2S": {
+            "n_generated_h_EventCount": 1280400,
+            "visible_cross_section_ee_fb": 53.133,
+            "selected_mc_rows": 71208,
+            "acceptance_fraction": 0.05561387066541706,
+            "expected_events": 29.549317900656046,
+            "mc_stat_error_events": 0.11073452990750433
+          },
+          "3S": {
+            "n_generated_h_EventCount": 1254900,
+            "visible_cross_section_ee_fb": 42.969,
+            "selected_mc_rows": 71398,
+            "acceptance_fraction": 0.056895370149015856,
+            "expected_events": 24.447371599330637,
+            "mc_stat_error_events": 0.0914932701871243
+          }
+        },
+        "bh_components": {
+          "hminus": {
+            "n_generated": 1000000,
+            "generated_sumw": 1400318.69326731,
+            "cross_section_pb": 25.5883724838,
+            "selected_mc_rows": 2436,
+            "selected_sumw": 2452.0768186200003,
+            "weighted_acceptance_fraction": 0.0017510848283390857,
+            "expected_events_1p0x": 224.03705419135753,
+            "mc_stat_error_events_1p0x": 6.491791326377136
+          },
+          "hplus": {
+            "n_generated": 1000000,
+            "generated_sumw": 1436113.75910129,
+            "cross_section_pb": 28.9489089415,
+            "selected_mc_rows": 2408,
+            "selected_sumw": 2408.00118181,
+            "weighted_acceptance_fraction": 0.0016767482147910834,
+            "expected_events_1p0x": 242.70015693904878,
+            "mc_stat_error_events_1p0x": 9.888594865603304
+          }
+        },
+        "signal_total_all_states": 168.77535187692052,
+        "signal_total_mc_error": 0.48233890011592306,
+        "bh_total_1p0x": 466.7372111304063,
+        "bh_total_mc_error_1p0x": 11.829102376818852,
+        "bh_over_signal_all_states_1p0x": 2.765434679530543,
+        "bh_over_signal_all_states_mc_error_1p0x": 0.07053204266028237,
+        "bh_over_signal_all_states_0p5x": 1.3827173397652714,
+        "bh_over_signal_1S_1p0x": 4.066410964066112
+      },
+      "epic_9x275_zeus_like_inclusive_W20_100": {
+        "energy": "9x275",
+        "proton_tagged": false,
+        "luminosity_invfb": 10.0,
+        "cuts": {
+          "reco_mass_GeV": [
+            9.0,
+            10.7
+          ],
+          "reco_W_GeV": [
+            20.0,
+            100.0
+          ],
+          "sigma_epz_GeV": [
+            16.2,
+            19.8
+          ],
+          "min_daughter_pT_GeV": 1.5,
+          "max_abs_deta_ee": 1.5,
+          "max_reco_Q2_GeV2": 1.0
+        },
+        "signal_components": {
+          "1S": {
+            "n_generated_h_EventCount": 1137600,
+            "visible_cross_section_ee_fb": 210.136,
+            "selected_mc_rows": 171975,
+            "acceptance_fraction": 0.15117352320675106,
+            "expected_events": 317.6699947257383,
+            "mc_stat_error_events": 0.7660260463976156
+          },
+          "2S": {
+            "n_generated_h_EventCount": 1280400,
+            "visible_cross_section_ee_fb": 53.133,
+            "selected_mc_rows": 234287,
+            "acceptance_fraction": 0.1829795376444861,
+            "expected_events": 97.22251773664479,
+            "mc_stat_error_events": 0.20085968070178764
+          },
+          "3S": {
+            "n_generated_h_EventCount": 1254900,
+            "visible_cross_section_ee_fb": 42.969,
+            "selected_mc_rows": 234768,
+            "acceptance_fraction": 0.18708104231412861,
+            "expected_events": 80.38685307195797,
+            "mc_stat_error_events": 0.165907331261556
+          }
+        },
+        "bh_components": {
+          "hminus": {
+            "n_generated": 1000000,
+            "generated_sumw": 1400318.69326731,
+            "cross_section_pb": 25.5883724838,
+            "selected_mc_rows": 7197,
+            "selected_sumw": 7239.4015618700005,
+            "weighted_acceptance_fraction": 0.005169824266916399,
+            "expected_events_1p0x": 661.4369450882253,
+            "mc_stat_error_events_1p0x": 15.730126740977967
+          },
+          "hplus": {
+            "n_generated": 1000000,
+            "generated_sumw": 1436113.75910129,
+            "cross_section_pb": 28.9489089415,
+            "selected_mc_rows": 7037,
+            "selected_sumw": 7043.4564402,
+            "weighted_acceptance_fraction": 0.004904525421863338,
+            "expected_events_1p0x": 709.9032991939682,
+            "mc_stat_error_events_1p0x": 26.43832948158277
+          }
+        },
+        "signal_total_all_states": 495.2793655343411,
+        "signal_total_mc_error": 0.8091141808530596,
+        "bh_total_1p0x": 1371.3402442821935,
+        "bh_total_mc_error_1p0x": 30.763974923016026,
+        "bh_over_signal_all_states_1p0x": 2.768821678655436,
+        "bh_over_signal_all_states_mc_error_1p0x": 0.06227886818715641,
+        "bh_over_signal_all_states_0p5x": 1.384410839327718,
+        "bh_over_signal_1S_1p0x": 4.316870548211976
+      },
+      "epic_9x130_zeus_like_inclusive_W20_70": {
+        "energy": "9x130",
+        "proton_tagged": false,
+        "luminosity_invfb": 10.0,
+        "cuts": {
+          "reco_mass_GeV": [
+            9.0,
+            10.7
+          ],
+          "reco_W_GeV": [
+            20.0,
+            70.0
+          ],
+          "sigma_epz_GeV": [
+            16.2,
+            19.8
+          ],
+          "min_daughter_pT_GeV": 1.5,
+          "max_abs_deta_ee": 1.5,
+          "max_reco_Q2_GeV2": 1.0
+        },
+        "signal_components": {
+          "1S": {
+            "n_generated_h_EventCount": 1007500,
+            "visible_cross_section_ee_fb": 119.685,
+            "selected_mc_rows": 173834,
+            "acceptance_fraction": 0.17253995037220843,
+            "expected_events": 206.5044396029776,
+            "mc_stat_error_events": 0.49529281866103697
+          },
+          "2S": {
+            "n_generated_h_EventCount": 1058300,
+            "visible_cross_section_ee_fb": 29.297,
+            "selected_mc_rows": 226997,
+            "acceptance_fraction": 0.21449210998771615,
+            "expected_events": 62.839753463101225,
+            "mc_stat_error_events": 0.13189380996377587
+          },
+          "3S": {
+            "n_generated_h_EventCount": 1041900,
+            "visible_cross_section_ee_fb": 23.447,
+            "selected_mc_rows": 226712,
+            "acceptance_fraction": 0.21759477876955563,
+            "expected_events": 51.0194477780977,
+            "mc_stat_error_events": 0.10715156031233898
+          }
+        },
+        "bh_components": {
+          "hminus": {
+            "n_generated": 1000000,
+            "generated_sumw": 1586574.15412101,
+            "cross_section_pb": 15.0584433496,
+            "selected_mc_rows": 7550,
+            "selected_sumw": 7563.856146489999,
+            "weighted_acceptance_fraction": 0.004767414196710212,
+            "expected_events_1p0x": 358.94918302619755,
+            "mc_stat_error_events_1p0x": 34.16356076739282
+          },
+          "hplus": {
+            "n_generated": 1000000,
+            "generated_sumw": 1469049.46809522,
+            "cross_section_pb": 14.8169885436,
+            "selected_mc_rows": 7382,
+            "selected_sumw": 7418.06606893,
+            "weighted_acceptance_fraction": 0.005049568602035109,
+            "expected_events_1p0x": 374.09700063238245,
+            "mc_stat_error_events_1p0x": 8.393124057773562
+          }
+        },
+        "signal_total_all_states": 320.36364084417653,
+        "signal_total_mc_error": 0.5236338512752248,
+        "bh_total_1p0x": 733.04618365858,
+        "bh_total_mc_error_1p0x": 35.17944592736673,
+        "bh_over_signal_all_states_1p0x": 2.288169099736042,
+        "bh_over_signal_all_states_mc_error_1p0x": 0.10987465305605529,
+        "bh_over_signal_all_states_0p5x": 1.144084549868021,
+        "bh_over_signal_1S_1p0x": 3.5497841357208775
+      },
+      "epic_9x275_nominal_tagged_W20_100": {
+        "energy": "9x275",
+        "proton_tagged": true,
+        "luminosity_invfb": 2.5,
+        "cuts": {
+          "reco_mass_GeV": [
+            9.0,
+            10.7
+          ],
+          "reco_W_GeV": [
+            20.0,
+            100.0
+          ],
+          "sigma_epz_GeV": [
+            16.2,
+            19.8
+          ],
+          "min_daughter_pT_GeV": 1.8,
+          "max_abs_deta_ee": 2.8,
+          "max_reco_Q2_GeV2": null
+        },
+        "signal_components": {
+          "1S": {
+            "n_generated_h_EventCount": 1137600,
+            "visible_cross_section_ee_fb": 210.136,
+            "selected_mc_rows": 169391,
+            "acceptance_fraction": 0.14890207454289733,
+            "expected_events": 78.22421584036567,
+            "mc_stat_error_events": 0.1900623314312816
+          },
+          "2S": {
+            "n_generated_h_EventCount": 1280400,
+            "visible_cross_section_ee_fb": 53.133,
+            "selected_mc_rows": 233833,
+            "acceptance_fraction": 0.1826249609497032,
+            "expected_events": 24.25853012535145,
+            "mc_stat_error_events": 0.050166243491027426
+          },
+          "3S": {
+            "n_generated_h_EventCount": 1254900,
+            "visible_cross_section_ee_fb": 42.969,
+            "selected_mc_rows": 234384,
+            "acceptance_fraction": 0.18677504183600288,
+            "expected_events": 20.063841931628026,
+            "mc_stat_error_events": 0.04144289799046833
+          }
+        },
+        "bh_components": {
+          "hminus": {
+            "n_generated": 1000000,
+            "generated_sumw": 1400318.69326731,
+            "cross_section_pb": 25.5883724838,
+            "selected_mc_rows": 7776,
+            "selected_sumw": 7834.06125923,
+            "weighted_acceptance_fraction": 0.005594484524769919,
+            "expected_events_1p0x": 178.94219234333437,
+            "mc_stat_error_events_1p0x": 4.240027901733755
+          },
+          "hplus": {
+            "n_generated": 1000000,
+            "generated_sumw": 1436113.75910129,
+            "cross_section_pb": 28.9489089415,
+            "selected_mc_rows": 7536,
+            "selected_sumw": 7557.8060298,
+            "weighted_acceptance_fraction": 0.005262679214583685,
+            "expected_events_1p0x": 190.43602671413478,
+            "mc_stat_error_events_1p0x": 7.068950480808121
+          }
+        },
+        "signal_total_all_states": 122.54658789734515,
+        "signal_total_mc_error": 0.20089264697580086,
+        "bh_total_1p0x": 369.37821905746915,
+        "bh_total_mc_error_1p0x": 8.243051468212371,
+        "bh_over_signal_all_states_1p0x": 3.0141860772728326,
+        "bh_over_signal_all_states_mc_error_1p0x": 0.0674458789566828,
+        "bh_over_signal_all_states_0p5x": 1.5070930386364163,
+        "bh_over_signal_1S_1p0x": 4.722044383433252
+      },
+      "epic_9x130_nominal_tagged_W20_70": {
+        "energy": "9x130",
+        "proton_tagged": true,
+        "luminosity_invfb": 10.0,
+        "cuts": {
+          "reco_mass_GeV": [
+            9.0,
+            10.7
+          ],
+          "reco_W_GeV": [
+            20.0,
+            70.0
+          ],
+          "sigma_epz_GeV": [
+            16.2,
+            19.8
+          ],
+          "min_daughter_pT_GeV": 1.8,
+          "max_abs_deta_ee": 2.8,
+          "max_reco_Q2_GeV2": null
+        },
+        "signal_components": {
+          "1S": {
+            "n_generated_h_EventCount": 1007500,
+            "visible_cross_section_ee_fb": 119.685,
+            "selected_mc_rows": 106892,
+            "acceptance_fraction": 0.10609627791563275,
+            "expected_events": 126.98133022332502,
+            "mc_stat_error_events": 0.3883893125997723
+          },
+          "2S": {
+            "n_generated_h_EventCount": 1058300,
+            "visible_cross_section_ee_fb": 29.297,
+            "selected_mc_rows": 140339,
+            "acceptance_fraction": 0.1326079561560994,
+            "expected_events": 38.85015291505245,
+            "mc_stat_error_events": 0.10370591884387917
+          },
+          "3S": {
+            "n_generated_h_EventCount": 1041900,
+            "visible_cross_section_ee_fb": 23.447,
+            "selected_mc_rows": 140377,
+            "acceptance_fraction": 0.1347317400902198,
+            "expected_events": 31.59055109895384,
+            "mc_stat_error_events": 0.0843158502483474
+          }
+        },
+        "bh_components": {
+          "hminus": {
+            "n_generated": 1000000,
+            "generated_sumw": 1586574.15412101,
+            "cross_section_pb": 15.0584433496,
+            "selected_mc_rows": 6722,
+            "selected_sumw": 6762.7337217,
+            "weighted_acceptance_fraction": 0.004262475664395702,
+            "expected_events_1p0x": 320.93124160675643,
+            "mc_stat_error_events_1p0x": 30.573090302731572
+          },
+          "hplus": {
+            "n_generated": 1000000,
+            "generated_sumw": 1469049.46809522,
+            "cross_section_pb": 14.8169885436,
+            "selected_mc_rows": 6717,
+            "selected_sumw": 6798.908247650001,
+            "weighted_acceptance_fraction": 0.004628100275251802,
+            "expected_events_1p0x": 342.8725437851898,
+            "mc_stat_error_events_1p0x": 7.813673480915817
+          }
+        },
+        "signal_total_all_states": 197.42203423733127,
+        "signal_total_mc_error": 0.41074364066663116,
+        "bh_total_1p0x": 663.8037853919462,
+        "bh_total_mc_error_1p0x": 31.555781465927073,
+        "bh_over_signal_all_states_1p0x": 3.3623591609533983,
+        "bh_over_signal_all_states_mc_error_1p0x": 0.1599922165428004,
+        "bh_over_signal_all_states_0p5x": 1.6811795804766991,
+        "bh_over_signal_1S_1p0x": 5.227569944530421
+      }
+    }
   }
 }

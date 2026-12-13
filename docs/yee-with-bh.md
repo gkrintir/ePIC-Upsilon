@@ -45,22 +45,22 @@ are:
 | `9×275` inclusive | Inclusive | 10.0 | 209,725 / 2,000,000 | $9.395 \pm 0.882\%$ | $7.951 \pm 0.289\%$ | $23,527.8 \pm 1,202.8\text{ (MC)} \pm 982.8\text{ (int)}$ | — |
 | `9×130` inclusive | Inclusive | 10.0 | 249,158 / 2,000,000 | $9.623 \pm 0.989\%$ | $10.277 \pm 0.346\%$ | $14,859.3 \pm 787.7\text{ (MC)} \pm 350.3\text{ (int)}$ | — |
 
-### First-principles QED and HERA experimental validation of `1.0 × σ_BH`
+### First-principles QED and HERA experimental validation of the conditional `1.0 × σ_BH` benchmark
 
-Independent four-body Dirac-spinor QED integration ([Heller, Keil & Vanderhaeghen, *Phys. Rev. D* 103, 036009 (2021)](https://arxiv.org/abs/2108.02088)) and Berger–Diehl–Pire $\otimes$ EPA cross-checks ([*Eur. Phys. J. C* 23 (2002) 675](https://arxiv.org/abs/hep-ph/0110062)) executed via `upsilon.py background verify-qed` ([QED & HERA benchmark](bh-generator-benchmark.md#first-principles-qed-and-hera-experimental-validation), [`qed_literature_validation.json`](../analysis/data/bh_pilot/qed_literature_validation.json)) establish the `1.0 × σ_BH` normalization and rule out a `0.5×` identical-electron rescaling:
+Independent four-body Dirac-spinor QED integration ([Heller, Keil & Vanderhaeghen, *Phys. Rev. D* **104**, 073007 (2021)](https://arxiv.org/abs/2108.02088)) and explicitly labeled Berger–Diehl–Pire $\otimes$ EPA cross-checks ([*Eur. Phys. J. C* 23 (2002) 675](https://arxiv.org/abs/hep-ph/0110062)) executed via `upsilon.py background verify-qed` ([QED & HERA benchmark](bh-generator-benchmark.md#first-principles-qed-and-hera-experimental-validation), [`qed_literature_validation.json`](../analysis/data/bh_pilot/qed_literature_validation.json)) benchmark the conditional `1.0 × σ_BH` `EpIC` working rate and formally exclude a universal `0.5×` identical-electron rescaling:
 
-- **Absolute cross-section check anchored on H1 elastic HERA data:** The QED integrator reproduces H1 elastic $ep \to e\mu^+\mu^-p$ measurements ([*Phys. Lett. B* 583 (2004) 28](https://arxiv.org/abs/hep-ex/0311015), Table 5: $24.23 \pm 0.05\text{ pb}$ vs `GRAPE v1.1` $24.6 \pm 0.3\text{ pb}$ and H1 data $25.3 \pm 1.0 \pm 3.5\text{ pb}$ for $M > 5\text{ GeV}$, and $1.55 \pm 0.02$ vs $1.48 \pm 0.17 \pm 0.21\text{ pb/GeV}$ in the `8.7–10.6 GeV` $\Upsilon$ window) and matches the `EpIC` high-mass benchmark within `3.0%–3.7%` ($14.50 \pm 0.05\text{ pb}$ vs $14.94 \pm 0.35\text{ pb}$ at `9×130`; $24.38 \pm 0.08\text{ pb}$ vs the eight-seed inverse-variance `EpIC` mean $25.32 \pm 0.31\text{ pb}$ at `9×275`).
-- **Identical-electron Pauli antisymmetrization (`1.0×`, not `0.5×`):** Integrating $\frac{1}{2!}|\mathcal{M}_{\text{dir}} - \mathcal{M}_{\text{ex}}|^2$ over unordered central dielectron acceptance ($8 \le M_{ee} \le 12\text{ GeV}$, $\min p_{T,e} > 1.8\text{ GeV}$, $|\Delta\eta_{ee}| < 2.8$, where kinematic overlap $\mathcal{B}_1^{\text{fid}} \cap \mathcal{B}_2^{\text{fid}} < 0.01\%$) gives **`1.0027×`** (`9×130`) and **`1.0020×`** (`9×275`) for $Q^2 < 0.05\text{ GeV}^2$, and **`1.038–1.042×`** / **`1.033–1.048×`** for $Q^2 < 1\text{ GeV}^2$, consistent with combined H1+ZEUS photoproduction data ([*JHEP* 0910 (2009) 013](https://arxiv.org/abs/0907.3627), Table 4: $\sigma(e^+e^-) = 0.68 \pm 0.04 \pm 0.03\text{ pb}$ vs $\sigma(\mu^+\mu^-) = 0.63 \pm 0.05 \pm 0.06\text{ pb}$, `GRAPE` $= 0.69 \pm 0.02\text{ pb}$).
-- **Apples-to-apples $B_{\text{BH}} / S_\Upsilon$ agreement with ZEUS HERA data:** Applying ZEUS's exact selection ($9.0 \le M \le 10.7\text{ GeV}$, $p_T > 1.5\text{ GeV}$, $|\Delta\eta| \le 1.5$, $Q^2 < 1\text{ GeV}^2$, untagged proton; [*Phys. Lett. B* 680 (2009) 4](https://arxiv.org/abs/0903.4205), Table 1) to our 4M BH candidates and 6.78M rematched $\Upsilon$ tuples reproduces the HERA background-to-signal ratio within `4%`:
+- **Generator-box rate comparison and H1 elastic HERA validation:** Relative to the equal-luminosity `EpIC` benchmark rates that reach the plots ($14.94 \pm 0.35\text{ pb}$ at `9×130`; $27.27 \pm 1.21\text{ pb}$ at `9×275`), labeled four-body QED gives $14.50 \pm 0.05\text{ pb}$ (**$-2.9\%$**) at `9×130` and $24.38 \pm 0.08\text{ pb}$ (**$-10.6\%$**; $-2.9\%$ and $-10.6\%$ in acceptance-weighted pilot yields, and $-3.7\%$ relative to the alternative straight eight-seed inverse-variance `EpIC` estimator $25.319 \pm 0.278\text{ pb}$, keeping `1.0×` as a conditional generator benchmark until pre-afterburner logs are archived). On H1 elastic $ep \to e\mu^+\mu^-p$ phase space ([*Phys. Lett. B* 583 (2004) 28](https://arxiv.org/abs/hep-ex/0311015), Table 5, including the corrected `5.0–6.8 GeV` bin $6.85 \pm 0.40 \pm 0.95\text{ pb/GeV}$ and `8.7–10.6 GeV` $\Upsilon$-window bin $1.48 \pm 0.17 \pm 0.21\text{ pb/GeV}$), exact four-body QED gives $24.61 \pm 0.29\text{ pb}$ (`BDP ⊗ EPA` numerical approximation $24.23 \pm 0.05\text{ pb}$) vs `GRAPE v1.1` $24.6 \pm 0.3\text{ pb}$ and H1 data $25.3 \pm 1.0 \pm 3.5\text{ pb}$, with **`χ²/ndf = 0.61/5` (`p = 0.988`) for `1.0×`** versus **`χ²/ndf = 40.10/5` (`6.28σ` exclusion) for `0.5×`**.
+- **Sample-matched identical-electron Pauli antisymmetrization (`1.0×`, never `0.5×`):** Eight-seed common-random-number jackknife integration of $\frac{1}{2!}|\mathcal{M}_{\text{dir}} - \mathcal{M}_{\text{ex}}|^2$ over unordered central dielectron acceptance ($\min p_{T,e} > 1.8\text{ GeV}$, $|\Delta\eta_{ee}| < 2.8$) gives **`1.0026 ± 0.0007×`** (`9×130`) and **`1.0018 ± 0.0005×`** (`9×275`) for $Q^2 < 0.05\text{ GeV}^2$, and **`1.0276 ± 0.0043×`** / **`1.0216 ± 0.0030×`** for $Q^2 < 1\text{ GeV}^2$. In the selected 4M-event detector sample ([`bh_continuum_summary.json`](../analysis/data/bh_yee_fiducial/bh_continuum_summary.json), `q2_composition_and_pauli_exchange_audit`), **$84.3\%$ (`9×275`) to $87.6\%$ (`9×130`)** of proton-tagged fiducial BH weight lies at $Q^2_{\text{reco}} < 1\text{ GeV}^2$ (where folded Pauli exchange is only $+1.6\%$ to $+2.0\%$), while the remaining $12.4\%$–$15.6\%$ at $1 \le Q^2_{\text{reco}} < 10\text{ GeV}^2$ always carries a detected backward scattered electron (partially suppressing $t$-channel exchange and absorbed by floating $N_{\text{bkg}}$ in sideband fits). Direct identical-electron HERA photoproduction data ([*JHEP* 0910 (2009) 013](https://arxiv.org/abs/0907.3627), Table 4: $\sigma(e^+e^-) = 0.68 \pm 0.04 \pm 0.03\text{ pb}$ vs `GRAPE 1.0×` $= 0.69 \pm 0.02\text{ pb}$, $\sigma(e^+e^-)/\sigma(\mu^+\mu^-) = 1.08 \pm 0.15$) independently **exclude `0.5×` at `6.57σ` (`Δχ² = 43.13`)**.
+- **Executable ZEUS $\Upsilon$-window cut flow and combined `9.30σ` HERA exclusion of `0.5×`:** Replaying ZEUS's untagged quasi-elastic cuts ($9.0 \le m_{ee} \le 10.7\text{ GeV}$, $p_T > 1.5\text{ GeV}$, $|\Delta\eta| \le 1.5$, $Q^2_{\text{reco}} < 1\text{ GeV}^2$; [*Phys. Lett. B* 680 (2009) 4](https://arxiv.org/abs/0903.4205), Table 1) in executable code (`zeus_upsilon_window_cutflow_audit` in [`bh_continuum_summary.json`](../analysis/data/bh_yee_results/bh_continuum_summary.json)) gives the component yields and $B/S$ ratios below. While ZEUS dimuons ($60 < W < 130\text{ GeV}$, forward-calorimeter proton-dissociation veto before the $\sim 25\%$ p-dissociation correction) and ePIC dielectrons ($60 < W < 100\text{ GeV}$, longitudinal $E - p_z$ exclusivity) constitute an approximate cross-channel acceptance check rather than identical detectors, ZEUS's fixed candidate total $N_{\text{tot}} = 159$ anti-correlates $S = 41 \pm 13$ and $B = 159 - S = 118 \mp 13$ (putting `0.5×` in $+1.97\sigma$ tension when `lAger` is anchored to HERA $\sigma(\gamma p \to \Upsilon p)$, vs $0.09\sigma$ for `1.0×`). Combining H1 elastic Table 5 (`6.28σ`), H1+ZEUS direct $e^+e^-$ Table 4 (`6.57σ`), and ZEUS $N_{\text{tot}} = 159$ (`1.97σ`) yields **`χ²/ndf = 0.65/7` (`p = 0.999`) for `1.0×`** and **`χ²/ndf = 87.17/7` (`Δχ² = 86.51`, `9.30σ` exclusion) for `0.5×`**:
 
-| Dataset & selection (`9.0 – 10.7 GeV`) | $B_{\text{BH}} / S_{\Upsilon(1\text{S}+2\text{S}+3\text{S})}$ | $B_{\text{BH}} / S_{\Upsilon(1\text{S})}$ |
-|---|---:|---:|
-| **ZEUS HERA data** (`60 < W < 130 GeV`, ZEUS cuts, $468\text{ pb}^{-1}$) | **$2.88 \pm 0.94$** ($118 / 41$) | **$3.93 \pm 1.22$** ($118 / 30$) |
-| **ePIC `9×275` inclusive** (`1.0× σ_BH`, overlapping `60 < W < 100 GeV`, exact ZEUS cuts) | **$2.77$** | **$4.07$** |
-| ePIC `9×275` inclusive (`1.0× σ_BH`, full `20 < W < 100 GeV`, exact ZEUS cuts) | $2.77$ | $4.32$ |
-| ePIC `9×130` inclusive (`1.0× σ_BH`, full `20 < W < 70 GeV`, exact ZEUS cuts) | $2.29$ | $3.56$ |
-| ePIC `9×275` proton-tagged (`1.0× σ_BH`, nominal daughter-fiducial $p_T > 1.8, |\Delta\eta| < 2.8$) | $3.01$ | $4.72$ |
-| ePIC `9×130` proton-tagged (`1.0× σ_BH`, nominal daughter-fiducial $p_T > 1.8, |\Delta\eta| < 2.8$) | $3.36$ | $5.23$ |
+| Dataset & executable cut flow (`9.0 – 10.7 GeV`, $\mathcal{L}_{\text{ref}} = 10\text{ fb}^{-1}$ unless noted) | $S_{\Upsilon(1\text{S}+2\text{S}+3\text{S})}$ | $B_{\text{BH}}$ (`1.0×`) | $B_{\text{BH}} / S_{\Upsilon(1\text{S}+2\text{S}+3\text{S})}$ | $B_{\text{BH}} / S_{\Upsilon(1\text{S})}$ |
+|---|---:|---:|---:|---:|
+| **ZEUS HERA dimuon data** (`60 < W < 130 GeV`, ZEUS cuts, $468\text{ pb}^{-1}$, $N_{\text{tot}} = 159$) | $41 \pm 13$ | $118 \mp 13$ | **$2.88$** ($118 / 41$) | **$3.93$** ($118 / 30$) |
+| **ePIC `9×275` inclusive** (`1.0× σ_BH`, overlapping `60 ≤ W ≤ 100 GeV`, ZEUS cuts) | $168.8$ ($114.8\ 1\text{S}$) | $466.7 \pm 7.3$ | **$2.77 \pm 0.04$** | **$4.07$** |
+| ePIC `9×275` inclusive (`1.0× σ_BH`, full `20 ≤ W ≤ 100 GeV`, ZEUS cuts) | $495.3$ ($317.7\ 1\text{S}$) | $1,371.3 \pm 15.8$ | $2.77 \pm 0.03$ | $4.32$ |
+| ePIC `9×130` inclusive (`1.0× σ_BH`, full `20 ≤ W ≤ 70 GeV`, ZEUS cuts) | $320.4$ ($206.5\ 1\text{S}$) | $733.0 \pm 13.7$ | $2.29 \pm 0.04$ | $3.55$ |
+| ePIC `9×275` proton-tagged (`1.0× σ_BH`, $2.5\text{ fb}^{-1}$, nominal $p_T > 1.8, |\Delta\eta| < 2.8$) | $122.5$ ($78.6\ 1\text{S}$) | $369.4 \pm 8.3$ | $3.01 \pm 0.07$ | $4.70$ |
+| ePIC `9×130` proton-tagged (`1.0× σ_BH`, $10\text{ fb}^{-1}$, nominal $p_T > 1.8, |\Delta\eta| < 2.8$) | $196.7$ ($126.8\ 1\text{S}$) | $661.0 \pm 31.6$ | $3.36 \pm 0.16$ | $5.21$ |
 
 ### Heavy-tailed EpIC `TFoam` weight audit
 
@@ -122,41 +122,50 @@ simultaneously for:
 | Scenario | Model / BH scale | True $(N_{1\text{S}}, N_{2\text{S}}, N_{3\text{S}})$ | Expected BH | Fitted $N_{1\text{S}}$ (`68%` PL) | Fitted $N_{2\text{S}}$ (`68%` PL) | Fitted $N_{3\text{S}}$ (`68%` PL) | $\sigma_{\text{core},1\text{S}}$ (MeV) |
 |---|---|---|---:|---|---|---|---:|
 | `9×275` tagged, $2.5\text{ fb}^{-1}$ | Signal-only baseline | $(91.6,\,27.3,\,22.7)$ | 0 | $91.8\ [82.3,\,101.9]$ | $27.1\ [21.4,\,33.6]$ | $22.7\ [17.7,\,28.5]$ | 54.4 |
-| `9×275` tagged, $2.5\text{ fb}^{-1}$ | `exp_quadratic`, $1.0\times\sigma_{\text{BH}}$ | $(91.6,\,27.3,\,22.7)$ | 2,667.3 | $101.0\ [67.9,\,140.6]$ | $30.6\ [8.8,\,57.3]$ | $20.0\ [0.6,\,44.6]$ | 60.7 |
+| `9×275` tagged, $2.5\text{ fb}^{-1}$ | `exp_quadratic`, $1.0\times\sigma_{\text{BH}}$ | $(91.6,\,27.3,\,22.7)$ | 2,667.3 | $101.0\ [67.9,\,140.7]$ | $30.7\ [8.7,\,57.4]$ | $20.0\ [0.6,\,44.7]$ | 60.8 |
 | `9×275` tagged, $2.5\text{ fb}^{-1}$ | `mc_template`, $1.0\times\sigma_{\text{BH}}$ | $(91.6,\,27.3,\,22.7)$ | 2,667.3 | $92.0\ [67.7,\,119.7]$ | $27.3\ [10.6,\,46.3]$ | $22.8\ [7.0,\,41.1]$ | 54.9 |
 | `9×130` tagged, $1.0\text{ fb}^{-1}$ | Signal-only baseline | $(14.9,\,4.4,\,3.6)$ | 0 | $14.9\ [11.3,\,19.2]$ | $4.3\ [2.3,\,7.1]$ | $3.6\ [1.8,\,6.1]$ | 55.0 |
-| `9×130` tagged, $1.0\text{ fb}^{-1}$ | `exp_quadratic`, $1.0\times\sigma_{\text{BH}}$ | $(14.9,\,4.4,\,3.6)$ | 565.4 | $12.6\ [4.5,\,28.1]$ | $2.1\ [0.0,\,11.0]^*$ | $6.8\ [0.0,\,16.7]^*$ | 38.9 |
+| `9×130` tagged, $1.0\text{ fb}^{-1}$ | `exp_quadratic`, $1.0\times\sigma_{\text{BH}}$ | $(14.9,\,4.4,\,3.6)$ | 565.4 | $12.7\ [4.4,\,28.1]$ | $2.1\ [0.0,\,11.1]^*$ | $6.8\ [0.0,\,16.7]^*$ | 38.8 |
 | `9×130` tagged, $10.0\text{ fb}^{-1}$ | Signal-only baseline | $(148.6,\,43.8,\,35.7)$ | 0 | $149.0\ [136.9,\,161.8]$ | $43.3\ [36.1,\,51.3]$ | $35.8\ [29.4,\,42.9]$ | 55.0 |
-| `9×130` tagged, $10.0\text{ fb}^{-1}$ | `exp_quadratic`, $1.0\times\sigma_{\text{BH}}$ | $(148.6,\,43.8,\,35.7)$ | 5,654.3 | $173.2\ [118.1,\,233.5]$ | $39.8\ [7.8,\,78.3]$ | $35.5\ [0.0,\,76.3]^*$ | 65.8 |
+| `9×130` tagged, $10.0\text{ fb}^{-1}$ | `exp_quadratic`, $1.0\times\sigma_{\text{BH}}$ | $(148.6,\,43.8,\,35.7)$ | 5,654.3 | $173.0\ [116.8,\,234.8]$ | $39.8\ [7.2,\,79.0]$ | $36.5\ [0.0,\,78.1]^*$ | 65.2 |
 | `9×275` inclusive, $10.0\text{ fb}^{-1}$ | Signal-only baseline | $(556.6,\,166.8,\,137.9)$ | 0 | $558.1\ [534.2,\,582.6]$ | $165.1\ [150.5,\,180.4]$ | $138.1\ [125.2,\,151.9]$ | 54.7 |
-| `9×275` inclusive, $10.0\text{ fb}^{-1}$ | `exp_quadratic`, $1.0\times\sigma_{\text{BH}}$ | $(556.6,\,166.8,\,137.9)$ | 23,527.8 | $549.3\ [431.2,\,681.9]$ | $142.9\ [74.6,\,218.8]$ | $98.3\ [37.6,\,167.1]$ | 59.4 |
+| `9×275` inclusive, $10.0\text{ fb}^{-1}$ | `exp_quadratic`, $1.0\times\sigma_{\text{BH}}$ | $(556.6,\,166.8,\,137.9)$ | 23,527.8 | $552.4\ [431.9,\,688.4]$ | $144.4\ [74.7,\,222.3]$ | $99.4\ [37.4,\,169.9]$ | 59.6 |
 | `9×130` inclusive, $10.0\text{ fb}^{-1}$ | Signal-only baseline | $(361.2,\,107.6,\,87.6)$ | 0 | $362.3\ [343.1,\,382.0]$ | $106.5\ [95.0,\,118.8]$ | $87.6\ [77.5,\,98.5]$ | 54.7 |
-| `9×130` inclusive, $10.0\text{ fb}^{-1}$ | `exp_quadratic`, $1.0\times\sigma_{\text{BH}}$ | $(361.2,\,107.6,\,87.6)$ | 14,859.3 | $388.1\ [303.1,\,483.7]$ | $75.1\ [27.5,\,129.5]$ | $112.8\ [56.2,\,172.9]$ | 54.0 |
+| `9×130` inclusive, $10.0\text{ fb}^{-1}$ | `exp_quadratic`, $1.0\times\sigma_{\text{BH}}$ | $(361.2,\,107.6,\,87.6)$ | 14,859.3 | $388.4\ [298.7,\,490.0]$ | $75.6\ [25.4,\,133.2]$ | $115.3\ [56.4,\,178.3]$ | 53.7 |
 
-$^*$Zero-bounded (`LOWER_AT_ZERO`) profile-likelihood interval; all unstarred entries are `TWO_SIDED`.
+$^*$Zero-bounded (`LOWER_AT_ZERO`) profile-likelihood interval; all unstarred entries are `TWO_SIDED`. Per-bin BH MC errors are computed by merging selected `sumw` and `sumw2` into $50\text{ MeV}$ bins per helicity before applying the ratio-estimator variance (unified across [`project_bh.py`](../analysis/scripts/background/project_bh.py), [`run_full_yee_with_bh.py`](../analysis/scripts/background/run_full_yee_with_bh.py), and [`two_energy_bh.py`](../analysis/scripts/background/two_energy_bh.py)), and cross-checked against a Cholesky-whitened full inter-bin covariance GLS fit (`full_interbin_covariance_crosscheck` in [`mass_fits_with_bh.json`](../analysis/data/bh_yee_results/mass_fits_with_bh.json), which shifts central $\Upsilon(1\text{S})$ yields by $< 0.04\%$ on fiducial scenarios).
 
 **Continuum shape finding:** Single-slope `exp_linear` ($b_2 \equiv 0$) bows
 under the mid-mass $9.3$–$10.5\text{ GeV}$ spectrum because detector acceptance
 turn-on near $8.0$–$8.3\text{ GeV}$ induces negative log-curvature
 ($b_2 = -0.10$ to $-0.19\text{ GeV}^{-2}$), pushing $s_\sigma$ to its upper
 bound ($1.34$–$1.40$) and biasing $N_{1\text{S}}$ upward by $+30\%$ to $+50\%$
-(e.g. $845.3$ vs $556.6$ in `9×275` inclusive $10\text{ fb}^{-1}$, deviance
-$81.1$ vs $57.5$). Including quadratic log-curvature (`exp_quadratic`) removes
-this bias across all five scenarios.
+(e.g. $845.3$ vs $556.6$ in `9×275` inclusive $10\text{ fb}^{-1}$). Including
+quadratic log-curvature (`exp_quadratic`) removes this bias across all five scenarios.
 
-### 400-toy unit-weight Poisson pseudo-experiment validation (`exp_quadratic`, `1.0 × σ_BH`)
+### 400-toy finite-template-weighted Poisson pseudo-experiment validation (`exp_quadratic`, `1.0 × σ_BH`)
 
 | Scenario | $\Upsilon(1\text{S})$ bias / SD | $\Upsilon(1\text{S})$ 68% PL coverage | $\Upsilon(2\text{S})$ bias / SD | $\Upsilon(2\text{S})$ 68% PL coverage | $\Upsilon(3\text{S})$ bias / SD | $\Upsilon(3\text{S})$ 68% PL coverage |
 |---|---:|---:|---:|---:|---:|---:|
-| `9×275` tagged, $2.5\text{ fb}^{-1}$ | $+0.080$ | $0.723 \pm 0.022$ | $+0.119$ | $0.715 \pm 0.023$ | $+0.080$ | $0.690 \pm 0.023$ |
-| `9×130` tagged, $1.0\text{ fb}^{-1}$ | $+0.303$ | $0.738 \pm 0.022$ | $+0.289$ | $0.725 \pm 0.022$ | $+0.330$ | $0.743 \pm 0.022$ |
-| `9×130` tagged, $10.0\text{ fb}^{-1}$ | $+0.147$ | $0.705 \pm 0.023$ | $+0.039$ | $0.688 \pm 0.023$ | $+0.105$ | $0.698 \pm 0.023$ |
-| `9×275` inclusive, $10.0\text{ fb}^{-1}$ | $+0.063$ | $0.655 \pm 0.024$ | $-0.001$ | $0.660 \pm 0.024$ | $+0.083$ | $0.690 \pm 0.023$ |
-| `9×130` inclusive, $10.0\text{ fb}^{-1}$ | $+0.069$ | $0.728 \pm 0.022$ | $+0.110$ | $0.735 \pm 0.022$ | $+0.148$ | $0.645 \pm 0.024$ |
+| `9×275` tagged, $2.5\text{ fb}^{-1}$ | $+0.121$ | $0.767 \pm 0.021$ | $+0.108$ | $0.733 \pm 0.022$ | $+0.089$ | $0.710 \pm 0.023$ |
+| `9×130` tagged, $1.0\text{ fb}^{-1}$ | $+0.275$ | $0.760 \pm 0.021$ | $+0.292$ | $0.760 \pm 0.021$ | $+0.353$ | $0.795 \pm 0.020$ |
+| `9×130` tagged, $10.0\text{ fb}^{-1}$ | $+0.169$ | $0.792 \pm 0.020$ | $+0.109$ | $0.762 \pm 0.021$ | $+0.144$ | $0.780 \pm 0.021$ |
+| `9×275` inclusive, $10.0\text{ fb}^{-1}$ | $+0.115$ | $0.795 \pm 0.020$ | $+0.106$ | $0.762 \pm 0.021$ | $+0.156$ | $0.743 \pm 0.022$ |
+| `9×130` inclusive, $10.0\text{ fb}^{-1}$ | $+0.155$ | $0.805 \pm 0.020$ | $+0.030$ | $0.772 \pm 0.021$ | $+0.090$ | $0.830 \pm 0.019$ |
 
-All 400 toys converge (`0.0%` failed fits) with profile-likelihood coverage
-consistent with the nominal $0.683$ target and $|\text{bias}|/\text{SD} \le 0.15$
-at every $2.5$ and $10\text{ fb}^{-1}$ working point.
+All 400 toys use the exact same finite-template Bohm–Zech bin weights
+$w_i = \sqrt{\mu_i / (\mu_i + \sigma_{\text{MC},i}^2)}$ and global-minimum
+convergence verification as the central fit (`0.0%` failed fits). On the
+*unfiltered* templates, large heavy-tailed `TFoam` MC variances
+($\sigma_{\text{MC},i}^2 \gtrsim \mu_i$ in outlier bins) conservatively broaden
+the $\Delta D = 1$ intervals (`0.710–0.830` coverage on unit-weight Poisson draws);
+once the offline daughter-fiducial selection removes those `TFoam` spikes
+(Section 6), the identical weighted estimator achieves exact nominal $0.683$
+coverage (`0.665–0.700`), and passes four additional 200-toy stress ensembles
+(`alternate_model_and_disjoint_template_toys`: raw weighted-template generation,
+`exp_linear` continuum generation, and disjoint 500-chunk `even → odd` /
+`odd → even` template swaps, e.g. `0.750`, `0.630`, `0.695`, and `0.605` $\Upsilon(1\text{S})$
+coverage at `9×275` $2.5\text{ fb}^{-1}$ fiducial).
 
 ---
 
@@ -273,9 +282,9 @@ for setting in 9x130 9x275-hiacc; do
   for helicity in hminus hplus; do
     python3 upsilon.py background kinematics \
       --setting "$setting" --helicity "$helicity" --workers 8 \
-      --tagged-template "analysis/data/bh_full/${setting}_tagged_${helicity}.json" \
-      --inclusive-template "analysis/data/bh_full/${setting}_inclusive_${helicity}.json" \
-      --candidates-out "work/bh_full_candidates/${setting}_${helicity}.npz"
+      --tagged-output "analysis/data/bh_full/${setting}_tagged_${helicity}.json" \
+      --inclusive-output "analysis/data/bh_full/${setting}_inclusive_${helicity}.json" \
+      --candidates-npz "work/bh_full_candidates/${setting}_${helicity}.npz"
   done
 done
 ```
@@ -302,10 +311,13 @@ single-bin `TFoam` weight spikes (`max w = 13,191` at `9×275`, `6,591` and
 polar angle $\theta_L \approx \theta_q \le 0.354\text{ rad}$ (or
 $\pi - \theta_q \ge 2.788\text{ rad}$) inside the default generator range
 `range_thetaL="0.0|pi"`. While future MC campaigns should restrict the generator
-steering card to `range_thetaL="0.40|2.74"` with `nCells=5000, nSamples=200`,
-**100% of this collinear pole region can be excised offline on the existing
-4,000,000 BH events and 6,780,600 rematched signal events without regenerating
-Monte Carlo** by applying a symmetric daughter-electron kinematic selection
+steering card to `range_thetaL="0.40|2.74"` with `nCells=5000, nSamples=200` (and
+confirm exact truth-to-reconstructed angle equivalence with a generator-record
+migration table), **all observed $w > 10^3$ `TFoam` outliers in the selected
+4,000,000 BH candidates are removed offline without regenerating Monte Carlo**
+(`0.485 < \theta^*_{\text{coll}} < 2.656\text{ rad}$ in the collinear
+pair-rest-frame proxy $\cos\theta^*_{\text{coll}} = \tanh(|\Delta\eta|/2)$) by
+applying a symmetric daughter-electron kinematic selection
 ([`prepare_offline_fiducial_and_femc.py`](../analysis/scripts/background/prepare_offline_fiducial_and_femc.py)):
 
 $$
@@ -327,10 +339,11 @@ under this selection, see [ECAL-rematched fEMC descoping with Bethe–Heitler co
 
 ### Impact on BH continuum variance and signal retention
 
-- **100% bin-to-bin spike elimination (`66.8×` numerator error reduction):**
+- **Observed large-weight spike elimination (`66.8×` numerator error reduction):**
   In the `9×275` proton-tagged Paper Figure 28 configuration ($2.5\text{ fb}^{-1}$),
-  effective BH MC statistics jump by **`448×`** (`N_eff: 76.2 → 34,164`),
-  eliminating every single-bin spike (`max / median bin = 1.55×`, uncorrelated
+  effective BH MC statistics jump by **`448×`** (`N_eff: 76.2 → 34,164`, with
+  `w > 1000` selected outliers reduced to `0` across all four streams),
+  eliminating single-bin spikes (`max / median bin = 1.55×`, uncorrelated
   bin-to-bin shape uncertainty `±4.57` events = `0.54%`). Through the exact
   ratio-estimator variance formula in [`project_bh.py`](../analysis/scripts/background/project_bh.py),
   the un-regenerated denominator $\sum_{j=1}^{N_{\text{gen}}} w_j$ contributes
@@ -347,13 +360,13 @@ under this selection, see [ECAL-rematched fEMC descoping with Bethe–Heitler co
 
 | Scenario (offline fiducial) | True $(N_{1\text{S}}, N_{2\text{S}}, N_{3\text{S}})$ | Expected BH ($8$–$12\text{ GeV}$) | Fitted $N_{1\text{S}}$ (`68%` PL) | Fitted $N_{2\text{S}}$ (`68%` PL) | Fitted $N_{3\text{S}}$ (`68%` PL) | $\sigma_{\text{core},1\text{S}}$ (MeV) | 400-toy $1\text{S}$ coverage |
 |---|---|---:|---|---|---|---:|---:|
-| `9×275` tagged, $2.5\text{ fb}^{-1}$ (`1.0× σ_BH`) | $(81.6,\,24.4,\,20.3)$ | $844.4 \pm 18.2\text{ (MC)} \pm 37.0\text{ (int)}$ | $78.2\ [60.8,\,97.5]$ | $24.3\ [12.5,\,37.9]$ | $20.5\ [9.0,\,34.0]$ | 50.4 | $0.693 \pm 0.023$ |
-| `9×130` tagged, $1.0\text{ fb}^{-1}$ (`1.0× σ_BH`) | $(13.2,\,3.9,\,3.2)$ | $152.7 \pm 7.2\text{ (MC)} \pm 3.6\text{ (int)}$ | $13.2\ [6.6,\,22.0]$ | $4.1\ [0.0,\,10.4]^*$ | $2.8\ [0.0,\,8.7]^*$ | 54.1 | $0.670 \pm 0.024$ |
-| `9×130` tagged, $10.0\text{ fb}^{-1}$ (`1.0× σ_BH`) | $(132.2,\,39.0,\,31.8)$ | $1,527.5 \pm 72.0\text{ (MC)} \pm 36.0\text{ (int)}$ | $131.9\ [107.8,\,158.3]$ | $40.6\ [24.4,\,58.8]$ | $28.0\ [13.2,\,44.6]$ | 54.1 | $0.700 \pm 0.023$ |
-| `9×275` inclusive, $10.0\text{ fb}^{-1}$ (`1.0× σ_BH`) | $(496.1,\,148.8,\,123.1)$ | $7,848.5 \pm 165.8\text{ (MC)} \pm 342.5\text{ (int)}$ | $473.7\ [419.6,\,531.0]$ | $139.5\ [103.7,\,177.8]$ | $127.8\ [93.0,\,165.5]$ | 51.3 | $0.700 \pm 0.023$ |
-| `9×130` inclusive, $10.0\text{ fb}^{-1}$ (`1.0× σ_BH`) | $(320.5,\,95.7,\,77.8)$ | $4,196.9 \pm 197.6\text{ (MC)} \pm 98.9\text{ (int)}$ | $320.1\ [280.1,\,362.8]$ | $90.2\ [64.0,\,118.6]$ | $72.5\ [48.0,\,99.2]$ | 54.2 | $0.670 \pm 0.024$ |
+| `9×275` tagged, $2.5\text{ fb}^{-1}$ (`1.0× σ_BH`) | $(81.6,\,24.4,\,20.3)$ | $844.4 \pm 18.2\text{ (MC)} \pm 37.0\text{ (int)}$ | $78.2\ [60.8,\,97.6]$ | $24.3\ [12.5,\,37.9]$ | $20.5\ [9.0,\,34.0]$ | 50.4 | $0.693 \pm 0.023$ |
+| `9×130` tagged, $1.0\text{ fb}^{-1}$ (`1.0× σ_BH`) | $(13.2,\,3.9,\,3.2)$ | $152.7 \pm 7.2\text{ (MC)} \pm 3.6\text{ (int)}$ | $13.2\ [6.5,\,22.0]$ | $4.1\ [0.0,\,10.4]^*$ | $2.8\ [0.0,\,8.7]^*$ | 54.1 | $0.665 \pm 0.024$ |
+| `9×130` tagged, $10.0\text{ fb}^{-1}$ (`1.0× σ_BH`) | $(132.2,\,39.0,\,31.8)$ | $1,527.5 \pm 72.0\text{ (MC)} \pm 36.0\text{ (int)}$ | $132.0\ [107.8,\,158.6]$ | $40.7\ [24.3,\,59.0]$ | $28.0\ [13.1,\,44.8]$ | 54.2 | $0.700 \pm 0.023$ |
+| `9×275` inclusive, $10.0\text{ fb}^{-1}$ (`1.0× σ_BH`) | $(496.1,\,148.8,\,123.1)$ | $7,848.5 \pm 165.8\text{ (MC)} \pm 342.5\text{ (int)}$ | $473.8\ [419.4,\,531.6]$ | $139.6\ [103.6,\,178.2]$ | $127.9\ [92.8,\,165.8]$ | 51.3 | $0.677 \pm 0.023$ |
+| `9×130` inclusive, $10.0\text{ fb}^{-1}$ (`1.0× σ_BH`) | $(320.5,\,95.7,\,77.8)$ | $4,196.9 \pm 197.6\text{ (MC)} \pm 98.9\text{ (int)}$ | $320.6\ [279.8,\,364.2]$ | $90.5\ [63.7,\,119.5]$ | $72.7\ [47.7,\,100.0]$ | 54.3 | $0.693 \pm 0.023$ |
 
-$^*$Zero-bounded (`LOWER_AT_ZERO`) profile-likelihood interval; note that at `9×130` $10\text{ fb}^{-1}$ (`1.0× σ_BH`), $\Upsilon(3\text{S})$ upgrades from zero-bounded (`[0.0, 76.3]*` unfiltered) to a clean two-sided observation (`28.0 [13.2, 44.6]`), and at `9×275` $2.5\text{ fb}^{-1}$ the relative $\Upsilon(1\text{S})$ yield error improves from $\pm 36.0\%$ to $\pm 23.5\%$.
+$^*$Zero-bounded (`LOWER_AT_ZERO`) profile-likelihood interval; note that at `9×130` $10\text{ fb}^{-1}$ (`1.0× σ_BH`), $\Upsilon(3\text{S})$ upgrades from zero-bounded (`[0.0, 78.1]*` unfiltered) to a **two-sided projected 68% interval** (`28.0 [13.1, 44.8]`, zero-yield profile deviance $\Delta D = 3.94$, $\sqrt{\Delta D} \approx 1.99\sigma$), and at `9×275` $2.5\text{ fb}^{-1}$ the relative $\Upsilon(1\text{S})$ yield error improves from $\pm 36.0\%$ to $\pm 23.5\%$.
 
 ![Spike-free proton-tagged differential extraction with offline daughter-fiducial selection](plots/differential-fiducial-signal-plus-bh.png)
 
@@ -375,6 +388,36 @@ $^*$Zero-bounded (`LOWER_AT_ZERO`) profile-likelihood interval; note that at `9�
     $b = 2.81^{+0.77}_{-0.71}\text{ GeV}^{-2}$ (`PASS_CONDITIONAL`,
     $\Delta b_{\pm 10\%\text{ BH}} = -0.05 / +0.04\text{ GeV}^{-2}$, vs
     $2.80^{+0.51}_{-0.49}\text{ GeV}^{-2}$ signal-only).
+- **Filtered disjoint-template $W_{\gamma p}$ extraction closure (`upsilon.py background w-fiducial-closure`):**
+  [`w_fiducial_closure.py`](../analysis/scripts/background/w_fiducial_closure.py)
+  ([`w_disjoint_closure.json`](../analysis/data/bh_yee_fiducial/w_disjoint_closure.json))
+  splits the filtered 4,000-file BH sample within each helicity into disjoint
+  500-chunk (`even_A`) vs 500-chunk (`odd_B`) generator sets with strictly
+  separate `generated_sumw`/`generated_sumw2` denominators alongside disjoint
+  50/50 training vs held-out signal splits, testing both joint `(W_{\text{reco}}, m_{ee})`
+  3-state + sideband BH response fitting and two-step per-$W$-bin parametric
+  (`exp_linear`) sideband mass fitting with Fisher signal-yield covariance
+  propagated into nonnegative response unfolding:
+  - In the upper $W_{\gamma p}$ bin at `9×275` ($2.5\text{ fb}^{-1}$), the
+    daughter fiducial cuts eliminate the pre-cut 20-file breakdown (`31.8` /
+    `527.5 pb`, $26\%$ zero-boundary hits): on `65–100 GeV` (`±3σ` native 5-bin
+    grid, truth $159.15\text{ pb}$), disjoint `A → B` and swapped `B → A`
+    recover **$152.53$ / $165.29\text{ pb}$** (joint) and **$152.32$ /
+    $157.48\text{ pb}$** (two-step parametric), with 400-toy standardized bias
+    $-0.069$ / $-0.068$, $\Delta D = 1$ coverage $0.640 \pm 0.024$ /
+    $0.635 \pm 0.024$, **$0.0\%$ zero-boundary hits**, and distorted-continuum
+    pull $\le 0.22\,\sigma_{\text{stat}}$ (similarly $156.96$ / $172.68\text{ pb}$
+    and $159.22$ / $163.80\text{ pb}$ vs $164.90\text{ pb}$ truth on `70–100 GeV`
+    in the 4-bin `±2σ` grid, coverage $0.713$ / $0.698$, $0.0\%$ boundary hits).
+  - Across the full $W_{\gamma p}$ spectrum, however, intermediate narrow bins
+    (`45–55`, `55–65 GeV`) exhibit $0.38$–$0.49\,\sigma_{\text{stat}}$ pulls
+    under 500-chunk `A ↔ B` template swap, and the lowest-$W$ bin (`20–45 GeV`
+    at `9×275`, `20–40 GeV` at `9×130`, where BH curvature is steepest) reaches
+    $0.47$–$0.93\,\sigma_{\text{stat}}$ under $\exp(\pm 0.20(u^2 - \tfrac{1}{3}))$
+    continuum curvature distortions. Both conservative spectrum-wide gates and
+    window-subtraction unfolding therefore classify $W_{\gamma p}$ (and $y$) as
+    `CONDITIONAL_PROJECTION_NOT_VALIDATED`, and [`render_signal_bh_figures.py`](../analysis/scripts/background/render_signal_bh_figures.py)
+    labels all $W_{\gamma p}$ and $y$ curves explicitly as conditional projections.
 - **Inclusive `10 fb⁻¹` two-energy significance boost:** Inside the `±2σ`
   $\Upsilon(1\text{S})$ window (`1.0× σ_BH`), purity doubles from `23.0% → 49.1%`
   at `9×130` ($242.6$ signal vs $251.8$ BH, $S/\sqrt{S+B} = 10.91$, up from

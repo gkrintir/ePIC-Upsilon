@@ -208,3 +208,165 @@ def test_femc_descoping_with_bh_saved_outputs_selectivity_and_half_plane_parity(
         assert p.is_file()
         raw = p.read_bytes()
         assert raw[:8] == PNG_MAGIC and len(raw) > 25_000
+
+
+def test_diff_cache_fingerprint_rejects_missing_inputs_and_parameter_changes(tmp_path: Path):
+    from analysis.scripts.background.run_full_yee_with_bh import (
+        _diff_cache_fingerprint,
+        _execute_one_diff_run,
+    )
+
+    sig_roots = {}
+    for s in ("1S", "2S", "3S"):
+        p = tmp_path / f"{s}.root"
+        p.write_bytes(f"sig-{s}-v1".encode())
+        sig_roots[s] = p
+    bh_npzs = {}
+    for h in ("hminus", "hplus"):
+        p = tmp_path / f"{h}.npz"
+        p.write_bytes(f"bh-{h}-v1".encode())
+        bh_npzs[h] = p
+
+    cfg = {"seed": 20260402, "train_fraction": 0.5}
+    rates = {
+        "hminus": {"cross_section_pb": 10.0, "integration_uncertainty_pb": 0.2},
+        "hplus": {"cross_section_pb": 12.0, "integration_uncertainty_pb": 0.3},
+    }
+    fp_base = _diff_cache_fingerprint(
+        "9x275_L2p5_win2sig_bh1p0", "9x275", cfg, 2.5, 2.0, 1.0, 400, ("pt2", "w"), sig_roots, bh_npzs, rates
+    )
+    assert fp_base is not None and len(fp_base) == 64
+
+    # Changing toy count (e.g. 400 -> 37), seed, observables, or input contents must invalidate fingerprint
+    fp_37 = _diff_cache_fingerprint(
+        "9x275_L2p5_win2sig_bh1p0", "9x275", cfg, 2.5, 2.0, 1.0, 37, ("pt2", "w"), sig_roots, bh_npzs, rates
+    )
+    fp_obs = _diff_cache_fingerprint(
+        "9x275_L2p5_win2sig_bh1p0", "9x275", cfg, 2.5, 2.0, 1.0, 400, ("pt2",), sig_roots, bh_npzs, rates
+    )
+    fp_seed = _diff_cache_fingerprint(
+        "9x275_L2p5_win2sig_bh1p0", "9x275", {"seed": 99, "train_fraction": 0.5}, 2.5, 2.0, 1.0, 400, ("pt2", "w"), sig_roots, bh_npzs, rates
+    )
+    assert len({fp_base, fp_37, fp_obs, fp_seed}) == 4
+
+    # Matching fingerprint hits cache
+    cache_file = tmp_path / "9x275_L2p5_win2sig_bh1p0.json"
+    cache_file.write_text(json.dumps({"run_key": "9x275_L2p5_win2sig_bh1p0", "cache_fingerprint": fp_base}))
+    rk, rec, _, from_cache = _execute_one_diff_run(
+        ("9x275_L2p5_win2sig_bh1p0", "9x275", cfg, 2.5, 2.0, 1.0, 400, ("pt2", "w"), sig_roots, bh_npzs, rates, cache_file)
+    )
+    assert from_cache is True and rec["cache_fingerprint"] == fp_base
+
+    # Missing input file MUST fail with FileNotFoundError even if cache_file exists on disk
+    sig_roots["1S"].unlink()
+    assert _diff_cache_fingerprint(
+        "9x275_L2p5_win2sig_bh1p0", "9x275", cfg, 2.5, 2.0, 1.0, 400, ("pt2", "w"), sig_roots, bh_npzs, rates
+    ) is None
+    with pytest.raises(FileNotFoundError):
+        _execute_one_diff_run(
+            ("9x275_L2p5_win2sig_bh1p0", "9x275", cfg, 2.5, 2.0, 1.0, 400, ("pt2", "w"), sig_roots, bh_npzs, rates, cache_file)
+        )
+
+
+def test_unified_bh_mc_error_figure28_and_femc_summary_consistency(tmp_path: Path):
+    # 1. Three-way agreement on 9x130 inclusive 10 fb^-1 9.50-9.55 GeV (bin 30): 10.52 unfiltered, 3.24 fiducial
+    for rdir, expected_yield, expected_err in (
+        (REPO / "analysis/data/bh_yee_results", 197.87, 10.52),
+        (REPO / "analysis/data/bh_yee_fiducial", 58.27, 3.24),
+    ):
+        mass_d = json.loads((rdir / "mass_fits_with_bh.json").read_text())
+        te_d = json.loads((rdir / "two_energy_inclusive_bh.json").read_text())
+        m_130 = mass_d["9x130_inclusive_L10"]["signal_plus_bh"]["bh_1p0x"]
+        te_130 = te_d["bh_1p0x"]["panels"]["full_8_12_GeV"]["quarkonium"]["reco_mass"]["energies"]["9x130"]
+
+        assert m_130["bh_expected_50MeV"][30] == pytest.approx(expected_yield, abs=0.02)
+        assert te_130["bh"][30] == pytest.approx(expected_yield, abs=0.02)
+        assert m_130["bh_mc_error_50MeV"][30] == pytest.approx(expected_err, abs=0.02)
+        assert te_130["bh_mc_error"][30] == pytest.approx(expected_err, abs=0.02)
+        assert m_130["bh_mc_error_50MeV"][30] == pytest.approx(te_130["bh_mc_error"][30], rel=1e-9)
+
+        # Verify mass toys used bh_mc_variance weights and recorded zero-yield ΔD + covariance cross-check
+        assert m_130["exp_quadratic_toys"]["weighted_by_bh_mc_variance"] is True
+        assert "full_interbin_covariance_crosscheck" in m_130["models"]["exp_quadratic"]["fit_summary"]
+
+    # Check 9x130 tagged 10 fb^-1 3S zero-yield delta deviance (~3.94 -> ~2 sigma two-sided 68% interval)
+    fid_mass = json.loads((REPO / "analysis/data/bh_yee_fiducial/mass_fits_with_bh.json").read_text())
+    iv_3s = fid_mass["9x130_tagged_L10"]["signal_plus_bh"]["bh_1p0x"]["models"]["exp_quadratic"]["intervals"]["states"]["3S"]
+    assert iv_3s["fitted_yield"]["status"] == "TWO_SIDED"
+    assert iv_3s["zero_yield_delta_deviance"] == pytest.approx(3.94, abs=0.15)
+
+    # 2. Filtered Figure 28 comparison uses matching filtered signal (126.31 + 844.37 = 970.67, not 985.95)
+    fid_bh = json.loads((REPO / "analysis/data/bh_yee_fiducial/bh_continuum_summary.json").read_text())
+    fig28_fid = fid_bh["projections"]["9x275_tagged_L2p5"]["figure28"]
+    sig_sum_fid = sum(sum(fig28_fid[s]) for s in ("1S", "2S", "3S"))
+    tot_sum_fid = sum(fig28_fid["signal_plus_bh_expected"])
+    assert sig_sum_fid == pytest.approx(126.31, abs=0.05)
+    assert tot_sum_fid == pytest.approx(970.67, abs=0.05)
+    assert "q2_composition_and_pauli_exchange_audit" in fid_bh
+    assert "zeus_upsilon_window_cutflow_audit" in fid_bh
+
+    # 3. fEMC summary fields: non-null toy coverage where run, zero -1 bin counts, common mass windows,
+    #    and inclusive topologies 1-4 normalized to h_EventCount (241.50 / 49.15%, 364.81 / 44.33%)
+    desc = json.loads((REPO / "analysis/data/femc_descoping/femc_descoping_with_bh.json").read_text())
+    for sc in FEMC_SCENARIOS:
+        for mkey, mrec in desc["fiducial"]["mass_scenarios"][sc].items():
+            assert mrec["toy_status"] == "CONVERGED"
+            assert mrec["toy_68pct_coverage_yield_1S"] is not None
+            assert 0.50 <= float(mrec["toy_68pct_coverage_yield_1S"]) <= 0.85
+            for s in ("1S", "2S", "3S"):
+                nom_win = desc["fiducial"]["mass_scenarios"]["nominal"][mkey]["states"][s]["window_pm2sigma_common_GeV"]
+                assert mrec["states"][s]["window_pm2sigma_common_GeV"] == nom_win
+        for rk, drec in desc["fiducial"]["differential_1S_pt2"][sc].items():
+            assert int(drec["n_bins"]) >= 0
+            if "9x130_L1_" in rk:
+                assert int(drec["n_bins"]) == 0
+
+    for sc in ("remove_outer", "half_plane", "remove_inner"):
+        for mrec in desc["unfiltered"]["mass_scenarios"][sc].values():
+            assert mrec["toy_status"] == "NOT_RUN_BY_DESIGN"
+            assert mrec["toy_68pct_coverage_yield_1S"] is None
+
+    ps_fid = desc["half_plane_geometry_audit"]["phase_space_1S_pm2sigma_profiles"]["fiducial"]
+    assert ps_fid["9x130"]["inclusive"]["integrated_peak"]["nominal_signal"] == pytest.approx(241.50, abs=0.05)
+    assert ps_fid["9x130"]["inclusive"]["integrated_peak"]["nominal_purity_percent"] == pytest.approx(49.15, abs=0.08)
+    assert ps_fid["9x275"]["inclusive"]["integrated_peak"]["nominal_signal"] == pytest.approx(364.81, abs=0.05)
+    assert ps_fid["9x275"]["inclusive"]["integrated_peak"]["nominal_purity_percent"] == pytest.approx(44.33, abs=0.08)
+    assert ps_fid["9x130"]["tagged"]["integrated_peak"]["nominal_signal"] == pytest.approx(98.69, abs=0.05)
+    assert ps_fid["9x275"]["tagged"]["integrated_peak"]["nominal_signal"] == pytest.approx(59.96, abs=0.05)
+
+    # 4. Compact differential summary retains full spectrum coverage, gates, and truth diagnostics
+    fid_diff = json.loads((REPO / "analysis/data/bh_yee_fiducial/differential_with_bh.json").read_text())
+    w_case = fid_diff["runs"]["9x275_L2p5_win2sig_bh1p0"]["cases"]["1S"]["w"]
+    assert w_case["inference_gates"] is not None
+    assert w_case["additional_validation_gates"] is not None
+    assert w_case["spectrum_inference"]["bin_coverage"] is not None
+    n_w_bins = len(w_case["selected_edges"]) - 1
+    assert len(w_case["spectrum_inference"]["bin_coverage"]) >= n_w_bins
+    assert {int(b["bin"]) for b in w_case["spectrum_inference"]["bin_coverage"]} == set(range(n_w_bins))
+    assert w_case["spectrum_inference"]["coarse_unfolded"]["truth_expected"] is not None
+    assert w_case["spectrum_inference"]["coarse_unfolded"]["standardized_bias"] is not None
+    assert all("truth_value" in pt for pt in w_case["physics_summary"]["points"])
+
+    # 5. Filtered disjoint-template W closure & figure conditional-projection wiring
+    w_clos = json.loads((REPO / "analysis/data/bh_yee_fiducial/w_disjoint_closure.json").read_text())
+    nat = w_clos["studies"]["9x275_native_5bin_win3sig_L2p5"]
+    for h in ("hminus", "hplus"):
+        d_a = nat["disjoint_bh_provenance"]["even_A"]["denominators"][h]
+        d_b = nat["disjoint_bh_provenance"]["odd_B"]["denominators"][h]
+        assert d_a["n_chunks"] == 500 and d_b["n_chunks"] == 500
+        assert d_a["n_generated"] == 500_000 and d_b["n_generated"] == 500_000
+        assert d_a["generated_sumw"] != d_b["generated_sumw"]
+    hi_bin = nat["joint_mass_and_w_response_extraction"]["toy_and_gate_summary"]["per_w_bin"][-1]
+    assert hi_bin["w_low_GeV"] == 65.0 and hi_bin["w_high_GeV"] == 100.0
+    assert hi_bin["zero_boundary_fraction"] == 0.0
+    assert abs(hi_bin["standardized_bias"]) < 0.20
+
+    fig_meta = render_differential_summary(
+        fid_diff,
+        tmp_path / "diff_status_test.png",
+        subtitle_tag="offline daughter fiducial",
+        w_closure_data=w_clos,
+    )
+    assert fig_meta["w_labeled_conditional_projection"] is True
+    assert fig_meta["w_disjoint_closure_1S_status"] == "CONDITIONAL_PROJECTION_NOT_VALIDATED"
+

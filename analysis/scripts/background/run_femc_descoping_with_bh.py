@@ -410,12 +410,21 @@ def compute_half_plane_geometry_audit(
         "reco_decay_eMinus_eta",
     ]
     sig_cache: dict[str, dict[str, dict[str, np.ndarray]]] = {}
+    sig_n_gen: dict[str, dict[str, float]] = {}
     for energy in ENERGIES:
         sig_cache[energy] = {}
+        sig_n_gen[energy] = {}
         for state in STATES:
             tpath = _tuple_path(rematched_inputs, state, energy)
             with uproot.open(tpath) as f:
-                sig_cache[energy][state] = f["UpsilonTree"].arrays(branches, library="np")
+                if "h_EventCount" not in f:
+                    raise ValueError(f"Missing h_EventCount generated denominator in {tpath}")
+                n_gen = float(np.sum(f["h_EventCount"].values(flow=False)))
+                tree = f["UpsilonTree"]
+                if not np.isclose(n_gen, float(tree.num_entries), rtol=0.0, atol=1e-6):
+                    raise ValueError(f"h_EventCount ({n_gen}) != tree entries ({tree.num_entries}) in {tpath}")
+                sig_n_gen[energy][state] = n_gen
+                sig_cache[energy][state] = tree.arrays(branches, library="np")
 
     y_fine_edges = [-1.2, 0.0, 0.4, 0.8, 1.1, 1.4, 2.4]
     y_coarse_edges = [-1.2, 0.0, 0.8, 1.4, 2.4]
@@ -461,6 +470,7 @@ def compute_half_plane_geometry_audit(
                 )
                 ret = float(np.mean(prob)) if len(prob) else 0.0
                 sig_mode[energy][state] = {
+                    "n_generated_h_EventCount": int(round(sig_n_gen[energy][state])),
                     "nominal_selected_mc": int(sel.sum()),
                     "half_plane_retention_vs_nominal": ret,
                     "half_plane_loss_percent": 100.0 * (1.0 - ret),
@@ -487,7 +497,7 @@ def compute_half_plane_geometry_audit(
                 & (arr_1s["true_W"] >= 20.0)
                 & (arr_1s["true_W"] <= w_max)
             )
-            n_truth_1s = max(int(truth_1s.sum()), 1)
+            n_generated_1s = sig_n_gen[energy]["1S"]
 
             for sel_mode, sel_short, lumi in (
                 ("proton-tagged", "tagged", lumi_tag),
@@ -580,6 +590,16 @@ def compute_half_plane_geometry_audit(
                 }
                 bh_in_peak = np.abs(bh_m_all - 9.46030) <= 0.105
 
+                if sel_mode == "proton-tagged":
+                    topo_sel = (
+                        np.isin(arr_1s["reco_topology"], (1, 2))
+                        & np.isfinite(arr_1s["reco_tagged_proton_p"])
+                        & (arr_1s["reco_tagged_proton_p"] > 0.0)
+                    )
+                else:
+                    # Inclusive selection includes topologies 1-2 (proton found) and 3-4 (no proton found)
+                    topo_sel = np.isin(arr_1s["reco_topology"], (1, 2, 3, 4))
+
                 sig_sel = (
                     truth_1s
                     & (arr_1s["reco_mass"] >= 8.0)
@@ -587,10 +607,8 @@ def compute_half_plane_geometry_audit(
                     & (arr_1s["reco_W"] >= 20.0)
                     & (arr_1s["reco_W"] <= w_max)
                     & (np.abs(arr_1s["sigma_epz"] - 18.0) <= 1.8)
-                    & np.isin(arr_1s["reco_topology"], (1, 2))
+                    & topo_sel
                 )
-                if sel_mode == "proton-tagged":
-                    sig_sel &= np.isfinite(arr_1s["reco_tagged_proton_p"]) & (arr_1s["reco_tagged_proton_p"] > 0.0)
                 if apply_fid:
                     sig_sel &= daughter_fiducial_mask(
                         arr_1s["reco_ePlus_pT"],
@@ -598,7 +616,7 @@ def compute_half_plane_geometry_audit(
                         arr_1s["reco_decay_eMinus_pT"],
                         arr_1s["reco_decay_eMinus_eta"],
                     )
-                sig_scale = float(spec_1s["visible_xsec_fb"][energy]) * lumi_eval / n_truth_1s
+                sig_scale = float(spec_1s["visible_xsec_fb"][energy]) * lumi_eval / n_generated_1s
                 sig_w_all = np.full(int(sig_sel.sum()), sig_scale, dtype=float)
                 sig_y_all = arr_1s["reco_y"][sig_sel]
                 sig_W_all = arr_1s["reco_W"][sig_sel]
@@ -667,6 +685,12 @@ def compute_half_plane_geometry_audit(
                         "scenarios": sc_out,
                     }
 
+                integrated_peak = _eval_slice(
+                    np.ones(len(sig_w_all), dtype=bool),
+                    np.ones(len(bh_w_all), dtype=bool),
+                    "Integrated |m_ee - 9.4603| <= 0.105 GeV",
+                )
+
                 y_fine_bins = []
                 for iy in range(len(y_fine_edges) - 1):
                     ylo, yhi = y_fine_edges[iy], y_fine_edges[iy + 1]
@@ -718,7 +742,10 @@ def compute_half_plane_geometry_audit(
                 ]
                 ps_mode[energy][sel_short] = {
                     "luminosity_invfb": lumi_eval,
+                    "n_generated_1S_h_EventCount": int(round(n_generated_1s)),
+                    "signal_topologies_included": [1, 2] if sel_mode == "proton-tagged" else [1, 2, 3, 4],
                     "mass_window": "|m_ee - 9.4603| <= 0.105 GeV (~+-2sigma)",
+                    "integrated_peak": integrated_peak,
                     "y_fine_profile": y_fine_bins,
                     "y_coarse_profile": y_coarse_bins,
                     "w_profile": w_slices,
@@ -824,13 +851,18 @@ def _extract_scenario_metrics(
     bh_summary: dict[str, Any],
     mass_data: dict[str, Any],
     diff_data: dict[str, Any] | None,
+    *,
+    nominal_mass_data: dict[str, Any] | None = None,
+    toys_requested: bool = True,
 ) -> dict[str, Any]:
     """Extract clean comparison metrics across mass scenarios and differential runs."""
+    ref_mass = nominal_mass_data if nominal_mass_data is not None else mass_data
     mass_table: dict[str, Any] = {}
     for skey, scen in mass_data.items():
         proj = bh_summary["projections"][skey]
         mfit = scen["signal_plus_bh"]["bh_1p0x"]["models"]["exp_quadratic"]
         ivs = mfit["intervals"]["states"]
+        ref_ivs = ref_mass[skey]["signal_plus_bh"]["bh_1p0x"]["models"]["exp_quadratic"]["intervals"]["states"]
         sig_tots = scen["expected_signal_totals"]
         s_all = float(sum(sig_tots.values()))
         bh_tot = float(proj["bh_expected_total"])
@@ -840,12 +872,18 @@ def _extract_scenario_metrics(
         for s in STATES:
             fy = ivs[s]["fitted_yield"]
             sc = ivs[s]["fitted_sigma_core_MeV"]
-            # S/sqrt(S+B) inside +-2 sigma_core around nominal mass
-            sig_m = float(sc["value"]) / 1000.0
+            # Compare all fEMC geometries inside a fixed common nominal +-2 sigma_core window
+            sig_m_common = float(ref_ivs[s]["fitted_sigma_core_MeV"]["value"]) / 1000.0
             m0 = {"1S": 9.46030, "2S": 10.02326, "3S": 10.35520}[s]
             edges = np.asarray(scen["edges_50MeV_GeV"], dtype=float)
             centers = 0.5 * (edges[:-1] + edges[1:])
-            in_win = np.abs(centers - m0) <= 2.0 * sig_m
+            in_win = np.abs(centers - m0) <= 2.0 * sig_m_common
+            win_idx = np.flatnonzero(in_win)
+            win_bounds = (
+                [float(edges[int(win_idx[0])]), float(edges[int(win_idx[-1]) + 1])]
+                if len(win_idx)
+                else [float(m0 - 2.0 * sig_m_common), float(m0 + 2.0 * sig_m_common)]
+            )
             s_win = float(np.asarray(scen["expected_signal_50MeV"][s], dtype=float)[in_win].sum())
             b_win = float(np.asarray(mfit["expected_bh"], dtype=float)[in_win].sum())
             sb_sig = s_win / math.sqrt(max(s_win + b_win, 1e-12))
@@ -876,6 +914,8 @@ def _extract_scenario_metrics(
                 "fitted_yield_rel_stat_error": rel_err,
                 "fitted_yield_rel_error_vs_true": rel_err_vs_true,
                 "fitted_sigma_core_MeV": sc,
+                "window_pm2sigma_common_GeV": win_bounds,
+                "window_pm2sigma_common_n_bins": int(in_win.sum()),
                 "window_pm2sigma_signal": s_win,
                 "window_pm2sigma_bh": b_win,
                 "window_pm2sigma_purity_percent": purity_win,
@@ -883,11 +923,23 @@ def _extract_scenario_metrics(
             }
 
         toys = scen["signal_plus_bh"]["bh_1p0x"].get("exp_quadratic_toys")
-        cov_1s = (
-            toys["parameters"]["yield_1S"]["empirical_68pct_interval_coverage"]
-            if toys and "parameters" in toys
-            else None
-        )
+        if toys and "states" in toys:
+            cov_by_state = {
+                st: toys["states"][st].get("profile_coverage")
+                for st in STATES
+                if st in toys["states"]
+            }
+            cov_1s = cov_by_state.get("1S")
+            toy_status = (
+                "CONVERGED"
+                if float(toys.get("failed_fraction", 0.0)) == 0.0
+                else "PARTIAL_FAILURES"
+            )
+        else:
+            cov_by_state = None
+            cov_1s = None
+            toy_status = "NOT_RUN_BY_DESIGN" if not toys_requested else "MISSING"
+
         mass_table[skey] = {
             "energy": scen["energy"],
             "selection": scen["selection"],
@@ -897,7 +949,9 @@ def _extract_scenario_metrics(
             "bh_mc_error_8_12_GeV": bh_err,
             "bh_mc_rel_error": bh_err / bh_tot if bh_tot > 0 else 0.0,
             "states": states_rec,
+            "toy_status": toy_status,
             "toy_68pct_coverage_yield_1S": cov_1s,
+            "toy_68pct_coverage_by_state": cov_by_state,
         }
 
     diff_table: dict[str, Any] = {}
@@ -911,10 +965,11 @@ def _extract_scenario_metrics(
                 for item in (c1.get("bh_normalization_stress") or [])
                 if "bh_factor" in item
             }
+            sel_edges = c1.get("selected_edges") or []
             diff_table[rk] = {
                 "overall_status": c1.get("overall_status"),
-                "n_bins": len(c1.get("selected_edges", [])) - 1,
-                "selected_edges": c1.get("selected_edges"),
+                "n_bins": max(0, len(sel_edges) - 1),
+                "selected_edges": sel_edges,
                 "b_slope_GeVminus2": phys.get("b_slope_GeVminus2"),
                 "b_err_low": phys.get("b_err_low"),
                 "b_err_high": phys.get("b_err_high"),
@@ -1404,6 +1459,7 @@ def run_femc_study(
     mass_toys: int = 400,
     diff_toys: int = 400,
     workers: int = 2,
+    force_recompute: bool = False,
 ) -> dict[str, Any]:
     t0 = time.time()
     results_dir.mkdir(parents=True, exist_ok=True)
@@ -1434,7 +1490,7 @@ def run_femc_study(
         vdir = offline_dir / vkey
         rdir = vdir / "yee_results"
         wdir = vdir / "yee_work"
-        if not (
+        if force_recompute or not (
             (rdir / "bh_continuum_summary.json").is_file()
             and (rdir / "mass_fits_with_bh.json").is_file()
             and (rdir / "two_energy_inclusive_bh.json").is_file()
@@ -1478,7 +1534,7 @@ def run_femc_study(
         vdir = offline_dir / vkey
         rdir = vdir / "yee_results"
         wdir = vdir / "yee_work"
-        if not (
+        if force_recompute or not (
             (rdir / "bh_continuum_summary.json").is_file()
             and (rdir / "mass_fits_with_bh.json").is_file()
         ):
@@ -1500,7 +1556,11 @@ def run_femc_study(
     print("[4/5] Building BH-vs-signal selectivity & effective performance-loss audit...", flush=True)
     fid_extracted = {
         scen: _extract_scenario_metrics(
-            fiducial_bh_by_scen[scen], fiducial_mass_by_scen[scen], fiducial_diff_by_scen[scen]
+            fiducial_bh_by_scen[scen],
+            fiducial_mass_by_scen[scen],
+            fiducial_diff_by_scen[scen],
+            nominal_mass_data=fiducial_mass_by_scen["nominal"],
+            toys_requested=(mass_toys > 0),
         )
         for scen in FEMC_SCENARIOS
     }
@@ -1509,6 +1569,8 @@ def run_femc_study(
             unfiltered_bh_by_scen[scen],
             unfiltered_mass_by_scen[scen],
             unfiltered_diff_nom if scen == "nominal" else None,
+            nominal_mass_data=unfiltered_mass_by_scen["nominal"],
+            toys_requested=(scen == "nominal"),
         )
         for scen in FEMC_SCENARIOS
     }
@@ -1675,6 +1737,7 @@ def main(argv=None) -> int:
     p.add_argument("--mass-toys", type=int, default=400)
     p.add_argument("--diff-toys", type=int, default=400)
     p.add_argument("--workers", type=int, default=2)
+    p.add_argument("--force-recompute", action="store_true")
     args = p.parse_args(argv)
 
     run_femc_study(
@@ -1688,6 +1751,7 @@ def main(argv=None) -> int:
         mass_toys=args.mass_toys,
         diff_toys=args.diff_toys,
         workers=args.workers,
+        force_recompute=args.force_recompute,
     )
     return 0
 

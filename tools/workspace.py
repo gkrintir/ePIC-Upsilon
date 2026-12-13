@@ -380,6 +380,7 @@ BACKGROUND_COMMANDS = {
     "project": "analysis/scripts/background/project_bh.py",
     "plot": "analysis/scripts/background/plot_bh_comparison.py",
     "w-closure": "analysis/scripts/background/w_closure.py",
+    "w-fiducial-closure": "analysis/scripts/background/w_fiducial_closure.py",
     "plot-w-closure": "analysis/scripts/background/plot_w_closure.py",
     "verify-qed": "analysis/scripts/background/verify_bh_qed_benchmark.py",
     "analysis": "analysis/scripts/background/run_full_yee_with_bh.py",

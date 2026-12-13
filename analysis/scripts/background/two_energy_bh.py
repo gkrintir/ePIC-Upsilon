@@ -103,13 +103,13 @@ def _bh_inclusive_weights(
     energy: str,
     target_lumi: float,
     bh_scale: float,
-) -> dict[str, np.ndarray]:
-    """Merge hminus and hplus BH candidates with per-event projected event weights."""
+) -> dict[str, Any]:
+    """Merge hminus and hplus BH candidates while retaining per-helicity generated denominators."""
     wmin, wmax = W_WINDOWS[energy]
     cols: dict[str, list[np.ndarray]] = {}
     weights_list = []
     weights_proj_list = []
-    gen_meta = {}
+    helicity_streams: dict[str, dict[str, Any]] = {}
 
     sample_keys = [
         k for k in bh_streams["hminus"]
@@ -121,17 +121,36 @@ def _bh_inclusive_weights(
     for h in ("hminus", "hplus"):
         cands = bh_streams[h]
         sigma_pb = float(rates[h]["cross_section_pb"]) * float(bh_scale)
-        gen_sumw = float(cands["generated_sumw"])
+        gen_sumw = float(np.sum(cands["generated_sumw"]))
+        gen_sumw2 = float(np.sum(cands["generated_sumw2"]))
+        scale = (0.5 * float(target_lumi) * 1000.0) * sigma_pb
         fw = np.asarray(cands["foam_weight"], dtype=np.float64)
-        ev_weight = (0.5 * float(target_lumi) * 1000.0) * sigma_pb * (fw / gen_sumw)
+        ev_weight = scale * (fw / gen_sumw)
         ps = np.asarray(cands["proj_scale"], dtype=np.float64)
         weights_list.append(ev_weight)
         weights_proj_list.append(ev_weight * ps)
+        h_cols = {k: np.asarray(cands[k], dtype=np.float64) for k in sample_keys}
         for k in sample_keys:
-            cols[k].append(np.asarray(cands[k], dtype=np.float64))
-        gen_meta[h] = {"sigma_pb_scaled": sigma_pb, "generated_sumw": gen_sumw}
+            cols[k].append(h_cols[k])
+        h_cols["reco_pT2"] = h_cols["reco_pT"] ** 2
+        h_cols["foam_weight"] = fw
+        h_cols["proj_scale"] = ps
+        h_cols["scale_events"] = scale
+        h_cols["generated_sumw"] = gen_sumw
+        h_cols["generated_sumw2"] = gen_sumw2
+        h_cols["selected_8_12"] = (
+            np.isfinite(h_cols["reco_mass"])
+            & (h_cols["reco_mass"] >= 8.0)
+            & (h_cols["reco_mass"] <= 12.0)
+            & np.isfinite(h_cols["reco_W"])
+            & (h_cols["reco_W"] >= wmin)
+            & (h_cols["reco_W"] <= wmax)
+            & np.isfinite(h_cols["sigma_epz"])
+            & (np.abs(h_cols["sigma_epz"] - 18.0) <= 1.8)
+        )
+        helicity_streams[h] = h_cols
 
-    merged = {k: np.concatenate(v, axis=0) for k, v in cols.items()}
+    merged: dict[str, Any] = {k: np.concatenate(v, axis=0) for k, v in cols.items()}
     merged["scaled_weight"] = np.concatenate(weights_list, axis=0)
     merged["scaled_weight_proj"] = np.concatenate(weights_proj_list, axis=0)
     merged["reco_pT2"] = merged["reco_pT"] ** 2
@@ -145,17 +164,91 @@ def _bh_inclusive_weights(
         & np.isfinite(merged["sigma_epz"])
         & (np.abs(merged["sigma_epz"] - 18.0) <= 1.8)
     )
+    merged["helicity_streams"] = helicity_streams
     return merged
 
 
+def _bh_ratio_hist_and_cov(
+    helicity_streams: dict[str, dict[str, Any]],
+    branch: str,
+    edges: np.ndarray,
+    mass_bounds: tuple[float, float] | None,
+    projective: bool,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Compute binned BH yield, diagonal ratio MC variance, and shared-denominator covariance.
+
+    Within each helicity, selected numerator weight sums and squared-weight sums are merged
+    into the target bins first before applying the ratio-estimator variance with the common
+    generated denominator, matching ``project_bh.weighted_efficiency`` and ``w_bh.ratio_covariance``.
+    """
+    nb = len(edges) - 1
+    hist_tot = np.zeros(nb, dtype=np.float64)
+    var_tot = np.zeros(nb, dtype=np.float64)
+    cov_tot = np.zeros((nb, nb), dtype=np.float64)
+
+    for h in ("hminus", "hplus"):
+        hd = helicity_streams[h]
+        vals = hd[branch]
+        fw = hd["foam_weight"]
+        ps = hd["proj_scale"]
+        G = float(hd["generated_sumw"])
+        Vg = float(hd["generated_sumw2"])
+        scale = float(hd["scale_events"])
+
+        mask = hd["selected_8_12"].copy()
+        if mass_bounds is not None:
+            lo_m, hi_m = mass_bounds
+            mask &= (hd["reco_mass"] >= lo_m) & (hd["reco_mass"] <= hi_m)
+        ok = mask & np.isfinite(vals) & (vals > -900.0) & np.isfinite(fw) & (fw >= 0.0)
+        if projective:
+            ok &= np.isfinite(ps) & (ps > 0.0)
+            num_w = fw[ok] * ps[ok]
+            sum_wy, _ = np.histogram(vals[ok], bins=edges, weights=num_w)
+            sum_w2y2, _ = np.histogram(vals[ok], bins=edges, weights=num_w ** 2)
+            sum_w2y, _ = np.histogram(vals[ok], bins=edges, weights=(fw[ok] ** 2) * ps[ok])
+            r = sum_wy / G
+            cross = np.outer(sum_w2y, r)
+            cov_r = (np.diag(sum_w2y2) - cross - cross.T + Vg * np.outer(r, r)) / (G ** 2)
+            diag_r = np.maximum(0.0, np.diag(cov_r))
+            np.fill_diagonal(cov_r, diag_r)
+        else:
+            sum_w, _ = np.histogram(vals[ok], bins=edges, weights=fw[ok])
+            sum_w2, _ = np.histogram(vals[ok], bins=edges, weights=fw[ok] ** 2)
+            r = sum_w / G
+            cross = np.outer(sum_w2, r)
+            cov_r = (np.diag(sum_w2) - cross - cross.T + Vg * np.outer(r, r)) / (G ** 2)
+            diag_r = ((1.0 - r) ** 2 * sum_w2 + (r ** 2) * np.maximum(0.0, Vg - sum_w2)) / (G ** 2)
+            np.fill_diagonal(cov_r, diag_r)
+
+        hist_tot += scale * r
+        var_tot += (scale ** 2) * diag_r
+        cov_tot += (scale ** 2) * cov_r
+
+    return hist_tot, var_tot, cov_tot
+
+
 def _hist_1d(
-    data: dict[str, np.ndarray],
+    data: dict[str, Any],
     mask: np.ndarray,
     branch: str,
     edges: np.ndarray,
     projective: bool,
     density: bool,
+    *,
+    mass_bounds: tuple[float, float] | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
+    div = np.diff(edges) if density else np.ones(len(edges) - 1, dtype=float)
+    if "helicity_streams" in data and len(mask) == len(data["selected_8_12"]):
+        # Check if mask corresponds to selected_8_12 (optionally intersected with mass_bounds)
+        expected_mask = data["selected_8_12"]
+        if mass_bounds is not None:
+            expected_mask = expected_mask & (data["reco_mass"] >= mass_bounds[0]) & (data["reco_mass"] <= mass_bounds[1])
+        if np.array_equal(mask, expected_mask):
+            hist, mc_var, _ = _bh_ratio_hist_and_cov(
+                data["helicity_streams"], branch, edges, mass_bounds, projective
+            )
+            return hist / div, np.sqrt(mc_var) / div
+
     vals = data[branch]
     w = data["scaled_weight_proj"] if projective else data["scaled_weight"]
     ok = mask & np.isfinite(vals) & (vals > -900.0) & np.isfinite(w) & (w >= 0.0)
@@ -163,7 +256,6 @@ def _hist_1d(
         ok &= w > 0.0
     hist, _ = np.histogram(vals[ok], bins=edges, weights=w[ok])
     mc_var, _ = np.histogram(vals[ok], bins=edges, weights=w[ok] ** 2)
-    div = np.diff(edges) if density else np.ones(len(edges) - 1, dtype=float)
     return hist / div, np.sqrt(mc_var) / div
 
 
@@ -198,7 +290,11 @@ def compare_two_energies_inclusive_bh(
     yield_table = {}
     for energy in ("9x130", "9x275"):
         bh_d = bh_data[energy]
-        bh_full = float(bh_d["scaled_weight"][bh_d["selected_8_12"]].sum())
+        bh_full_arr, bh_full_var, _ = _bh_ratio_hist_and_cov(
+            bh_d["helicity_streams"], "reco_mass", np.array([8.0, 12.0]), (8.0, 12.0), False
+        )
+        bh_full = float(bh_full_arr[0])
+        bh_full_err = float(np.sqrt(bh_full_var[0]))
         sig_by_state = {
             s: float(sig_data[energy][s]["scaled_weight"][sig_data[energy][s]["selected_8_12"]].sum())
             for s in STATES
@@ -215,15 +311,16 @@ def compare_two_energies_inclusive_bh(
                         sd["selected_8_12"] & (sd["reco_mass"] >= lo) & (sd["reco_mass"] <= hi)
                     ].sum()
                 )
-                b_win = float(
-                    bh_d["scaled_weight"][
-                        bh_d["selected_8_12"] & (bh_d["reco_mass"] >= lo) & (bh_d["reco_mass"] <= hi)
-                    ].sum()
+                b_win_arr, b_win_var, _ = _bh_ratio_hist_and_cov(
+                    bh_d["helicity_streams"], "reco_mass", np.array([lo, hi]), (lo, hi), False
                 )
+                b_win = float(b_win_arr[0])
+                b_win_err = float(np.sqrt(b_win_var[0]))
                 windows[s][f"pm_{int(k_sig)}sigma"] = {
                     "mass_GeV": [lo, hi],
                     "signal_expected": s_win,
                     "bh_expected": b_win,
+                    "bh_mc_error": b_win_err,
                     "s_over_s_plus_b": s_win / (s_win + b_win) if (s_win + b_win) > 0 else 0.0,
                     "s_over_sqrt_s_plus_b": s_win / np.sqrt(s_win + b_win) if (s_win + b_win) > 0 else 0.0,
                 }
@@ -231,6 +328,7 @@ def compare_two_energies_inclusive_bh(
             "signal_8_12_by_state": sig_by_state,
             "signal_8_12_total": float(sum(sig_by_state.values())),
             "bh_8_12_total": bh_full,
+            "bh_8_12_mc_error": bh_full_err,
             "signal_plus_bh_8_12_total": float(sum(sig_by_state.values()) + bh_full),
             "peak_windows": windows,
         }
@@ -268,7 +366,7 @@ def compare_two_energies_inclusive_bh(
 
                     bd = bh_data[energy]
                     mb = bd["selected_8_12"] & (bd["reco_mass"] >= lo_m) & (bd["reco_mass"] <= hi_m)
-                    h_bh, e_bh_mc = _hist_1d(bd, mb, br, edges, proj, dens)
+                    h_bh, e_bh_mc = _hist_1d(bd, mb, br, edges, proj, dens, mass_bounds=(lo_m, hi_m))
                     h_tot = h_all_sig + h_bh
 
                     entry_e: dict[str, Any] = {

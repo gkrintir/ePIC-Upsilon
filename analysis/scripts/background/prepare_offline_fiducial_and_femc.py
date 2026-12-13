@@ -319,6 +319,22 @@ def prepare_bh_variant(
                 src_tpl_path = bh_full_templates_dir / f"{setting}_{sel_short}_{h}.json"
                 tpl = json.loads(src_tpl_path.read_text())
 
+                bins_before = selection_bins(
+                    arrays["reco_mass"],
+                    arrays["reco_W"],
+                    arrays["sigma_epz"],
+                    arrays["tagged"].astype(bool),
+                    setting,
+                    sel_mode,
+                )
+                sel_before = bins_before >= 0
+                ws_before = arrays["foam_weight"][sel_before]
+                neff_before = (
+                    float((ws_before.sum() ** 2) / max(float((ws_before ** 2).sum()), 1e-30))
+                    if len(ws_before)
+                    else 0.0
+                )
+
                 bins = selection_bins(mass, w_val, epz, tagged, setting, sel_mode)
                 sel = bins >= 0
                 counts = np.bincount(bins[sel], minlength=n_bins).astype(np.int64)
@@ -350,7 +366,15 @@ def prepare_bh_variant(
 
                 neff = float((sumw.sum() ** 2) / max(float(sumw2.sum()), 1e-30)) if len(fw[sel]) else 0.0
                 ws_sel = fw[sel]
+                deta_sel = np.abs(filtered["reco_ePlus_eta"][sel] - filtered["reco_decay_eMinus_eta"][sel])
+                # Collinear rest-frame polar-angle proxy: cos(theta*_coll) = tanh(|deta|/2)
+                theta_star_min = (
+                    float(np.arccos(np.tanh(0.5 * float(deta_sel.max()))))
+                    if len(deta_sel)
+                    else None
+                )
                 stream_summary[sel_short] = {
+                    "selected_raw_counts_before": int(sel_before.sum()),
                     "selected_raw_counts": int(counts.sum()),
                     "selected_sumw": float(sumw.sum()),
                     "selected_sumw_if_eta_1p680": sumw_alt,
@@ -359,11 +383,22 @@ def prepare_bh_variant(
                         if sumw.sum() > 0
                         else 0.0
                     ),
+                    "n_eff_before": neff_before,
                     "n_eff": neff,
+                    "n_eff_gain_factor": neff / neff_before if neff_before > 0 else None,
                     "n_eff_fraction": neff / max(int(counts.sum()), 1),
+                    "max_foam_weight_before": float(ws_before.max()) if len(ws_before) else 0.0,
+                    "max_foam_weight_after": float(ws_sel.max()) if len(ws_sel) else 0.0,
+                    "p999_foam_weight_before": float(np.quantile(ws_before, 0.999)) if len(ws_before) else 0.0,
+                    "p999_foam_weight_after": float(np.quantile(ws_sel, 0.999)) if len(ws_sel) else 0.0,
+                    "count_foam_weight_gt_100_before": int((ws_before > 100.0).sum()),
+                    "count_foam_weight_gt_100_after": int((ws_sel > 100.0).sum()),
+                    "count_foam_weight_gt_1000_before": int((ws_before > 1000.0).sum()),
+                    "count_foam_weight_gt_1000_after": int((ws_sel > 1000.0).sum()),
                     "max_over_mean_weight": (
                         float(ws_sel.max() / ws_sel.mean()) if len(ws_sel) and ws_sel.mean() > 0 else 0.0
                     ),
+                    "reco_collinear_theta_star_min_rad": theta_star_min,
                 }
             audit[f"{setting}_{h}"] = stream_summary
     return audit
@@ -699,27 +734,62 @@ def prepare_all(
             sig_audits[key] = res["variants"]
             print(f"  - Signal {key} all {len(variants)} variants prepared & calibrated", flush=True)
 
+    fid_nom = bh_audits.get("fiducial_nominal", {})
+    weight_reduction_summary = {}
+    for stream_key, srec in fid_nom.items():
+        if "tagged" in srec and "inclusive" in srec:
+            weight_reduction_summary[stream_key] = {
+                sel_k: {
+                    "max_foam_weight_before": srec[sel_k]["max_foam_weight_before"],
+                    "max_foam_weight_after": srec[sel_k]["max_foam_weight_after"],
+                    "p999_foam_weight_before": srec[sel_k]["p999_foam_weight_before"],
+                    "p999_foam_weight_after": srec[sel_k]["p999_foam_weight_after"],
+                    "count_foam_weight_gt_100_before": srec[sel_k]["count_foam_weight_gt_100_before"],
+                    "count_foam_weight_gt_100_after": srec[sel_k]["count_foam_weight_gt_100_after"],
+                    "count_foam_weight_gt_1000_before": srec[sel_k]["count_foam_weight_gt_1000_before"],
+                    "count_foam_weight_gt_1000_after": srec[sel_k]["count_foam_weight_gt_1000_after"],
+                    "n_eff_before": srec[sel_k]["n_eff_before"],
+                    "n_eff_after": srec[sel_k]["n_eff"],
+                    "n_eff_gain_factor": srec[sel_k]["n_eff_gain_factor"],
+                    "reco_collinear_theta_star_min_rad": srec[sel_k]["reco_collinear_theta_star_min_rad"],
+                }
+                for sel_k in ("tagged", "inclusive")
+            }
+
     audit_payload = {
         "fiducial_cut": {
             "min_daughter_pt_GeV": MIN_DAUGHTER_PT_GEV,
             "max_abs_deta_ee": MAX_ABS_DETA_EE,
-            "purpose": (
-                "Excises 100% of the interior massless-lepton propagator pole "
-                "(theta_L <= 0.354 rad or >= 2.788 rad) in PARTONS DDVCSProcessDMSW22 "
-                "offline without regenerating MC, matching range_thetaL='0.40|2.74'."
+            "reco_collinear_theta_star_proxy_min_rad": float(
+                np.arccos(np.tanh(0.5 * MAX_ABS_DETA_EE))
             ),
+            "purpose": (
+                "Suppresses the soft/collinear BH lepton-propagator region offline on reconstructed "
+                "daughter kinematics without regenerating MC. In the collinear pair-rest-frame proxy "
+                "cos(theta*_coll) = tanh(|Delta eta|/2), |Delta eta| < 2.8 corresponds to "
+                "0.485 < theta*_coll < 2.656 rad; exact equivalence to a truth-level generator cut "
+                "(e.g. range_thetaL='0.40|2.74' in PARTONS DDVCSProcessDMSW22) requires a truth-angle "
+                "migration audit on generator records."
+            ),
+            "observed_large_weight_reduction": weight_reduction_summary,
         },
         "femc_masks": {
             "cluster_eta_split": FEMC_SPLIT_CLUSTER_ETA,
             "track_eta_split": FEMC_SPLIT_TRACK_ETA,
             "barrel_endcap_track_eta": FEMC_BARREL_ENDCAP_TRACK_ETA,
-            "pilot_validation": {
+            "external_cluster_vs_track_pilot_notes": {
+                "note": (
+                    "Reference checks measured separately on 200 public 26.07.1 EDM4eic signal pilot "
+                    "events and one 1,000-event BH RECO RNTuple chunk comparing cluster-level "
+                    "AcceptFEMCElectronCluster(eta_cl=1.680) against track-level eta_trk=1.671; "
+                    "each template above also records direct eta_trk=1.671 vs 1.680 yield sensitivity."
+                ),
                 "signal_26_07_1_pilots_200_events": {
-                    "remove_inner_exact_event_agreement": "200/200 (100.0%)",
-                    "remove_outer_exact_event_agreement": "199/200 (99.5%)",
+                    "remove_inner_event_agreement": "200/200",
+                    "remove_outer_event_agreement": "199/200",
                 },
                 "bh_rntuple_1000_events_pT_gt_1p8_fEMC_tracks": {
-                    "split_classification_agreement": "181/182 (99.45%)",
+                    "split_classification_agreement": "181/182",
                 },
             },
         },

@@ -492,6 +492,7 @@ def render_differential_summary(
     output_path: Path,
     *,
     subtitle_tag: str | None = None,
+    w_closure_data: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Render 4-panel differential extraction comparison (+-2sigma vs +-3sigma, y, W, and 9x130)."""
     set_style()
@@ -541,8 +542,11 @@ def render_differential_summary(
     # (b) 9x275 2.5 fb^-1 dsigma_ep/dy_Upsilon (+-2sigma S+BH vs Signal-only)
     ax = axes[0, 1]
     ymax_y = 1.0
+    y_statuses: dict[str, str] = {}
     for s in STATES:
         case_bh = diff_data["runs"]["9x275_L2p5_win2sig_bh1p0"]["cases"][s]["y"]
+        st_y = str(case_bh.get("overall_status", "NOT_VALIDATED"))
+        y_statuses[s] = st_y
         pts = case_bh.get("physics_summary", {}).get("points", [])
         valid_pts = [p for p in pts if p["lower"] is not None and p["upper"] is not None]
         if not valid_pts:
@@ -553,30 +557,42 @@ def render_differential_summary(
         lo = np.array([max(0.0, p["lower"]) for p in valid_pts])
         hi = np.array([max(p["value"], p["upper"]) for p in valid_pts])
         ymax_y = max(ymax_y, float(hi.max()))
+        tag_y = "S+BH" if st_y == "PASS_CONDITIONAL" else "S+BH, cond. proj."
         draw_intervals(
             ax, 0.5 * (low + high), val, lo, hi, xerr=0.5 * (high - low),
-            fmt=MARKERS[s], color=COLORS[s], label=f"{state_label(s)} (S+BH)", ms=4.6, capsize=2,
+            fmt=MARKERS[s], color=COLORS[s], label=f"{state_label(s)} ({tag_y})", ms=4.6, capsize=2,
         )
     case_1s_s0 = diff_data["runs"]["9x275_L2p5_win2sig_bh0p0"]["cases"]["1S"]["y"]
     pts_s0 = [p for p in case_1s_s0.get("physics_summary", {}).get("points", []) if p["lower"] is not None]
     if pts_s0:
+        st_s0 = str(case_1s_s0.get("overall_status", "NOT_VALIDATED"))
+        s0_tag = "S-only" if st_s0 == "PASS_CONDITIONAL" else "S-only, cond. proj."
         xc0 = np.array([0.5 * (p["bin_low"] + p["bin_high"]) + 0.04 for p in pts_s0])
         ax.errorbar(
             xc0, [p["value"] for p in pts_s0],
             yerr=[[p["value"] - p["lower"] for p in pts_s0], [p["upper"] - p["value"] for p in pts_s0]],
-            fmt="o", color="#222222", mfc="white", ms=4.4, capsize=2, lw=0.9, label=r"$\Upsilon(1\mathrm{S})$ (S-only)",
+            fmt="o", color="#222222", mfc="white", ms=4.4, capsize=2, lw=0.9, label=rf"$\Upsilon(1\mathrm{{S}})$ ({s0_tag})",
         )
-    ax.set_ylim(0.0, ymax_y * 1.38)
+    all_y_valid = bool(y_statuses) and all(v == "PASS_CONDITIONAL" for v in y_statuses.values())
+    ax.set_ylim(0.0, ymax_y * 1.42)
     ax.set_xlabel(r"$y_{\Upsilon}$ (laboratory)", fontsize=12)
     ax.set_ylabel(r"$d\sigma_{ep}/dy_{\Upsilon}$ [pb]", fontsize=12)
-    ax.set_title(r"(b) $9\times275$ GeV, $2.5$ fb$^{-1}$: unfolded rapidity ($\pm 2\sigma_m$)", fontsize=11.5)
-    ax.legend(loc="upper right", frameon=False, fontsize=9.3)
+    ax.set_title(
+        r"(b) $9\times275$ GeV, $2.5$ fb$^{-1}$: unfolded rapidity ($\pm 2\sigma_m$)"
+        if all_y_valid
+        else r"(b) $9\times275$ GeV, $2.5$ fb$^{-1}$: rapidity conditional projection ($\pm 2\sigma_m$)",
+        fontsize=11.1,
+    )
+    ax.legend(loc="upper right", frameon=False, fontsize=8.8)
 
-    # (c) 9x275 2.5 fb^-1 sigma_{gamma p}(W) (+-2sigma S+BH vs Signal-only)
+    # (c) 9x275 2.5 fb^-1 sigma_{gamma p}(W) (+-2sigma S+BH, fed with validation status)
     ax = axes[1, 0]
     ymax_w = 10.0
+    w_statuses: dict[str, str] = {}
     for s in STATES:
         case_w = diff_data["runs"]["9x275_L2p5_win2sig_bh1p0"]["cases"][s]["w"]
+        st_w = str(case_w.get("overall_status", "NOT_VALIDATED"))
+        w_statuses[s] = st_w
         pts = [p for p in case_w.get("physics_summary", {}).get("points", []) if p["lower"] is not None and p["upper"] is not None]
         if not pts:
             continue
@@ -586,16 +602,72 @@ def render_differential_summary(
         lo = np.array([max(0.0, p["lower"]) for p in pts])
         hi = np.array([max(p["value"], p["upper"]) for p in pts])
         ymax_w = max(ymax_w, float(hi.max()))
+        tag_w = "window, PASS" if st_w == "PASS_CONDITIONAL" else "window, cond. proj."
         draw_intervals(
             ax, 0.5 * (low + high), val, lo, hi, xerr=0.5 * (high - low),
-            fmt=MARKERS[s], color=COLORS[s], label=f"{state_label(s)} (S+BH)", ms=4.6, capsize=2,
+            fmt=MARKERS[s], color=COLORS[s], label=f"{state_label(s)} ({tag_w})", ms=4.6, capsize=2,
         )
+
+    w_disjoint_1s_status = None
+    if w_closure_data and "studies" in w_closure_data:
+        w_study = w_closure_data["studies"].get("9x275_reopt_4bin_win2sig_L2p5")
+        if w_study is not None:
+            w_disjoint_1s_status = str(w_study.get("overall_validation_status", "CONDITIONAL_PROJECTION_NOT_VALIDATED"))
+            j_ext = w_study["joint_mass_and_w_response_extraction"]["disjoint_A_to_B_raw"]
+            w_ed = np.asarray(w_study["w_edges_GeV"], dtype=float)
+            c_vals = np.asarray(j_ext["unfolded_1S_pb"], dtype=float)
+            c_ivs = j_ext.get("intervals_68pct_pb") or []
+            if len(c_ivs) == len(c_vals):
+                c_lo = np.array([max(0.0, iv[0]) for iv in c_ivs], dtype=float)
+                c_hi = np.array([max(c_vals[i], iv[1]) for i, iv in enumerate(c_ivs)], dtype=float)
+                ymax_w = max(ymax_w, float(c_hi.max()))
+                xc_d = 0.5 * (w_ed[:-1] + w_ed[1:]) + 1.2
+                d_tag = "validated" if w_disjoint_1s_status == "PASS_CONDITIONAL" else "cond. proj."
+                ax.errorbar(
+                    xc_d,
+                    c_vals,
+                    yerr=[np.maximum(0.0, c_vals - c_lo), np.maximum(0.0, c_hi - c_vals)],
+                    fmt="D",
+                    color="#111111",
+                    mfc="white",
+                    ms=4.5,
+                    capsize=2,
+                    lw=0.95,
+                    label=rf"$\Upsilon(1\mathrm{{S}})$ disjoint mass+$W$ ({d_tag})",
+                    zorder=5,
+                )
+
+    all_w_validated = (
+        bool(w_statuses)
+        and all(v == "PASS_CONDITIONAL" for v in w_statuses.values())
+        and (w_disjoint_1s_status == "PASS_CONDITIONAL")
+    )
     ax.set_xlim(20.0, 100.0)
-    ax.set_ylim(0.0, ymax_w * 1.35)
+    ax.set_ylim(0.0, ymax_w * 1.45)
     ax.set_xlabel(r"$W_{\gamma p}$ [GeV]", fontsize=12)
     ax.set_ylabel(r"$\langle\sigma_{\gamma p}\rangle$ [pb]", fontsize=12)
-    ax.set_title(r"(c) $9\times275$ GeV, $2.5$ fb$^{-1}$: unfolded $W_{\gamma p}$ cross section ($\pm 2\sigma_m$)", fontsize=11.5)
-    ax.legend(loc="upper left", frameon=False, fontsize=9.3)
+    ax.set_title(
+        r"(c) $9\times275$ GeV, $2.5$ fb$^{-1}$: unfolded $W_{\gamma p}$ cross section ($\pm 2\sigma_m$)"
+        if all_w_validated
+        else r"(c) $9\times275$ GeV, $2.5$ fb$^{-1}$: $W_{\gamma p}$ conditional projection ($\pm 2\sigma_m$)",
+        fontsize=11.1,
+    )
+    ax.legend(loc="upper left", frameon=False, fontsize=8.5)
+    status_badge = (
+        f"Window unfold: {w_statuses.get('1S', 'NOT_VALIDATED')}"
+        + (f"\nDisjoint mass+W 1S: {w_disjoint_1s_status}" if w_disjoint_1s_status else "\nConditional projection (unvalidated)")
+    )
+    ax.text(
+        0.97,
+        0.05,
+        status_badge,
+        transform=ax.transAxes,
+        ha="right",
+        va="bottom",
+        fontsize=7.9,
+        color="#333333",
+        bbox={"boxstyle": "round,pad=0.22", "fc": "white", "ec": "#cccccc", "alpha": 0.90},
+    )
 
     # (d) 9x130 proton-tagged Upsilon(1S) pT^2 at 10.0 fb^-1 (+-2sigma vs +-3sigma vs Signal-only)
     ax = axes[1, 1]
@@ -642,7 +714,13 @@ def render_differential_summary(
     output_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(output_path, dpi=200, bbox_inches="tight", pad_inches=0.08)
     plt.close(fig)
-    return {"output": str(output_path)}
+    return {
+        "output": str(output_path),
+        "y_statuses": y_statuses,
+        "w_window_statuses": w_statuses,
+        "w_disjoint_closure_1S_status": w_disjoint_1s_status,
+        "w_labeled_conditional_projection": not all_w_validated,
+    }
 
 
 def render_two_energy_comparison(
@@ -787,6 +865,8 @@ def main(argv=None):
     mass_data = json.loads((args.results_dir / "mass_fits_with_bh.json").read_text())
     diff_data = json.loads((args.results_dir / "differential_with_bh.json").read_text())
     two_energy_data = json.loads((args.results_dir / "two_energy_inclusive_bh.json").read_text())
+    w_closure_path = args.results_dir / "w_disjoint_closure.json"
+    w_closure_data = json.loads(w_closure_path.read_text()) if w_closure_path.is_file() else None
 
     mid = f"-{args.name_tag.strip('-')}" if args.name_tag.strip("-") else ""
     out1 = render_figure28_signal_plus_bh(
@@ -799,6 +879,7 @@ def main(argv=None):
         diff_data,
         args.plots_dir / f"differential{mid}-signal-plus-bh.png",
         subtitle_tag=args.subtitle_tag,
+        w_closure_data=w_closure_data,
     )
     out3 = render_two_energy_comparison(
         mass_data,
