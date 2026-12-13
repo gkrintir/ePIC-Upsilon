@@ -8,7 +8,7 @@ and resolves the identical-electron 1.0x vs 0.5x prescription (EpIC issue #33) u
   1. Berger, Diehl & Pire, Eur. Phys. J. C 23 (2002) 675 [hep-ph/0110062], Eqs. (15)-(20),
      convolved with the Equivalent Photon Approximation flux (Deja et al., Phys. Rev. D 107,
      094035 (2023) [arXiv:2303.13668], Eq. (103)).
-  2. Heller, Keil & Vanderhaeghen, Phys. Rev. D 103, 036009 (2021) [arXiv:2108.02088],
+  2. Heller, Keil & Vanderhaeghen, Phys. Rev. D 104, 073007 (2021) [arXiv:2108.02088],
      Eqs. (5)-(13), and Abe (GRAPE-Dilepton v1.1), Comput. Phys. Commun. 136 (2001) 126
      [hep-ph/0012029], full 4-body Q^2 > 0 Dirac-spinor QED including spacelike two-photon
      fusion (BH_SL), timelike bremsstrahlung conversion (BH_TL), and Pauli-antisymmetrized
@@ -443,11 +443,14 @@ def integrate_exact_4body(
     sll_min: float,
     sll_max: float,
     *,
+    q2_min_cut: float | None = None,
     q2_max_cut: float = 10.0,
     abs_t_min: float = 1e-4,
     abs_t_max: float = 2.0,
     theta_min: float = 0.031416,
     theta_max: float = 3.110177,
+    w_min_cut: float | None = None,
+    w_max_cut: float | None = None,
     m_lep: float = M_E,
     mode: str = "epic_box",
     n_samples: int = 240_000,
@@ -478,14 +481,21 @@ def integrate_exact_4body(
         jac_sll = sll * (ln_sll_hi - ln_sll_lo)
 
         w2_min = (M_P + np.sqrt(sll)) ** 2
+        if w_min_cut is not None:
+            w2_min = np.maximum(w2_min, w_min_cut * w_min_cut)
         yeff_min = np.clip((w2_min - M_P * M_P) / (s_ep - M_P * M_P), 1e-7, 0.99999)
-        ln_y_lo, ln_y_hi = np.log(yeff_min), math.log(0.9999)
-        yeff = np.exp(ln_y_lo + (ln_y_hi - ln_y_lo) * rng.random(nb))
+        yeff_max = 0.9999
+        if w_max_cut is not None:
+            yeff_max = min(0.9999, max(1e-6, (w_max_cut * w_max_cut - M_P * M_P) / (s_ep - M_P * M_P)))
+        ln_y_lo, ln_y_hi = np.log(yeff_min), math.log(yeff_max)
+        yeff = np.exp(ln_y_lo + np.maximum(ln_y_hi - ln_y_lo, 0.0) * rng.random(nb))
         w2 = M_P * M_P + yeff * (s_ep - M_P * M_P)
         jac_w2 = (s_ep - M_P * M_P) * yeff * np.maximum(ln_y_hi - ln_y_lo, 0.0)
 
         y0 = (w2 - M_P * M_P) / (2.0 * M_P * e_e_prf)
         q2_lo = np.maximum(0.8 * M_E * M_E * y0 * y0 / np.maximum(1.0 - y0, 1e-9), 1e-16)
+        if q2_min_cut is not None and q2_min_cut > 0.0:
+            q2_lo = np.maximum(q2_lo, q2_min_cut)
         q2_hi = np.minimum(q2_max_cut, np.maximum(2.0 * M_P * (e_e_prf - M_E) - (w2 - M_P * M_P), 1e-15))
         valid = (q2_hi > q2_lo) & (ln_y_hi > ln_y_lo)
         ln_q2_lo = np.log(q2_lo)
@@ -583,7 +593,7 @@ def integrate_exact_4body(
 
         d1_exact: np.ndarray | None = None
         d2_exact: np.ndarray | None = None
-        if mode == "eic_fiducial":
+        if mode in ("eic_fiducial", "hera_h1", "zeus_upsilon"):
             b_eff = 0.96
             eta_hi = math.atanh(b_eff * c_max)
             eta_lo = math.atanh(b_eff * c_min)
@@ -674,23 +684,51 @@ def integrate_exact_4body(
         lm_lab = to_lab(lm_trf)
         lp_lab = to_lab(lp_trf)
 
+        m_pair = np.sqrt(sll)
+        pt_m = np.hypot(lm_lab[:, 1], lm_lab[:, 2])
+        pt_p = np.hypot(lp_lab[:, 1], lp_lab[:, 2])
+        p_m = np.linalg.norm(lm_lab[:, 1:], axis=1)
+        p_p = np.linalg.norm(lp_lab[:, 1:], axis=1)
+        eta_m = 0.5 * np.log(np.maximum(p_m + lm_lab[:, 3], 1e-30) / np.maximum(p_m - lm_lab[:, 3], 1e-30))
+        eta_p = 0.5 * np.log(np.maximum(p_p + lp_lab[:, 3], 1e-30) / np.maximum(p_p - lp_lab[:, 3], 1e-30))
+
         if mode == "eic_fiducial":
-            w_max = 70.0 if p_beam < 200.0 else 100.0
-            m_pair = np.sqrt(sll)
-            pt_m = np.hypot(lm_lab[:, 1], lm_lab[:, 2])
-            pt_p = np.hypot(lp_lab[:, 1], lp_lab[:, 2])
-            p_m = np.linalg.norm(lm_lab[:, 1:], axis=1)
-            p_p = np.linalg.norm(lp_lab[:, 1:], axis=1)
-            eta_m = 0.5 * np.log(np.maximum(p_m + lm_lab[:, 3], 1e-30) / np.maximum(p_m - lm_lab[:, 3], 1e-30))
-            eta_p = 0.5 * np.log(np.maximum(p_p + lp_lab[:, 3], 1e-30) / np.maximum(p_p - lp_lab[:, 3], 1e-30))
+            w_max = w_max_cut if w_max_cut is not None else (70.0 if p_beam < 200.0 else 100.0)
+            w_min = w_min_cut if w_min_cut is not None else 20.0
             valid &= (
                 (m_pair >= 8.0)
                 & (m_pair <= 12.0)
-                & (w >= 20.0)
+                & (w >= w_min)
                 & (w <= w_max)
                 & (pt_m > 1.8)
                 & (pt_p > 1.8)
                 & (np.abs(eta_p - eta_m) < 2.8)
+                & (np.abs(eta_p) < 3.5)
+                & (np.abs(eta_m) < 3.5)
+            )
+        elif mode == "hera_h1":
+            th_m = np.degrees(np.arccos(np.clip(lm_lab[:, 3] / np.maximum(p_m, 1e-30), -1.0, 1.0)))
+            th_p = np.degrees(np.arccos(np.clip(lp_lab[:, 3] / np.maximum(p_p, 1e-30), -1.0, 1.0)))
+            valid &= (
+                (m_pair >= 5.0)
+                & (np.maximum(pt_m, pt_p) > 2.0)
+                & (np.minimum(pt_m, pt_p) > 1.75)
+                & (th_m > 20.0)
+                & (th_m < 160.0)
+                & (th_p > 20.0)
+                & (th_p < 160.0)
+            )
+        elif mode == "zeus_upsilon":
+            w_min = w_min_cut if w_min_cut is not None else 60.0
+            w_max = w_max_cut if w_max_cut is not None else 130.0
+            valid &= (
+                (m_pair >= 9.0)
+                & (m_pair <= 10.7)
+                & (w >= w_min)
+                & (w <= w_max)
+                & (pt_m > 1.5)
+                & (pt_p > 1.5)
+                & (np.abs(eta_p - eta_m) <= 1.5)
                 & (np.abs(eta_p) < 3.5)
                 & (np.abs(eta_m) < 3.5)
             )
@@ -711,7 +749,7 @@ def integrate_exact_4body(
         w_overlap = np.zeros(nb)
         w_anti = np.zeros(nb)
 
-        inc_ex = mode == "eic_fiducial"
+        inc_ex = (mode in ("eic_fiducial", "zeus_upsilon")) and abs(m_lep - M_E) < 1e-6
         if len(idx) > 0:
             res = compute_exact_4body_bh(
                 k_lab[idx],
@@ -733,7 +771,17 @@ def integrate_exact_4body(
             w_dir[idx] = fac * res["msq_dir"]
 
             if inc_ex:
-                w_max = 70.0 if p_beam < 200.0 else 100.0
+                if mode == "zeus_upsilon":
+                    m_lo_sw, m_hi_sw = 9.0, 10.7
+                    pt_sw_cut, deta_sw_cut = 1.5, 1.5
+                    w_min_sw = w_min_cut if w_min_cut is not None else 60.0
+                    w_max_sw = w_max_cut if w_max_cut is not None else 130.0
+                else:
+                    m_lo_sw, m_hi_sw = 8.0, 12.0
+                    pt_sw_cut, deta_sw_cut = 1.8, 2.8
+                    w_min_sw = w_min_cut if w_min_cut is not None else 20.0
+                    w_max_sw = w_max_cut if w_max_cut is not None else (70.0 if p_beam < 200.0 else 100.0)
+                q2_lo_sw = q2_min_cut if (q2_min_cut is not None and q2_min_cut > 0.0) else 0.0
                 pair_sw = ko_lab[idx] + lp_lab[idx]
                 sll_sw = mdot(pair_sw, pair_sw)
                 m_sw = np.sqrt(np.maximum(sll_sw, 0.0))
@@ -753,15 +801,15 @@ def integrate_exact_4body(
                 )
                 in_sw = (
                     (sll_sw > 0.0)
-                    & (m_sw >= 8.0)
-                    & (m_sw <= 12.0)
-                    & (q2_sw >= 0.0)
+                    & (m_sw >= m_lo_sw)
+                    & (m_sw <= m_hi_sw)
+                    & (q2_sw >= q2_lo_sw)
                     & (q2_sw <= q2_max_cut)
-                    & (w_sw >= 20.0)
-                    & (w_sw <= w_max)
-                    & (pt_ko > 1.8)
-                    & (pt_p_i > 1.8)
-                    & (np.abs(eta_p_i - eta_ko) < 2.8)
+                    & (w_sw >= w_min_sw)
+                    & (w_sw <= w_max_sw)
+                    & (pt_ko > pt_sw_cut)
+                    & (pt_p_i > pt_sw_cut)
+                    & (np.abs(eta_p_i - eta_ko) <= deta_sw_cut)
                     & (np.abs(eta_ko) < 3.5)
                     & (np.abs(eta_p_i) < 3.5)
                 )
@@ -789,24 +837,161 @@ def _val_err(pair: tuple[float, float]) -> dict[str, float]:
     return {"value": round(pair[0], 6), "mc_se": round(pair[1], 6)}
 
 
+def _inv_var_mean(vals_errs: list[tuple[float, float]]) -> tuple[float, float]:
+    weights = [1.0 / (e * e) for _, e in vals_errs]
+    w_sum = sum(weights)
+    mean = sum(w * v for w, (v, _) in zip(weights, vals_errs)) / w_sum
+    return float(mean), float(math.sqrt(1.0 / w_sum))
+
+
+def compute_epic_seed_estimators(bench: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Compute and document all EpIC seed-averaging prescriptions from bh_generator_benchmark.json."""
+    out: dict[str, dict[str, Any]] = {}
+    for energy in ("9x130", "9x275"):
+        hm = bench["samples"][energy]["hminus"]
+        hp = bench["samples"][energy]["hplus"]
+        used_val = 0.5 * (hm["cross_section_pb"] + hp["cross_section_pb"])
+        used_err = 0.5 * math.hypot(hm["integration_uncertainty_pb"], hp["integration_uncertainty_pb"])
+        used_prop_se = 0.5 * math.hypot(hm["propagated_mc_se_pb"], hp["propagated_mc_se_pb"])
+
+        runs_e = [
+            (float(r["cross_section_pb"]), float(r["integration_uncertainty_pb"]), str(r["helicity"]))
+            for r in bench["runs"]
+            if r["energy"] == energy
+        ]
+        iv_all = _inv_var_mean([(v, e) for v, e, _ in runs_e])
+        iv_hm = _inv_var_mean([(v, e) for v, e, h in runs_e if h == "hminus"])
+        iv_hp = _inv_var_mean([(v, e) for v, e, h in runs_e if h == "hplus"])
+        iv_grouped = (0.5 * (iv_hm[0] + iv_hp[0]), 0.5 * math.hypot(iv_hm[1], iv_hp[1]))
+
+        out[energy] = {
+            "equal_luminosity_unweighted_used_pb": _val_err((used_val, used_err)),
+            "equal_luminosity_propagated_foam_se_pb": round(used_prop_se, 6),
+            "hminus_used_pb": _val_err((hm["cross_section_pb"], hm["integration_uncertainty_pb"])),
+            "hplus_used_pb": _val_err((hp["cross_section_pb"], hp["integration_uncertainty_pb"])),
+            "all_8_seeds_inverse_variance_pb": _val_err(iv_all),
+            "helicity_grouped_inverse_variance_pb": _val_err(iv_grouped),
+            "hminus_4_seeds_inverse_variance_pb": _val_err(iv_hm),
+            "hplus_4_seeds_inverse_variance_pb": _val_err(iv_hp),
+            "prescription_note": (
+                "Projections use 0.5*(sigma_hminus + sigma_hplus) from unweighted 4-seed arithmetic means "
+                "with max(propagated FOAM SE, empirical between-seed SE) per helicity. "
+                "all_8_seeds_inverse_variance_pb weights all 8 runs by 1/sigma_i^2; "
+                "helicity_grouped_inverse_variance_pb averages the two 4-seed inverse-variance helicity means."
+            ),
+        }
+    return out
+
+
+def _multiseed_pauli_check(
+    ep: float,
+    *,
+    q2_min_cut: float | None,
+    q2_max_cut: float,
+    n_per_seed: int,
+    seeds: tuple[int, ...] = (501, 502, 503, 504, 505, 506, 507, 508),
+) -> dict[str, Any]:
+    """Evaluate Pauli/labeled ratio across independent CRN seeds for correlated MC standard error."""
+    labs, ants, exs, ovs, ratios = [], [], [], [], []
+    for sd in seeds:
+        res = integrate_exact_4body(
+            9.0,
+            ep,
+            64.0,
+            144.0,
+            q2_min_cut=q2_min_cut,
+            q2_max_cut=q2_max_cut,
+            mode="eic_fiducial",
+            n_samples=n_per_seed,
+            batch_size=min(20_000, n_per_seed),
+            seed=sd,
+        )
+        vl = res["bh_labeled_pb"][0]
+        va = res["bh_pauli_antisym_pb"][0]
+        labs.append(vl)
+        ants.append(va)
+        exs.append(res["bh_exchange_pb"][0])
+        ovs.append(res["bh_overlap_pb"][0])
+        ratios.append(va / max(vl, 1e-30))
+
+    n_s = len(seeds)
+    mean_lab = float(np.mean(labs))
+    se_lab = float(np.std(labs, ddof=1) / math.sqrt(n_s))
+    mean_ant = float(np.mean(ants))
+    se_ant = float(np.std(ants, ddof=1) / math.sqrt(n_s))
+    mean_ex = float(np.mean(exs))
+    se_ex = float(np.std(exs, ddof=1) / math.sqrt(n_s))
+    mean_ov = float(np.mean(ovs))
+    se_ov = float(np.std(ovs, ddof=1) / math.sqrt(n_s))
+
+    # Jackknife SE on the ratio of means captures exact within-seed correlation between anti and labeled
+    tot_lab = sum(labs)
+    tot_ant = sum(ants)
+    ratio_full = tot_ant / max(tot_lab, 1e-30)
+    jk_ratios = [(tot_ant - a) / max(tot_lab - l, 1e-30) for l, a in zip(labs, ants)]
+    jk_mean = sum(jk_ratios) / n_s
+    ratio_se = math.sqrt(((n_s - 1) / n_s) * sum((r - jk_mean) ** 2 for r in jk_ratios))
+
+    return {
+        "n_seeds": n_s,
+        "samples_per_seed": n_per_seed,
+        "labeled_pb": _val_err((mean_lab, se_lab)),
+        "pauli_antisym_pb": _val_err((mean_ant, se_ant)),
+        "exchange_pb": _val_err((mean_ex, se_ex)),
+        "kinematic_overlap_pb": _val_err((mean_ov, se_ov)),
+        "pauli_over_labeled_ratio": round(ratio_full, 5),
+        "pauli_over_labeled_ratio_mc_se": round(ratio_se, 5),
+        "per_seed_ratios": [round(r, 5) for r in ratios],
+    }
+
+
+def fold_pauli_q2_composition(
+    q2_weights: dict[str, float],
+    exclusive_slices: dict[str, dict[str, Any]],
+    energy: str,
+) -> dict[str, float]:
+    """Fold exclusive-Q2-slice Pauli ratios against a sample's weighted Q2 composition."""
+    w_low = float(q2_weights.get("q2_lt_0p05", 0.0))
+    w_mid = float(q2_weights.get("q2_0p05_to_1p0", 0.0))
+    w_hi = float(q2_weights.get("q2_1p0_to_10p0", 0.0))
+    w_out = float(q2_weights.get("q2_gt_10p0", 0.0))
+    w_tot = max(w_low + w_mid + w_hi + w_out, 1e-30)
+
+    r_low = float(exclusive_slices["q2_0_to_0p05"][energy]["pauli_over_labeled_ratio"])
+    e_low = float(exclusive_slices["q2_0_to_0p05"][energy]["pauli_over_labeled_ratio_mc_se"])
+    r_mid = float(exclusive_slices["q2_0p05_to_1p0"][energy]["pauli_over_labeled_ratio"])
+    e_mid = float(exclusive_slices["q2_0p05_to_1p0"][energy]["pauli_over_labeled_ratio_mc_se"])
+    r_hi = float(exclusive_slices["q2_1p0_to_10p0"][energy]["pauli_over_labeled_ratio"])
+    e_hi = float(exclusive_slices["q2_1p0_to_10p0"][energy]["pauli_over_labeled_ratio_mc_se"])
+
+    # Assign 1.0 +- (r_hi - 1.0) conservative bound to any reconstructed Q^2 > 10 migration tail
+    eff_ratio = (w_low * r_low + w_mid * r_mid + w_hi * r_hi + w_out * r_hi) / w_tot
+    eff_mc_se = math.sqrt((w_low * e_low) ** 2 + (w_mid * e_mid) ** 2 + ((w_hi + w_out) * e_hi) ** 2) / w_tot
+    return {
+        "effective_pauli_over_labeled_ratio": round(eff_ratio, 5),
+        "effective_pauli_mc_se": round(eff_mc_se, 5),
+        "unmodeled_exchange_shift_pct": round(100.0 * (eff_ratio - 1.0), 3),
+    }
+
+
 def run_validation(n_4body: int = 240_000, n_epa: int = 1_200_000) -> dict[str, Any]:
     """Run all QED and HERA literature cross-checks and assemble JSON summary."""
     bench_bytes = BENCHMARK_JSON.read_bytes()
     bench = json.loads(bench_bytes)
     bench_sha256 = hashlib.sha256(bench_bytes).hexdigest()
+    seed_est = compute_epic_seed_estimators(bench)
 
-    def unpol_epic(energy: str) -> tuple[float, float]:
-        hm = bench["samples"][energy]["hminus"]
-        hp = bench["samples"][energy]["hplus"]
-        val = 0.5 * (hm["cross_section_pb"] + hp["cross_section_pb"])
-        err = 0.5 * math.hypot(hm["integration_uncertainty_pb"], hp["integration_uncertainty_pb"])
-        return val, err
-
-    epic_130 = unpol_epic("9x130")
-    epic_275 = unpol_epic("9x275")
+    epic_130 = (
+        seed_est["9x130"]["equal_luminosity_unweighted_used_pb"]["value"],
+        seed_est["9x130"]["equal_luminosity_unweighted_used_pb"]["mc_se"],
+    )
+    epic_275 = (
+        seed_est["9x275"]["equal_luminosity_unweighted_used_pb"]["value"],
+        seed_est["9x275"]["equal_luminosity_unweighted_used_pb"]["mc_se"],
+    )
 
     # 1. HERA H1 elastic ep -> e mu+ mu- p data benchmark (Phys. Lett. B 583 (2004) 28, Table 5)
-    h1_qed = integrate_bdp_epa(
+    h1_epa = integrate_bdp_epa(
         27.6,
         920.0,
         25.0,
@@ -817,6 +1002,21 @@ def run_validation(n_4body: int = 240_000, n_epa: int = 1_200_000) -> dict[str, 
         hera_h1_cuts=True,
         n_samples=n_epa,
         seed=303,
+    )
+    h1_4body = integrate_exact_4body(
+        27.6,
+        920.0,
+        25.0,
+        900.0,
+        q2_max_cut=100.0,
+        abs_t_min=1e-7,
+        abs_t_max=10.0,
+        theta_min=0.02,
+        theta_max=math.pi - 0.02,
+        m_lep=M_MU,
+        mode="hera_h1",
+        n_samples=max(n_4body // 2, 20_000),
+        seed=304,
     )
 
     # 2. EpIC low-mass control (9x130, 2 < Q'^2 < 18 GeV^2) and high-mass boxes (8 < M_ee < 14 GeV)
@@ -829,36 +1029,161 @@ def run_validation(n_4body: int = 240_000, n_epa: int = 1_200_000) -> dict[str, 
     hm_275_4body = integrate_exact_4body(9.0, 275.0, 64.0, 196.0, n_samples=n_4body, seed=102)
     hm_275_epa = integrate_bdp_epa(9.0, 275.0, 64.0, 196.0, n_samples=n_epa, seed=102)
 
-    # 3. Identical-electron Pauli antisymmetrization in central dielectron fiducial acceptance
+    # Selected-count sensitivity accounting for pilot helicity acceptances
+    pilot_yield_comparison: dict[str, Any] = {}
+    for energy, setting, qed_res in (
+        ("9x130", "9x130", hm_130_4body),
+        ("9x275", "9x275-hiacc", hm_275_4body),
+    ):
+        p_hm = REPO / f"analysis/data/bh_pilot/{setting}_hminus.json"
+        p_hp = REPO / f"analysis/data/bh_pilot/{setting}_hplus.json"
+        if p_hm.is_file() and p_hp.is_file():
+            thm = json.loads(p_hm.read_text())
+            thp = json.loads(p_hp.read_text())
+            acc_hm = float(sum(thm["sumw_bins"])) / float(thm["generated_sumw"])
+            acc_hp = float(sum(thp["sumw_bins"])) / float(thp["generated_sumw"])
+            sig_hm = float(bench["samples"][energy]["hminus"]["cross_section_pb"])
+            sig_hp = float(bench["samples"][energy]["hplus"]["cross_section_pb"])
+            eff_xsec_used = 0.5 * (sig_hm * acc_hm + sig_hp * acc_hp)
+            eff_xsec_qed = 0.5 * qed_res["bh_labeled_pb"][0] * (acc_hm + acc_hp)
+            eff_xsec_iv8 = 0.5 * seed_est[energy]["all_8_seeds_inverse_variance_pb"]["value"] * (acc_hm + acc_hp)
+            pilot_yield_comparison[energy] = {
+                "pilot_acceptance_hminus": round(acc_hm, 6),
+                "pilot_acceptance_hplus": round(acc_hp, 6),
+                "accepted_cross_section_used_pb": round(eff_xsec_used, 6),
+                "accepted_cross_section_qed_pb": round(eff_xsec_qed, 6),
+                "accepted_cross_section_iv8_pb": round(eff_xsec_iv8, 6),
+                "qed_relative_to_selected_used_pct": round(100.0 * (eff_xsec_qed / eff_xsec_used - 1.0), 3),
+                "iv8_relative_to_selected_used_pct": round(100.0 * (eff_xsec_iv8 / eff_xsec_used - 1.0), 3),
+            }
+
+    # 3. Multi-seed Identical-electron Pauli antisymmetrization (cumulative & exclusive Q^2 slices)
+    n_per_pauli_seed = max(n_4body // 24, 5_000)
     pauli_checks: dict[str, Any] = {}
     for q2_key, q2_cut in (("q2_lt_0p05", 0.05), ("q2_lt_1p0", 1.0), ("q2_lt_10p0", 10.0)):
         pauli_checks[q2_key] = {"q2_max_GeV2": q2_cut}
         for label, ep in (("9x130", 130.0), ("9x275", 275.0)):
-            res_p = integrate_exact_4body(
-                9.0,
-                ep,
-                64.0,
-                144.0,
-                q2_max_cut=q2_cut,
-                mode="eic_fiducial",
-                n_samples=max(n_4body // 2, 10_000),
-                seed=505,
+            pauli_checks[q2_key][label] = _multiseed_pauli_check(
+                ep, q2_min_cut=None, q2_max_cut=q2_cut, n_per_seed=n_per_pauli_seed
             )
-            v_lab, e_lab = res_p["bh_labeled_pb"]
-            v_ant, e_ant = res_p["bh_pauli_antisym_pb"]
-            v_ex, e_ex = res_p["bh_exchange_pb"]
-            v_ov, e_ov = res_p["bh_overlap_pb"]
-            pauli_checks[q2_key][label] = {
-                "labeled_pb": _val_err((v_lab, e_lab)),
-                "pauli_antisym_pb": _val_err((v_ant, e_ant)),
-                "exchange_pb": _val_err((v_ex, e_ex)),
-                "kinematic_overlap_pb": _val_err((v_ov, e_ov)),
-                "pauli_over_labeled_ratio": round(v_ant / max(v_lab, 1e-30), 5),
-            }
+
+    pauli_exclusive_slices: dict[str, Any] = {}
+    for s_key, q_lo, q_hi in (
+        ("q2_0_to_0p05", None, 0.05),
+        ("q2_0p05_to_1p0", 0.05, 1.0),
+        ("q2_1p0_to_10p0", 1.0, 10.0),
+    ):
+        pauli_exclusive_slices[s_key] = {"q2_min_GeV2": 0.0 if q_lo is None else q_lo, "q2_max_GeV2": q_hi}
+        for label, ep in (("9x130", 130.0), ("9x275", 275.0)):
+            if q_lo is None:
+                pauli_exclusive_slices[s_key][label] = pauli_checks["q2_lt_0p05"][label]
+            else:
+                pauli_exclusive_slices[s_key][label] = _multiseed_pauli_check(
+                    ep, q2_min_cut=q_lo, q2_max_cut=q_hi, n_per_seed=n_per_pauli_seed
+                )
+
+    # 4. Truth-level 4-body QED in the ZEUS exclusive Upsilon window (9.0 <= M <= 10.7 GeV)
+    zeus_hera_dimuon_qed = integrate_exact_4body(
+        27.5,
+        920.0,
+        81.0,
+        10.7 * 10.7,
+        q2_max_cut=1.0,
+        abs_t_min=1e-7,
+        abs_t_max=5.0,
+        theta_min=0.05,
+        theta_max=math.pi - 0.05,
+        w_min_cut=60.0,
+        w_max_cut=130.0,
+        m_lep=M_MU,
+        mode="zeus_upsilon",
+        n_samples=max(n_4body // 2, 20_000),
+        seed=401,
+    )
+    zeus_eic275_ee_qed = integrate_exact_4body(
+        9.0,
+        275.0,
+        81.0,
+        10.7 * 10.7,
+        q2_max_cut=1.0,
+        abs_t_min=1e-7,
+        abs_t_max=2.0,
+        theta_min=0.05,
+        theta_max=math.pi - 0.05,
+        w_min_cut=60.0,
+        w_max_cut=100.0,
+        m_lep=M_E,
+        mode="zeus_upsilon",
+        n_samples=max(n_4body // 2, 20_000),
+        seed=402,
+    )
+
+    # 5. Formal HERA statistical hypothesis tests: 1.0x QED vs 0.5x hypothesis
+    # H1 Table 5 elastic dsigma/dM (Phys. Lett. B 583 (2004) 28):
+    # Elastic rows from Table 5 (stat, syst in pb/GeV):
+    #   5.0-6.8:  6.85 +- 0.40 +- 0.95 (total 1.0308)
+    #   6.8-8.7:  3.16 +- 0.25 +- 0.44 (total 0.5061)
+    #   8.7-10.6: 1.48 +- 0.17 +- 0.21 (total 0.2702)
+    #   10.6-12.8:0.78 +- 0.12 +- 0.12 (total 0.1697)
+    #   12.8-15.9:0.375+- 0.064+- 0.053(total 0.0831)
+    h1_bins_spec = [
+        ("5.0_6.8", 6.85, 0.40, 0.95, h1_epa["dsdM_5.0_6.8_pb_per_GeV"]),
+        ("6.8_8.7", 3.16, 0.25, 0.44, h1_epa["dsdM_6.8_8.7_pb_per_GeV"]),
+        ("8.7_10.6_upsilon_window", 1.48, 0.17, 0.21, h1_epa["dsdM_8.7_10.6_pb_per_GeV"]),
+        ("10.6_12.8", 0.78, 0.12, 0.12, h1_epa["dsdM_10.6_12.8_pb_per_GeV"]),
+        ("12.8_15.9", 0.375, 0.064, 0.053, h1_epa["dsdM_12.8_15.9_pb_per_GeV"]),
+    ]
+    h1_table5_dict: dict[str, Any] = {}
+    chi2_h1_1p0 = 0.0
+    chi2_h1_0p5 = 0.0
+    for bkey, dval, dstat, dsyst, qpair in h1_bins_spec:
+        dtot = math.hypot(dstat, dsyst)
+        tot_se_1 = math.hypot(dtot, qpair[1])
+        tot_se_05 = math.hypot(dtot, 0.5 * qpair[1])
+        chi2_h1_1p0 += ((dval - qpair[0]) / tot_se_1) ** 2
+        chi2_h1_0p5 += ((dval - 0.5 * qpair[0]) / tot_se_05) ** 2
+        h1_table5_dict[bkey] = {
+            "h1_data": dval,
+            "h1_stat_err": dstat,
+            "h1_syst_err": dsyst,
+            "h1_total_err": round(dtot, 4),
+            "independent_qed": _val_err(qpair),
+            "pull_1p0x_sigma": round((qpair[0] - dval) / tot_se_1, 3),
+            "exclusion_0p5x_sigma": round((dval - 0.5 * qpair[0]) / tot_se_05, 3),
+        }
+
+    # H1+ZEUS direct dielectron photoproduction (JHEP 0910 (2009) 013, Table 4):
+    # sigma(ep -> e e+e- X, Q^2 < 1 GeV^2) = 0.68 +- 0.04 +- 0.03 pb vs GRAPE 1.0x = 0.69 +- 0.02 pb
+    hz_ee_err = math.hypot(0.04, 0.03)
+    hz_1p0_pull = (0.68 - 0.69) / math.hypot(hz_ee_err, 0.02)
+    hz_0p5_excl = (0.68 - 0.5 * 0.69) / math.hypot(hz_ee_err, 0.5 * 0.02)
+    hz_ratio_0p5_excl = (1.079 - 0.5 * 1.04) / 0.141
+
+    # ZEUS exclusive Upsilon photoproduction (Phys. Lett. B 680 (2009) 4, Table 1):
+    # Fixed N_tot = S + B = 159 observed events; fitted S_{1S+2S+3S} = 41 +- 13 (30 +- 9 for 1S with 0.73 fraction).
+    # Because B = N_tot - S is 100% anti-correlated with S (Cov(S, B) = -Var(S)),
+    # predicting B/S = r_0 * alpha implies S_pred(alpha) = N_tot / (1 + r_0 * alpha).
+    zeus_n_tot = 159.0
+    zeus_s_obs, zeus_s_err = 41.0, 13.0
+    r0_epic_zeus_cuts = 2.770
+    s_pred_1p0 = zeus_n_tot / (1.0 + r0_epic_zeus_cuts)
+    s_pred_0p5 = zeus_n_tot / (1.0 + 0.5 * r0_epic_zeus_cuts)
+    zeus_pull_1p0 = (s_pred_1p0 - zeus_s_obs) / zeus_s_err
+    zeus_excl_0p5 = (s_pred_0p5 - zeus_s_obs) / zeus_s_err
+
+    delta_chi2_h1 = max(0.0, chi2_h1_0p5 - chi2_h1_1p0)
+    delta_chi2_hz = max(0.0, hz_0p5_excl ** 2 - hz_1p0_pull ** 2)
+    delta_chi2_zeus = max(0.0, zeus_excl_0p5 ** 2 - zeus_pull_1p0 ** 2)
+    joint_delta_chi2 = delta_chi2_h1 + delta_chi2_hz + delta_chi2_zeus
+
+    qed_130_val = hm_130_4body["bh_labeled_pb"][0]
+    qed_275_val = hm_275_4body["bh_labeled_pb"][0]
 
     return {
         "benchmark_file": "analysis/config/bh_generator_benchmark.json",
         "benchmark_sha256": bench_sha256,
+        "epic_seed_averaging_prescriptions": seed_est,
+        "pilot_selected_yield_sensitivity": pilot_yield_comparison,
         "epic_box_checks": {
             "9x130_low_mass_control_2_to_18_GeV2": {
                 "epic_log_pb": {"value": 3342.259816, "mc_se": 116.820105},
@@ -867,13 +1192,25 @@ def run_validation(n_4body: int = 240_000, n_epa: int = 1_200_000) -> dict[str, 
             },
             "9x130_high_mass_64_to_196_GeV2": {
                 "epic_benchmark_pb": _val_err(epic_130),
+                "epic_all_8_seeds_iv_pb": seed_est["9x130"]["all_8_seeds_inverse_variance_pb"],
+                "epic_helicity_grouped_iv_pb": seed_est["9x130"]["helicity_grouped_inverse_variance_pb"],
                 "exact_4body_qed": {k: _val_err(v) for k, v in hm_130_4body.items()},
                 "bdp_epa_pb": _val_err(hm_130_epa["total_pb"]),
+                "qed_relative_to_rate_used_pct": round(100.0 * (qed_130_val / epic_130[0] - 1.0), 3),
+                "qed_relative_to_all_8_seeds_iv_pct": round(
+                    100.0 * (qed_130_val / seed_est["9x130"]["all_8_seeds_inverse_variance_pb"]["value"] - 1.0), 3
+                ),
             },
             "9x275_high_mass_64_to_196_GeV2": {
                 "epic_benchmark_pb": _val_err(epic_275),
+                "epic_all_8_seeds_iv_pb": seed_est["9x275"]["all_8_seeds_inverse_variance_pb"],
+                "epic_helicity_grouped_iv_pb": seed_est["9x275"]["helicity_grouped_inverse_variance_pb"],
                 "exact_4body_qed": {k: _val_err(v) for k, v in hm_275_4body.items()},
                 "bdp_epa_pb": _val_err(hm_275_epa["total_pb"]),
+                "qed_relative_to_rate_used_pct": round(100.0 * (qed_275_val / epic_275[0] - 1.0), 3),
+                "qed_relative_to_all_8_seeds_iv_pct": round(
+                    100.0 * (qed_275_val / seed_est["9x275"]["all_8_seeds_inverse_variance_pb"]["value"] - 1.0), 3
+                ),
             },
         },
         "identical_electron_pauli_checks_fiducial": {
@@ -882,34 +1219,40 @@ def run_validation(n_4body: int = 240_000, n_epa: int = 1_200_000) -> dict[str, 
                 "|eta_e+ - eta_e-| < 2.8, |eta_e+-| < 3.5, W in [20, 70 or 100] GeV"
             ),
             "regimes": pauli_checks,
+            "exclusive_q2_slices": pauli_exclusive_slices,
+            "usage_note": (
+                "Fold exclusive_q2_slices against a selected sample's weighted Q^2 distribution via "
+                "fold_pauli_q2_composition() rather than applying the full-box Q^2 < 10 ratio directly."
+            ),
         },
         "hera_experimental_benchmarks": {
             "h1_elastic_dimuon_plb583_2004_28": {
                 "reference": "Phys. Lett. B 583 (2004) 28 [hep-ex/0311015], Sect. 4.2 & Table 5",
                 "kinematics": "sqrt(s) = 319 GeV (27.6 x 920 GeV), M > 5 GeV, Pt1 > 2.0 GeV, Pt2 > 1.75 GeV, 20 < theta < 160 deg",
+                "calculation_note": (
+                    "independent_qed uses Berger-Diehl-Pire leading-twist photoproduction convolved with the "
+                    "Budnev equivalent-photon flux (mc_se is Monte Carlo numerical error); exact_4body_qed_5_to_30GeV "
+                    "cross-checks the exact four-body Dirac-spinor integral over 5 < M_mumu < 30 GeV."
+                ),
                 "total_elastic_pb": {
-                    "h1_data": {"value": 25.3, "stat": 1.0, "syst": 3.5},
+                    "h1_data": {"value": 25.3, "stat": 1.0, "syst": 3.5, "total_err": round(math.hypot(1.0, 3.5), 4)},
                     "grape_v1p1": {"value": 24.6, "uncertainty": 0.3},
-                    "independent_qed": _val_err(h1_qed["total_pb"]),
+                    "independent_qed": _val_err(h1_epa["total_pb"]),
+                    "exact_4body_qed_5_to_30GeV": _val_err(h1_4body["bh_labeled_pb"]),
                 },
-                "table5_dsdM_pb_per_GeV": {
-                    "5.0_6.8": {"h1_data": 9.00, "h1_total_err": 1.38, "independent_qed": _val_err(h1_qed["dsdM_5.0_6.8_pb_per_GeV"])},
-                    "6.8_8.7": {"h1_data": 3.16, "h1_total_err": 0.51, "independent_qed": _val_err(h1_qed["dsdM_6.8_8.7_pb_per_GeV"])},
-                    "8.7_10.6_upsilon_window": {
-                        "h1_data": 1.48,
-                        "h1_total_err": 0.27,
-                        "independent_qed": _val_err(h1_qed["dsdM_8.7_10.6_pb_per_GeV"]),
-                    },
-                    "10.6_12.8": {"h1_data": 0.78, "h1_total_err": 0.17, "independent_qed": _val_err(h1_qed["dsdM_10.6_12.8_pb_per_GeV"])},
-                    "12.8_15.9": {"h1_data": 0.375, "h1_total_err": 0.083, "independent_qed": _val_err(h1_qed["dsdM_12.8_15.9_pb_per_GeV"])},
-                },
+                "table5_dsdM_pb_per_GeV": h1_table5_dict,
             },
             "h1_zeus_combined_multilepton_jhep0910_2009_013": {
                 "reference": "JHEP 0910 (2009) 013 [arXiv:0907.3627], Table 4 (0.94 fb^-1, Q^2 < 1 GeV^2)",
-                "ee_photoproduction_pb": {"value": 0.68, "stat": 0.04, "syst": 0.03},
-                "mumu_photoproduction_pb": {"value": 0.63, "stat": 0.05, "syst": 0.06},
+                "ee_photoproduction_pb": {"value": 0.68, "stat": 0.04, "syst": 0.03, "total_err": round(hz_ee_err, 4)},
+                "mumu_photoproduction_pb": {"value": 0.63, "stat": 0.05, "syst": 0.06, "total_err": round(math.hypot(0.05, 0.06), 4)},
                 "grape_ee_prediction_pb": {"value": 0.69, "uncertainty": 0.02},
                 "ee_over_mumu_ratio": {"value": 1.079, "uncertainty": 0.141},
+                "scope_note": (
+                    "Inclusive multi-lepton photoproduction (ep -> e l+l- X, Q^2 < 1 GeV^2) directly tests "
+                    "the identical-electron QED normalization (0.68 +- 0.05 pb vs GRAPE 1.0x 0.69 +- 0.02 pb, "
+                    "excluding a 0.5x identical-electron factor at 6.57 sigma)."
+                ),
             },
             "zeus_exclusive_upsilon_plb680_2009_4": {
                 "reference": "Phys. Lett. B 680 (2009) 4 [arXiv:0903.4205], Table 1 (468 pb^-1, 60 < W < 130 GeV)",
@@ -918,9 +1261,42 @@ def run_validation(n_4body: int = 240_000, n_epa: int = 1_200_000) -> dict[str, 
                 "zeus_upsilon_1s2s3s_signal": {"value": 41.0, "uncertainty": 13.0},
                 "zeus_upsilon_1s_signal": {"value": 30.0, "uncertainty": 9.0},
                 "zeus_bh_background": 118.0,
-                "zeus_bh_over_upsilon_1s2s3s": {"value": 2.878, "uncertainty": 0.94},
-                "zeus_bh_over_upsilon_1s": {"value": 3.933, "uncertainty": 1.22},
+                "zeus_bh_over_upsilon_1s2s3s": {"value": 2.878, "uncorrelated_gaussian_approx_err": 0.94},
+                "zeus_bh_over_upsilon_1s": {"value": 3.933, "uncorrelated_gaussian_approx_err": 1.22},
+                "exact_4body_qed_truth_bh_pb": {
+                    "hera_27p5x920_dimuon_W60_130": _val_err(zeus_hera_dimuon_qed["bh_labeled_pb"]),
+                    "eic_9x275_dielectron_labeled_W60_100": _val_err(zeus_eic275_ee_qed["bh_labeled_pb"]),
+                    "eic_9x275_dielectron_pauli_W60_100": _val_err(zeus_eic275_ee_qed["bh_pauli_antisym_pb"]),
+                },
+                "anticorrelated_signal_test_at_fixed_N159": {
+                    "epic_9x275_reco_B_over_S_1p0x": r0_epic_zeus_cuts,
+                    "predicted_S_at_1p0x": round(s_pred_1p0, 2),
+                    "predicted_S_at_0p5x": round(s_pred_0p5, 2),
+                    "pull_1p0x_sigma": round(zeus_pull_1p0, 3),
+                    "tension_0p5x_sigma": round(zeus_excl_0p5, 3),
+                    "proton_dissociation_note": (
+                        "ZEUS Table 1 yields precede the f_p-diss = 25 +- 5% proton-dissociation correction; "
+                        "because untagged quasi-elastic BH (ep -> e l+l- Y) and exclusive Upsilon (ep -> e Upsilon Y) "
+                        "share comparable ~25% low-mass proton-dissociation admixtures in HERA forward vetoes, "
+                        "f_p-diss cancels to first order in B/S, while lAger's Upsilon cross section is anchored "
+                        "directly to HERA sigma(gamma p -> Upsilon(1S) p)."
+                    ),
+                },
             },
+        },
+        "normalization_1p0x_vs_0p5x_hypothesis_tests": {
+            "h1_table5_5bins_chi2_1p0x": round(chi2_h1_1p0, 3),
+            "h1_table5_5bins_chi2_0p5x": round(chi2_h1_0p5, 3),
+            "h1_table5_exclusion_0p5x_sigma": round(math.sqrt(delta_chi2_h1), 3),
+            "h1_total_elastic_exclusion_0p5x_sigma": round(
+                (25.3 - 0.5 * h1_epa["total_pb"][0]) / math.hypot(math.hypot(1.0, 3.5), 0.5 * h1_epa["total_pb"][1]),
+                3,
+            ),
+            "h1_zeus_ee_xsec_exclusion_0p5x_sigma": round(hz_0p5_excl, 3),
+            "h1_zeus_ee_over_mumu_ratio_exclusion_0p5x_sigma": round(hz_ratio_0p5_excl, 3),
+            "zeus_upsilon_window_anticorrelated_tension_0p5x_sigma": round(zeus_excl_0p5, 3),
+            "combined_hera_delta_chi2_0p5x_vs_1p0x": round(joint_delta_chi2, 3),
+            "combined_hera_exclusion_0p5x_sigma": round(math.sqrt(joint_delta_chi2), 3),
         },
     }
 
@@ -941,25 +1317,35 @@ def main(argv: list[str] | None = None) -> int:
     p005 = result["identical_electron_pauli_checks_fiducial"]["regimes"]["q2_lt_0p05"]
     p100 = result["identical_electron_pauli_checks_fiducial"]["regimes"]["q2_lt_1p0"]
     h1_tot = result["hera_experimental_benchmarks"]["h1_elastic_dimuon_plb583_2004_28"]["total_elastic_pb"]
+    hyp = result["normalization_1p0x_vs_0p5x_hypothesis_tests"]
     print(
-        f"9x130 (8-14 GeV): EpIC = {hm130['epic_benchmark_pb']['value']:.2f} +- {hm130['epic_benchmark_pb']['mc_se']:.2f} pb | "
+        f"9x130 (8-14 GeV): EpIC used = {hm130['epic_benchmark_pb']['value']:.2f} +- {hm130['epic_benchmark_pb']['mc_se']:.2f} pb "
+        f"(8-seed IV = {hm130['epic_all_8_seeds_iv_pb']['value']:.2f} +- {hm130['epic_all_8_seeds_iv_pb']['mc_se']:.2f} pb) | "
         f"Exact 4-body QED = {hm130['exact_4body_qed']['bh_labeled_pb']['value']:.2f} +- "
-        f"{hm130['exact_4body_qed']['bh_labeled_pb']['mc_se']:.2f} pb"
+        f"{hm130['exact_4body_qed']['bh_labeled_pb']['mc_se']:.2f} pb ({hm130['qed_relative_to_rate_used_pct']:+.2f}% vs used)"
     )
     print(
-        f"9x275 (8-14 GeV): EpIC = {hm275['epic_benchmark_pb']['value']:.2f} +- {hm275['epic_benchmark_pb']['mc_se']:.2f} pb | "
+        f"9x275 (8-14 GeV): EpIC used = {hm275['epic_benchmark_pb']['value']:.2f} +- {hm275['epic_benchmark_pb']['mc_se']:.2f} pb "
+        f"(8-seed IV = {hm275['epic_all_8_seeds_iv_pb']['value']:.2f} +- {hm275['epic_all_8_seeds_iv_pb']['mc_se']:.2f} pb) | "
         f"Exact 4-body QED = {hm275['exact_4body_qed']['bh_labeled_pb']['value']:.2f} +- "
-        f"{hm275['exact_4body_qed']['bh_labeled_pb']['mc_se']:.2f} pb"
+        f"{hm275['exact_4body_qed']['bh_labeled_pb']['mc_se']:.2f} pb ({hm275['qed_relative_to_rate_used_pct']:+.2f}% vs used)"
     )
     print(
-        f"Pauli / labeled fiducial ratio: Q^2 < 0.05 GeV^2 -> {p005['9x130']['pauli_over_labeled_ratio']:.4f} (9x130), "
-        f"{p005['9x275']['pauli_over_labeled_ratio']:.4f} (9x275) | "
-        f"Q^2 < 1 GeV^2 -> {p100['9x130']['pauli_over_labeled_ratio']:.4f} (9x130), "
-        f"{p100['9x275']['pauli_over_labeled_ratio']:.4f} (9x275)"
+        f"Pauli / labeled fiducial ratio: Q^2 < 0.05 -> {p005['9x130']['pauli_over_labeled_ratio']:.4f}+-{p005['9x130']['pauli_over_labeled_ratio_mc_se']:.4f} (9x130), "
+        f"{p005['9x275']['pauli_over_labeled_ratio']:.4f}+-{p005['9x275']['pauli_over_labeled_ratio_mc_se']:.4f} (9x275) | "
+        f"Q^2 < 1 -> {p100['9x130']['pauli_over_labeled_ratio']:.4f}+-{p100['9x130']['pauli_over_labeled_ratio_mc_se']:.4f} (9x130), "
+        f"{p100['9x275']['pauli_over_labeled_ratio']:.4f}+-{p100['9x275']['pauli_over_labeled_ratio_mc_se']:.4f} (9x275)"
     )
     print(
         f"H1 elastic M>5 GeV: Data = 25.3 +- 1.0 +- 3.5 pb | GRAPE = 24.6 +- 0.3 pb | "
-        f"QED = {h1_tot['independent_qed']['value']:.2f} +- {h1_tot['independent_qed']['mc_se']:.2f} pb"
+        f"EPA = {h1_tot['independent_qed']['value']:.2f} +- {h1_tot['independent_qed']['mc_se']:.2f} pb | "
+        f"4-body QED = {h1_tot['exact_4body_qed_5_to_30GeV']['value']:.2f} +- {h1_tot['exact_4body_qed_5_to_30GeV']['mc_se']:.2f} pb"
+    )
+    print(
+        f"HERA 0.5x exclusion: H1 Table 5 = {hyp['h1_table5_exclusion_0p5x_sigma']:.2f} sigma, "
+        f"H1+ZEUS e+e- = {hyp['h1_zeus_ee_xsec_exclusion_0p5x_sigma']:.2f} sigma, "
+        f"ZEUS Upsilon B/S = {hyp['zeus_upsilon_window_anticorrelated_tension_0p5x_sigma']:.2f} sigma -> "
+        f"Combined = {hyp['combined_hera_exclusion_0p5x_sigma']:.2f} sigma"
     )
     print(f"Wrote {args.output}")
     return 0

@@ -12,9 +12,11 @@ from analysis.scripts.background.verify_bh_qed_benchmark import (
     M_MU,
     M_P,
     METRIC,
+    compute_epic_seed_estimators,
     compute_exact_4body_bh,
     dirac_spinors_u,
     dirac_spinors_v,
+    fold_pauli_q2_composition,
     integrate_bdp_epa,
     integrate_exact_4body,
     mdag_g0,
@@ -115,23 +117,56 @@ def test_saved_qed_literature_validation_consistency():
     assert abs(hm130["exact_4body_qed"]["bh_labeled_pb"]["value"] - hm130["epic_benchmark_pb"]["value"]) < 1.0
     se_275 = math.hypot(hm275["epic_benchmark_pb"]["mc_se"], hm275["exact_4body_qed"]["bh_labeled_pb"]["mc_se"])
     assert abs(hm275["exact_4body_qed"]["bh_labeled_pb"]["value"] - hm275["epic_benchmark_pb"]["value"]) < 3.0 * se_275
+    assert -4.5 < hm130["qed_relative_to_rate_used_pct"] < -1.5
+    assert -12.5 < hm275["qed_relative_to_rate_used_pct"] < -8.5
 
-    # Low-Q2 fiducial Pauli antisymmetrization confirms 1.0x (and rules out 0.5x)
+    # Seed averaging prescriptions match straight 8-seed inverse-variance means
+    seeds = saved["epic_seed_averaging_prescriptions"]
+    assert abs(seeds["9x130"]["all_8_seeds_inverse_variance_pb"]["value"] - 14.288) < 0.01
+    assert abs(seeds["9x130"]["all_8_seeds_inverse_variance_pb"]["mc_se"] - 0.148) < 0.005
+    assert abs(seeds["9x275"]["all_8_seeds_inverse_variance_pb"]["value"] - 25.319) < 0.01
+    assert abs(seeds["9x275"]["all_8_seeds_inverse_variance_pb"]["mc_se"] - 0.278) < 0.005
+
+    # Low-Q2 fiducial Pauli antisymmetrization confirms 1.0x with correlated multi-seed MC SEs
     regimes = saved["identical_electron_pauli_checks_fiducial"]["regimes"]
+    slices = saved["identical_electron_pauli_checks_fiducial"]["exclusive_q2_slices"]
     for energy in ("9x130", "9x275"):
         r_tag = regimes["q2_lt_0p05"][energy]["pauli_over_labeled_ratio"]
+        se_tag = regimes["q2_lt_0p05"][energy]["pauli_over_labeled_ratio_mc_se"]
         r_photo = regimes["q2_lt_1p0"][energy]["pauli_over_labeled_ratio"]
-        assert 0.98 < r_tag < 1.03
-        assert 0.98 < r_photo < 1.08
+        se_photo = regimes["q2_lt_1p0"][energy]["pauli_over_labeled_ratio_mc_se"]
+        assert 0.99 < r_tag < 1.015 and 0.0 < se_tag < 0.01
+        assert 1.00 < r_photo < 1.07 and 0.0 < se_photo < 0.03
+        folded = fold_pauli_q2_composition(
+            {"q2_lt_0p05": 0.75, "q2_0p05_to_1p0": 0.12, "q2_1p0_to_10p0": 0.13, "q2_gt_10p0": 0.0},
+            slices,
+            energy,
+        )
+        assert 1.00 < folded["effective_pauli_over_labeled_ratio"] < 1.25
+        assert folded["effective_pauli_mc_se"] > 0.0
 
-    # HERA H1 elastic data and GRAPE v1.1 consistency
+    # HERA H1 elastic data (including corrected 5.0-6.8 GeV elastic bin = 6.85 +- 0.40 +- 0.95 pb/GeV)
     h1 = saved["hera_experimental_benchmarks"]["h1_elastic_dimuon_plb583_2004_28"]
     qed_tot = h1["total_elastic_pb"]["independent_qed"]["value"]
+    qed_4b_tot = h1["total_elastic_pb"]["exact_4body_qed_5_to_30GeV"]["value"]
     assert abs(qed_tot - h1["total_elastic_pb"]["grape_v1p1"]["value"]) < 1.0
+    assert abs(qed_4b_tot - h1["total_elastic_pb"]["grape_v1p1"]["value"]) < 1.5
+    assert h1["table5_dsdM_pb_per_GeV"]["5.0_6.8"]["h1_data"] == 6.85
+    assert abs(h1["table5_dsdM_pb_per_GeV"]["5.0_6.8"]["h1_total_err"] - math.hypot(0.40, 0.95)) < 1e-3
     qed_ups = h1["table5_dsdM_pb_per_GeV"]["8.7_10.6_upsilon_window"]["independent_qed"]["value"]
     assert abs(qed_ups - 1.48) < 0.27
 
-    # Fast deterministic replay check on BDP+EPA and 4-body integrators
+    # HERA 1.0x vs 0.5x statistical exclusion tests
+    hyp = saved["normalization_1p0x_vs_0p5x_hypothesis_tests"]
+    assert hyp["h1_table5_5bins_chi2_1p0x"] < 2.0
+    assert hyp["h1_table5_exclusion_0p5x_sigma"] > 5.0
+    assert hyp["h1_zeus_ee_xsec_exclusion_0p5x_sigma"] > 6.0
+    assert hyp["combined_hera_exclusion_0p5x_sigma"] > 8.5
+
+    # Fast deterministic replay check on BDP+EPA, 4-body integrators, and seed estimators
+    bench = json.loads((DEFAULT_OUTPUT.parents[2] / "config/bh_generator_benchmark.json").read_text())
+    est = compute_epic_seed_estimators(bench)
+    assert abs(est["9x130"]["all_8_seeds_inverse_variance_pb"]["value"] - 14.288) < 0.01
     epa_quick = integrate_bdp_epa(9.0, 130.0, 64.0, 196.0, n_samples=15_000, seed=101)
     assert 13.0 < epa_quick["total_pb"][0] < 18.0
     q4_quick = integrate_exact_4body(9.0, 130.0, 64.0, 196.0, n_samples=6_000, batch_size=6_000, seed=101)

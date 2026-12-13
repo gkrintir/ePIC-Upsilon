@@ -89,71 +89,109 @@ evaluates two literature QED formulations:
    two-photon fusion (`BH_SL`), timelike bremsstrahlung conversion (`BH_TL`),
    and Pauli-antisymmetrized identical-electron exchange
    ($\frac{1}{2!}|\mathcal{M}_{\text{dir}} - \mathcal{M}_{\text{ex}}|^2$),
-   following [Heller, Keil & Vanderhaeghen, *Phys. Rev. D* 103, 036009 (2021)](https://arxiv.org/abs/2108.02088),
+   following [Heller, Keil & Vanderhaeghen, *Phys. Rev. D* 104, 073007 (2021)](https://arxiv.org/abs/2108.02088),
    Eqs. 5–13, and [Abe (`GRAPE-Dilepton v1.1`), *Comput. Phys. Commun.* 136 (2001) 126](https://arxiv.org/abs/hep-ph/0012029).
 2. **Two-photon BH $\otimes$ EPA ($Q^2 \to 0$ limit):** [Berger, Diehl & Pire, *Eur. Phys. J. C* 23 (2002) 675](https://arxiv.org/abs/hep-ph/0110062),
-   Eqs. 15–20, convolved with the equivalent-photon flux ([Deja et al., *Phys. Rev. D* 107, 094035 (2023)](https://arxiv.org/abs/2303.13668), Eq. 103).
+   Eqs. 15–20, convolved with the Budnev equivalent-photon flux ([Deja et al., *Phys. Rev. D* 107, 094035 (2023)](https://arxiv.org/abs/2303.13668), Eq. 103).
 
-### Anchor against HERA H1 elastic data and comparison with EpIC
+### Anchor against HERA H1 elastic data and comparison with the EpIC rate used
 
 Anchored first against H1 elastic $ep \to e\mu^+\mu^-p$ measurements at
 $\sqrt{s} = 319\text{ GeV}$ ([*Phys. Lett. B* 583 (2004) 28](https://arxiv.org/abs/hep-ex/0311015),
 Sect. 4.2 and Table 5; $P_{T1} > 2.0\text{ GeV}$, $P_{T2} > 1.75\text{ GeV}$,
-$20^\circ < \theta_\mu < 160^\circ$), the QED calculation gives
-$24.25 \pm 0.07\text{ pb}$ for $M_{\mu\mu} > 5\text{ GeV}$ (versus
-$24.6 \pm 0.3\text{ pb}$ from `GRAPE v1.1` and $25.3 \pm 1.0 \pm 3.5\text{ pb}$
-in H1 data) and $d\sigma_{\text{el}}/dM = 1.55 \pm 0.02\text{ pb/GeV}$ in the
-`8.7–10.6 GeV` $\Upsilon$ window (versus $1.48 \pm 0.17 \pm 0.21\text{ pb/GeV}$
-in H1 data). Applying the exact four-body QED integrator (dipole proton form
-factors) to the `EpIC` high-mass steering box ($64 < Q'^2 < 196\text{ GeV}^2$,
-$0 < Q^2 < 10\text{ GeV}^2$, $10^{-4} < |t| < 2\text{ GeV}^2$,
-$0.031416 < \theta_L < 3.110177\text{ rad}$) yields:
+$20^\circ < \theta_\mu < 160^\circ$), exact four-body Dirac-spinor QED gives
+**$24.61 \pm 0.29\text{ pb}$** for $5 < M_{\mu\mu} < 30\text{ GeV}$ and the
+equivalent-photon (`BDP ⊗ EPA`) cross-check gives $24.23 \pm 0.05\text{ pb}$
+(numerical Monte Carlo error), matching `GRAPE v1.1` ($24.6 \pm 0.3\text{ pb}$)
+and H1 data ($25.3 \pm 1.0 \pm 3.5\text{ pb}$). Across all five elastic
+differential bins in H1 Table 5 (`5.0–6.8 GeV`: $6.16 \pm 0.02$ vs
+$6.85 \pm 0.40 \pm 0.95\text{ pb/GeV}$; `6.8–8.7 GeV`: $3.07 \pm 0.02$ vs
+$3.16 \pm 0.25 \pm 0.44$; `8.7–10.6 GeV` $\Upsilon$ window: $1.55 \pm 0.01$ vs
+$1.48 \pm 0.17 \pm 0.21$; `10.6–12.8 GeV`: $0.80 \pm 0.01$ vs
+$0.78 \pm 0.12 \pm 0.12$; `12.8–15.9 GeV`: $0.392 \pm 0.004$ vs
+$0.375 \pm 0.064 \pm 0.053\text{ pb/GeV}$), the `1.0×` QED prediction achieves
+$\chi^2/\text{ndf} = 0.61 / 5$, whereas a `0.5×` scaling yields
+$\chi^2/\text{ndf} = 40.10 / 5$ ($\Delta\chi^2 = 39.50$, **`6.28σ` exclusion**).
 
-| High-mass steering ($8 < M_{ee} < 14\text{ GeV}$) | `EpIC v1.1.8` unweighted mean (pb) | `EpIC v1.1.8` inverse-variance mean (pb) | Exact 4-body QED (`BH_SL + BH_TL`, pb) | `BH_TL` component (pb) |
-|---|---:|---:|---:|---:|
-| 9 × 130 GeV | 14.94 ± 0.35 | 14.37 ± 0.16 | 14.50 ± 0.05 | 0.0065 ± 0.0006 |
-| 9 × 275 GeV | 27.27 ± 1.21 | 25.32 ± 0.31 | 24.38 ± 0.08 | 0.0104 ± 0.0022 |
+Applying the exact four-body QED integrator (dipole proton form factors) to the
+`EpIC` high-mass steering box ($64 < Q'^2 < 196\text{ GeV}^2$,
+$0 < Q^2 < 10\text{ GeV}^2$, $10^{-4} < |t| < 2\text{ GeV}^2$,
+$0.031416 < \theta_L < 3.110177\text{ rad}$) and comparing directly against both
+the **equal-luminosity `EpIC` benchmark used in projections** and the executable
+inverse-variance seed combinations (`compute_epic_seed_estimators()`) yields:
+
+| High-mass steering ($8 < M_{ee} < 14\text{ GeV}$) | Equal-lumi `EpIC` mean **used** (pb) | Straight 8-seed `EpIC` IV mean (pb) | Helicity-grouped `EpIC` IV mean (pb) | Labeled 4-body QED (pb) | QED vs rate **used** (box / pilot selected) |
+|---|---:|---:|---:|---:|---:|
+| 9 × 130 GeV | **14.94 ± 0.35** | 14.29 ± 0.15 | 14.31 ± 0.15 | **14.50 ± 0.05** | **−2.95%** / −2.89% |
+| 9 × 275 GeV | **27.27 ± 1.21** | 25.32 ± 0.28 | 25.65 ± 0.33 | **24.38 ± 0.08** | **−10.58%** / −10.60% |
 
 Spacelike two-photon fusion (`BH_SL`) accounts for `99.95%` of the labeled cross
-section. At `9×130`, exact four-body QED agrees with the `EpIC` benchmark within
-`3.0%` (`1.2σ`). At `9×275`, the energy-scaling ratio `24.38 / 14.50 = 1.682`
-matches `EpIC` negative-helicity (`25.59 / 15.06 = 1.699`) to `1.0%` and agrees
-with the eight-seed inverse-variance `EpIC` mean (`25.32 ± 0.31 pb`) within
-`3.7%` (the unweighted `9×275` positive-helicity mean is pulled upward by single
-heavy-tailed `TFoam` seed `63721` at `33.99 ± 7.65 pb`).
+section (`BH_TL` contributes `0.0065 ± 0.0006 pb` at `9×130` and
+`0.0104 ± 0.0022 pb` at `9×275`). Projections use the conditional per-helicity
+unweighted arithmetic means in [`bh_generator_benchmark.json`](../analysis/config/bh_generator_benchmark.json)
+(`15.0584` and `14.8170 pb` at `9×130`; `25.5884` and `28.9489 pb` at `9×275`,
+where `hplus` seed `63721` at `33.99 ± 7.65 pb` pulls the unweighted mean above
+the straight eight-seed inverse-variance mean of `25.319 ± 0.278 pb`). Generator
+integration uncertainties, detector-template MC variances, and QED normalization
+differences (`−2.9%` at `9×130`, `−10.6%` at `9×275` relative to the conditional
+benchmark used) are kept strictly distinct, and [`bh_generator_benchmark.json`](../analysis/config/bh_generator_benchmark.json)
+is retained unchanged as the conditional working normalization until the
+pre-afterburner production logs are archived.
 
-### Identical-electron Pauli antisymmetrization (`1.0×` vs `0.5×`)
+### Identical-electron Pauli antisymmetrization (`1.0×` vs `0.5×`) and $Q^2$ matching
 
-For $e^-p \to e^-p\,e^-e^+$, integrating $\frac{1}{2!}|\mathcal{M}_{\text{dir}}(k', l_-) - \mathcal{M}_{\text{ex}}(l_-, k')|^2$
+For $e^-p \to e^-p\,e^-e^+$, there is no physical basis for applying a universal
+factor of $\frac{1}{2}$ to a labeled-assignment sample over disjoint spectator
+and central-pair kinematics: integrating
+$\frac{1}{2!}|\mathcal{M}_{\text{dir}}(k', l_-) - \mathcal{M}_{\text{ex}}(l_-, k')|^2$
 over the unordered experimental acceptance $\mathcal{B}_1 \cup \mathcal{B}_2$
-gives $\frac{1}{2!} \times 2 = \mathbf{1.000}$ across the disjoint phase space
-$\mathcal{B}_1 \triangle \mathcal{B}_2$, where the scattered electron stays at
-small $Q^2$ while the decay pair populates the central detector. Inside the
-central dielectron fiducial region ($8 \le M_{ee} \le 12\text{ GeV}$,
-$\min(p_{T,e^+}, p_{T,e^-}) > 1.8\text{ GeV}$, $|\Delta\eta_{ee}| < 2.8$,
-$|\eta_{e^\pm}| < 3.5$), the kinematic overlap $\mathcal{B}_1^{\text{fid}} \cap \mathcal{B}_2^{\text{fid}}$
-is below `0.01%`, and the ratio of the Pauli-antisymmetrized rate to the
-`EpIC` labeled rate is:
+gives $\frac{1}{2!} \times 2 = \mathbf{1.000}$ across
+$\mathcal{B}_1 \triangle \mathcal{B}_2$. Across eight independent common-random-number
+seeds (`8 × 10,000` points per regime) inside the central dielectron fiducial
+region ($8 \le M_{ee} \le 12\text{ GeV}$, $\min(p_{T,e^+}, p_{T,e^-}) > 1.8\text{ GeV}$,
+$|\Delta\eta_{ee}| < 2.8$, $|\eta_{e^\pm}| < 3.5$), the kinematic overlap
+$\mathcal{B}_1^{\text{fid}} \cap \mathcal{B}_2^{\text{fid}}$ is below `0.01%`,
+and the correlated jackknife ratio $\sigma_{\text{Pauli}} / \sigma_{\text{labeled}}$ is:
 
-- **$Q^2 < 0.05\text{ GeV}^2$ (low-$Q^2$ tagger photoproduction):**
-  **`1.0027`** at `9×130` and **`1.0020`** at `9×275` (`+0.2%–0.3%`).
+- **$Q^2 < 0.05\text{ GeV}^2$ (low-$Q^2$ tagger regime):**
+  **`1.0026 ± 0.0007`** (`9×130`) and **`1.0018 ± 0.0005`** (`9×275`).
 - **$Q^2 < 1.0\text{ GeV}^2$ (quasi-real photoproduction):**
-  **`1.038–1.042`** at `9×130` and **`1.033–1.048`** at `9×275` (`+3%–5%` from
-  radiative-$ep$ / QED-Compton exchange $|\mathcal{M}_{\text{ex}}|^2$, `-0.8%`
-  destructive interference).
+  **`1.0276 ± 0.0043`** (`9×130`) and **`1.0216 ± 0.0030`** (`9×275`).
+- **$Q^2 < 10.0\text{ GeV}^2$ (full generated $Q^2$ range):**
+  **`1.178 ± 0.025`** (`9×130`) and **`1.122 ± 0.017`** (`9×275`), driven by the
+  $1 \le Q^2 < 10\text{ GeV}^2$ radiative-$ep$ exchange tail where a hard
+  scattered beam electron enters the central acceptance while the soft spectator
+  stays backward. Because detector selections accept `~73%–79%` of weighted BH
+  events at $Q^2 < 0.05\text{ GeV}^2$ (`~84%–90%` at $Q^2 < 1\text{ GeV}^2$),
+  exclusive $Q^2$ slices in `qed_literature_validation.json` must be folded
+  against the selected sample's actual weighted $Q^2$ composition via
+  `fold_pauli_q2_composition()` rather than applying the full-box $Q^2 < 10$
+  ratio directly to detector yields.
 
-This theoretical `1.0×` result is confirmed directly by combined **H1+ZEUS**
-photoproduction measurements ([*JHEP* 0910 (2009) 013](https://arxiv.org/abs/0907.3627),
-Table 4, $Q^2 < 1\text{ GeV}^2$), where $\sigma(ep \to e\,e^+e^- X) = 0.68 \pm 0.04 \pm 0.03\text{ pb}$
-and $\sigma(ep \to e\,\mu^+\mu^- X) = 0.63 \pm 0.05 \pm 0.06\text{ pb}$
-(`GRAPE-Dilepton` $= 0.69 \pm 0.02\text{ pb}$), and by **ZEUS** exclusive
-$\Upsilon$ photoproduction ([*Phys. Lett. B* 680 (2009) 4](https://arxiv.org/abs/0903.4205),
-Table 1, $60 < W < 130\text{ GeV}$, $9.0 \le M \le 10.7\text{ GeV}$,
-$p_T > 1.5\text{ GeV}$, $|\Delta\eta| \le 1.5$, $Q^2 < 1\text{ GeV}^2$), where
-the measured continuum-to-signal ratio $B_{\text{BH}} / S_{\Upsilon(1\text{S}+2\text{S}+3\text{S})} = 118 / 41 = 2.88 \pm 0.94$
-is reproduced within `4%` by our `1.0×` ePIC projection (`2.77`) under
-identical cuts (`0.5×` is ruled out at `1.38`). Replay the saved
-[machine-readable validation](../analysis/data/bh_pilot/qed_literature_validation.json)
+Independent HERA data confirm the `1.0×` QED normalization and exclude a `0.5×`
+factor at **`9.30σ` combined** ($\Delta\chi^2 = 86.51$):
+
+1. **H1 elastic $ep \to e\mu^+\mu^-p$ ([*Phys. Lett. B* 583 (2004) 28](https://arxiv.org/abs/hep-ex/0311015), Table 5):**
+   excludes `0.5×` at **`6.28σ`** across the five high-mass differential bins
+   (`3.62σ` from the total $M > 5\text{ GeV}$ rate alone, `2.60σ` in the
+   `8.7–10.6 GeV` $\Upsilon$ mass bin alone).
+2. **Combined H1+ZEUS direct $ep \to e\,e^+e^- X$ photoproduction ([*JHEP* 0910 (2009) 013](https://arxiv.org/abs/0907.3627), Table 4, $Q^2 < 1\text{ GeV}^2$, $0.94\text{ fb}^{-1}$):**
+   $\sigma(e^+e^-) = 0.68 \pm 0.04 \pm 0.03\text{ pb}$ vs `1.0× GRAPE-Dilepton`
+   $0.69 \pm 0.02\text{ pb}$ (`−0.19σ`), excluding a `0.5×` identical-electron
+   reduction ($0.345\text{ pb}$) at **`6.57σ`** (and excluding `0.5×` in the
+   flavor ratio $\sigma(e^+e^-)/\sigma(\mu^+\mu^-) = 1.079 \pm 0.141$ at **`3.97σ`**).
+3. **ZEUS exclusive $\Upsilon$ photoproduction ([*Phys. Lett. B* 680 (2009) 4](https://arxiv.org/abs/0903.4205), Table 1, $60 < W < 130\text{ GeV}$, $9.0 \le M \le 10.7\text{ GeV}$, $p_T > 1.5\text{ GeV}$, $|\Delta\eta| \le 1.5$):**
+   in ZEUS's fixed `159`-event sample ($S_{\Upsilon(1\text{S}+2\text{S}+3\text{S})} = 41 \pm 13$,
+   $B = 159 - S = 118 \mp 13$ prior to the $f_{p\text{-diss}} = 25 \pm 5\%$
+   proton-dissociation subtraction, which enters untagged quasi-elastic BH and
+   exclusive $\Upsilon$ at comparable `~25%` fractional levels while `lAger`
+   $\sigma(\gamma p \to \Upsilon p)$ is anchored directly to HERA), our `1.0×`
+   ePIC `9×275` ratio under ZEUS kinematic cuts ($B/S = 2.77$) predicts
+   $S = 159 / (1 + 2.77) = 42.2$ (`+0.09σ`), whereas `0.5×` ($B/S = 1.385$)
+   requires $S = 66.7$ (**`+1.97σ` tension** when accounting for the exact
+   $B = 159 - S$ anti-correlation).
+
+Replay the saved [machine-readable validation](../analysis/data/bh_pilot/qed_literature_validation.json)
 with:
 
 ```bash

@@ -1,6 +1,92 @@
 {
   "benchmark_file": "analysis/config/bh_generator_benchmark.json",
   "benchmark_sha256": "6f90a751afe0e8a6fa97b4a322fe448435753c0f41609fba6a25ed7f2140ffe6",
+  "epic_seed_averaging_prescriptions": {
+    "9x130": {
+      "equal_luminosity_unweighted_used_pb": {
+        "value": 14.937716,
+        "mc_se": 0.352635
+      },
+      "equal_luminosity_propagated_foam_se_pb": 0.280674,
+      "hminus_used_pb": {
+        "value": 15.058443,
+        "mc_se": 0.515557
+      },
+      "hplus_used_pb": {
+        "value": 14.816989,
+        "mc_se": 0.481257
+      },
+      "all_8_seeds_inverse_variance_pb": {
+        "value": 14.288048,
+        "mc_se": 0.148433
+      },
+      "helicity_grouped_inverse_variance_pb": {
+        "value": 14.313932,
+        "mc_se": 0.15344
+      },
+      "hminus_4_seeds_inverse_variance_pb": {
+        "value": 14.21177,
+        "mc_se": 0.187503
+      },
+      "hplus_4_seeds_inverse_variance_pb": {
+        "value": 14.416094,
+        "mc_se": 0.242937
+      },
+      "prescription_note": "Projections use 0.5*(sigma_hminus + sigma_hplus) from unweighted 4-seed arithmetic means with max(propagated FOAM SE, empirical between-seed SE) per helicity. all_8_seeds_inverse_variance_pb weights all 8 runs by 1/sigma_i^2; helicity_grouped_inverse_variance_pb averages the two 4-seed inverse-variance helicity means."
+    },
+    "9x275": {
+      "equal_luminosity_unweighted_used_pb": {
+        "value": 27.268641,
+        "mc_se": 1.213854
+      },
+      "equal_luminosity_propagated_foam_se_pb": 1.174685,
+      "hminus_used_pb": {
+        "value": 25.588372,
+        "mc_se": 0.74309
+      },
+      "hplus_used_pb": {
+        "value": 28.948909,
+        "mc_se": 2.311186
+      },
+      "all_8_seeds_inverse_variance_pb": {
+        "value": 25.319284,
+        "mc_se": 0.277533
+      },
+      "helicity_grouped_inverse_variance_pb": {
+        "value": 25.653889,
+        "mc_se": 0.331187
+      },
+      "hminus_4_seeds_inverse_variance_pb": {
+        "value": 25.040697,
+        "mc_se": 0.315697
+      },
+      "hplus_4_seeds_inverse_variance_pb": {
+        "value": 26.267082,
+        "mc_se": 0.582302
+      },
+      "prescription_note": "Projections use 0.5*(sigma_hminus + sigma_hplus) from unweighted 4-seed arithmetic means with max(propagated FOAM SE, empirical between-seed SE) per helicity. all_8_seeds_inverse_variance_pb weights all 8 runs by 1/sigma_i^2; helicity_grouped_inverse_variance_pb averages the two 4-seed inverse-variance helicity means."
+    }
+  },
+  "pilot_selected_yield_sensitivity": {
+    "9x130": {
+      "pilot_acceptance_hminus": 0.03313,
+      "pilot_acceptance_hplus": 0.038517,
+      "accepted_cross_section_used_pb": 0.534797,
+      "accepted_cross_section_qed_pb": 0.519345,
+      "accepted_cross_section_iv8_pb": 0.511849,
+      "qed_relative_to_selected_used_pct": -2.889,
+      "iv8_relative_to_selected_used_pct": -4.291
+    },
+    "9x275": {
+      "pilot_acceptance_hminus": 0.040246,
+      "pilot_acceptance_hplus": 0.040483,
+      "accepted_cross_section_used_pb": 1.10088,
+      "accepted_cross_section_qed_pb": 0.984207,
+      "accepted_cross_section_iv8_pb": 1.021996,
+      "qed_relative_to_selected_used_pct": -10.598,
+      "iv8_relative_to_selected_used_pct": -7.166
+    }
+  },
   "epic_box_checks": {
     "9x130_low_mass_control_2_to_18_GeV2": {
       "epic_log_pb": {
@@ -31,6 +117,14 @@
         "value": 14.937716,
         "mc_se": 0.352635
       },
+      "epic_all_8_seeds_iv_pb": {
+        "value": 14.288048,
+        "mc_se": 0.148433
+      },
+      "epic_helicity_grouped_iv_pb": {
+        "value": 14.313932,
+        "mc_se": 0.15344
+      },
       "exact_4body_qed": {
         "bh_sl_pb": {
           "value": 14.492579,
@@ -48,12 +142,22 @@
       "bdp_epa_pb": {
         "value": 15.397147,
         "mc_se": 0.44711
-      }
+      },
+      "qed_relative_to_rate_used_pct": -2.948,
+      "qed_relative_to_all_8_seeds_iv_pct": 1.465
     },
     "9x275_high_mass_64_to_196_GeV2": {
       "epic_benchmark_pb": {
         "value": 27.268641,
         "mc_se": 1.213854
+      },
+      "epic_all_8_seeds_iv_pb": {
+        "value": 25.319284,
+        "mc_se": 0.277533
+      },
+      "epic_helicity_grouped_iv_pb": {
+        "value": 25.653889,
+        "mc_se": 0.331187
       },
       "exact_4body_qed": {
         "bh_sl_pb": {
@@ -72,7 +176,9 @@
       "bdp_epa_pb": {
         "value": 26.917521,
         "mc_se": 1.172649
-      }
+      },
+      "qed_relative_to_rate_used_pct": -10.582,
+      "qed_relative_to_all_8_seeds_iv_pct": -3.698
     }
   },
   "identical_electron_pauli_checks_fiducial": {
@@ -81,137 +187,424 @@
       "q2_lt_0p05": {
         "q2_max_GeV2": 0.05,
         "9x130": {
+          "n_seeds": 8,
+          "samples_per_seed": 10000,
           "labeled_pb": {
-            "value": 1.341859,
-            "mc_se": 0.007246
+            "value": 1.344141,
+            "mc_se": 0.006737
           },
           "pauli_antisym_pb": {
-            "value": 1.345482,
-            "mc_se": 0.007324
+            "value": 1.347569,
+            "mc_se": 0.007239
           },
           "exchange_pb": {
-            "value": 0.003944,
-            "mc_se": 0.000964
+            "value": 0.00386,
+            "mc_se": 0.000869
           },
           "kinematic_overlap_pb": {
             "value": 0.0,
             "mc_se": 0.0
           },
-          "pauli_over_labeled_ratio": 1.0027
+          "pauli_over_labeled_ratio": 1.00255,
+          "pauli_over_labeled_ratio_mc_se": 0.00066,
+          "per_seed_ratios": [
+            1.00138,
+            1.00324,
+            1.00679,
+            1.00267,
+            1.00158,
+            1.00199,
+            1.00161,
+            1.00105
+          ]
         },
         "9x275": {
+          "n_seeds": 8,
+          "samples_per_seed": 10000,
           "labeled_pb": {
-            "value": 2.433813,
-            "mc_se": 0.012455
+            "value": 2.439886,
+            "mc_se": 0.011372
           },
           "pauli_antisym_pb": {
-            "value": 2.438727,
-            "mc_se": 0.012552
+            "value": 2.444339,
+            "mc_se": 0.012063
           },
           "exchange_pb": {
-            "value": 0.005315,
-            "mc_se": 0.001444
+            "value": 0.004916,
+            "mc_se": 0.001202
           },
           "kinematic_overlap_pb": {
             "value": 0.0,
             "mc_se": 0.0
           },
-          "pauli_over_labeled_ratio": 1.00202
+          "pauli_over_labeled_ratio": 1.00183,
+          "pauli_over_labeled_ratio_mc_se": 0.00051,
+          "per_seed_ratios": [
+            1.0009,
+            1.00227,
+            1.00512,
+            1.00202,
+            1.00113,
+            1.00123,
+            1.00115,
+            1.00072
+          ]
         }
       },
       "q2_lt_1p0": {
         "q2_max_GeV2": 1.0,
         "9x130": {
+          "n_seeds": 8,
+          "samples_per_seed": 10000,
           "labeled_pb": {
-            "value": 1.654878,
-            "mc_se": 0.008897
+            "value": 1.659103,
+            "mc_se": 0.008917
           },
           "pauli_antisym_pb": {
-            "value": 1.725067,
-            "mc_se": 0.021035
+            "value": 1.704956,
+            "mc_se": 0.014442
           },
           "exchange_pb": {
-            "value": 0.07615,
-            "mc_se": 0.019832
+            "value": 0.051656,
+            "mc_se": 0.00782
           },
           "kinematic_overlap_pb": {
             "value": 0.0,
             "mc_se": 0.0
           },
-          "pauli_over_labeled_ratio": 1.04241
+          "pauli_over_labeled_ratio": 1.02764,
+          "pauli_over_labeled_ratio_mc_se": 0.00429,
+          "per_seed_ratios": [
+            1.02303,
+            1.02766,
+            1.03748,
+            1.02895,
+            1.05145,
+            1.01981,
+            1.01882,
+            1.01315
+          ]
         },
         "9x275": {
+          "n_seeds": 8,
+          "samples_per_seed": 10000,
           "labeled_pb": {
-            "value": 2.976089,
-            "mc_se": 0.015164
+            "value": 2.982839,
+            "mc_se": 0.01629
           },
           "pauli_antisym_pb": {
-            "value": 3.119492,
-            "mc_se": 0.067321
+            "value": 3.047368,
+            "mc_se": 0.021511
           },
           "exchange_pb": {
-            "value": 0.152248,
-            "mc_se": 0.066535
+            "value": 0.071867,
+            "mc_se": 0.009438
           },
           "kinematic_overlap_pb": {
             "value": 0.0,
             "mc_se": 0.0
           },
-          "pauli_over_labeled_ratio": 1.04819
+          "pauli_over_labeled_ratio": 1.02163,
+          "pauli_over_labeled_ratio_mc_se": 0.00304,
+          "per_seed_ratios": [
+            1.01536,
+            1.01921,
+            1.0277,
+            1.021,
+            1.03861,
+            1.01392,
+            1.01279,
+            1.02415
+          ]
         }
       },
       "q2_lt_10p0": {
         "q2_max_GeV2": 10.0,
         "9x130": {
+          "n_seeds": 8,
+          "samples_per_seed": 10000,
           "labeled_pb": {
-            "value": 1.86797,
-            "mc_se": 0.010087
+            "value": 1.870404,
+            "mc_se": 0.010708
           },
           "pauli_antisym_pb": {
-            "value": 2.174569,
-            "mc_se": 0.037585
+            "value": 2.20348,
+            "mc_se": 0.052297
           },
           "exchange_pb": {
-            "value": 0.335979,
-            "mc_se": 0.039763
+            "value": 0.367616,
+            "mc_se": 0.05088
           },
           "kinematic_overlap_pb": {
-            "value": 0.000102,
-            "mc_se": 0.000102
+            "value": 0.0,
+            "mc_se": 0.0
           },
-          "pauli_over_labeled_ratio": 1.16413
+          "pauli_over_labeled_ratio": 1.17808,
+          "pauli_over_labeled_ratio_mc_se": 0.0248,
+          "per_seed_ratios": [
+            1.19142,
+            1.12692,
+            1.24484,
+            1.20105,
+            1.19478,
+            1.28051,
+            1.12079,
+            1.06148
+          ]
         },
         "9x275": {
+          "n_seeds": 8,
+          "samples_per_seed": 10000,
           "labeled_pb": {
-            "value": 3.345772,
-            "mc_se": 0.017258
+            "value": 3.348419,
+            "mc_se": 0.01908
           },
           "pauli_antisym_pb": {
-            "value": 3.817984,
-            "mc_se": 0.090673
+            "value": 3.756982,
+            "mc_se": 0.066247
           },
           "exchange_pb": {
-            "value": 0.52629,
-            "mc_se": 0.101201
+            "value": 0.452409,
+            "mc_se": 0.06147
           },
           "kinematic_overlap_pb": {
-            "value": 0.000182,
-            "mc_se": 0.000182
+            "value": 0.0,
+            "mc_se": 0.0
           },
-          "pauli_over_labeled_ratio": 1.14114
+          "pauli_over_labeled_ratio": 1.12202,
+          "pauli_over_labeled_ratio_mc_se": 0.01729,
+          "per_seed_ratios": [
+            1.10847,
+            1.11914,
+            1.18133,
+            1.12528,
+            1.1257,
+            1.19432,
+            1.07775,
+            1.04289
+          ]
         }
       }
-    }
+    },
+    "exclusive_q2_slices": {
+      "q2_0_to_0p05": {
+        "q2_min_GeV2": 0.0,
+        "q2_max_GeV2": 0.05,
+        "9x130": {
+          "n_seeds": 8,
+          "samples_per_seed": 10000,
+          "labeled_pb": {
+            "value": 1.344141,
+            "mc_se": 0.006737
+          },
+          "pauli_antisym_pb": {
+            "value": 1.347569,
+            "mc_se": 0.007239
+          },
+          "exchange_pb": {
+            "value": 0.00386,
+            "mc_se": 0.000869
+          },
+          "kinematic_overlap_pb": {
+            "value": 0.0,
+            "mc_se": 0.0
+          },
+          "pauli_over_labeled_ratio": 1.00255,
+          "pauli_over_labeled_ratio_mc_se": 0.00066,
+          "per_seed_ratios": [
+            1.00138,
+            1.00324,
+            1.00679,
+            1.00267,
+            1.00158,
+            1.00199,
+            1.00161,
+            1.00105
+          ]
+        },
+        "9x275": {
+          "n_seeds": 8,
+          "samples_per_seed": 10000,
+          "labeled_pb": {
+            "value": 2.439886,
+            "mc_se": 0.011372
+          },
+          "pauli_antisym_pb": {
+            "value": 2.444339,
+            "mc_se": 0.012063
+          },
+          "exchange_pb": {
+            "value": 0.004916,
+            "mc_se": 0.001202
+          },
+          "kinematic_overlap_pb": {
+            "value": 0.0,
+            "mc_se": 0.0
+          },
+          "pauli_over_labeled_ratio": 1.00183,
+          "pauli_over_labeled_ratio_mc_se": 0.00051,
+          "per_seed_ratios": [
+            1.0009,
+            1.00227,
+            1.00512,
+            1.00202,
+            1.00113,
+            1.00123,
+            1.00115,
+            1.00072
+          ]
+        }
+      },
+      "q2_0p05_to_1p0": {
+        "q2_min_GeV2": 0.05,
+        "q2_max_GeV2": 1.0,
+        "9x130": {
+          "n_seeds": 8,
+          "samples_per_seed": 10000,
+          "labeled_pb": {
+            "value": 0.315395,
+            "mc_se": 0.002047
+          },
+          "pauli_antisym_pb": {
+            "value": 0.365889,
+            "mc_se": 0.008457
+          },
+          "exchange_pb": {
+            "value": 0.055117,
+            "mc_se": 0.008013
+          },
+          "kinematic_overlap_pb": {
+            "value": 0.0,
+            "mc_se": 0.0
+          },
+          "pauli_over_labeled_ratio": 1.1601,
+          "pauli_over_labeled_ratio_mc_se": 0.02153,
+          "per_seed_ratios": [
+            1.28294,
+            1.17956,
+            1.15095,
+            1.11798,
+            1.16337,
+            1.18203,
+            1.10746,
+            1.09169
+          ]
+        },
+        "9x275": {
+          "n_seeds": 8,
+          "samples_per_seed": 10000,
+          "labeled_pb": {
+            "value": 0.544264,
+            "mc_se": 0.003221
+          },
+          "pauli_antisym_pb": {
+            "value": 0.604631,
+            "mc_se": 0.007879
+          },
+          "exchange_pb": {
+            "value": 0.066106,
+            "mc_se": 0.006991
+          },
+          "kinematic_overlap_pb": {
+            "value": 0.0,
+            "mc_se": 0.0
+          },
+          "pauli_over_labeled_ratio": 1.11092,
+          "pauli_over_labeled_ratio_mc_se": 0.0102,
+          "per_seed_ratios": [
+            1.16047,
+            1.13146,
+            1.11042,
+            1.0807,
+            1.12274,
+            1.11724,
+            1.07985,
+            1.08289
+          ]
+        }
+      },
+      "q2_1p0_to_10p0": {
+        "q2_min_GeV2": 1.0,
+        "q2_max_GeV2": 10.0,
+        "9x130": {
+          "n_seeds": 8,
+          "samples_per_seed": 10000,
+          "labeled_pb": {
+            "value": 0.211516,
+            "mc_se": 0.001237
+          },
+          "pauli_antisym_pb": {
+            "value": 0.491444,
+            "mc_se": 0.037521
+          },
+          "exchange_pb": {
+            "value": 0.308466,
+            "mc_se": 0.040825
+          },
+          "kinematic_overlap_pb": {
+            "value": 1.9e-05,
+            "mc_se": 1.2e-05
+          },
+          "pauli_over_labeled_ratio": 2.32343,
+          "pauli_over_labeled_ratio_mc_se": 0.17113,
+          "per_seed_ratios": [
+            2.85736,
+            2.56702,
+            2.41936,
+            1.82659,
+            1.97503,
+            3.08784,
+            1.93985,
+            1.8905
+          ]
+        },
+        "9x275": {
+          "n_seeds": 8,
+          "samples_per_seed": 10000,
+          "labeled_pb": {
+            "value": 0.366464,
+            "mc_se": 0.002498
+          },
+          "pauli_antisym_pb": {
+            "value": 0.744466,
+            "mc_se": 0.056085
+          },
+          "exchange_pb": {
+            "value": 0.41652,
+            "mc_se": 0.060424
+          },
+          "kinematic_overlap_pb": {
+            "value": 0.000122,
+            "mc_se": 5.9e-05
+          },
+          "pauli_over_labeled_ratio": 2.03148,
+          "pauli_over_labeled_ratio_mc_se": 0.1444,
+          "per_seed_ratios": [
+            2.68939,
+            2.28175,
+            2.13682,
+            1.64024,
+            1.79704,
+            2.39449,
+            1.66145,
+            1.61789
+          ]
+        }
+      }
+    },
+    "usage_note": "Fold exclusive_q2_slices against a selected sample's weighted Q^2 distribution via fold_pauli_q2_composition() rather than applying the full-box Q^2 < 10 ratio directly."
   },
   "hera_experimental_benchmarks": {
     "h1_elastic_dimuon_plb583_2004_28": {
       "reference": "Phys. Lett. B 583 (2004) 28 [hep-ex/0311015], Sect. 4.2 & Table 5",
       "kinematics": "sqrt(s) = 319 GeV (27.6 x 920 GeV), M > 5 GeV, Pt1 > 2.0 GeV, Pt2 > 1.75 GeV, 20 < theta < 160 deg",
+      "calculation_note": "independent_qed uses Berger-Diehl-Pire leading-twist photoproduction convolved with the Budnev equivalent-photon flux (mc_se is Monte Carlo numerical error); exact_4body_qed_5_to_30GeV cross-checks the exact four-body Dirac-spinor integral over 5 < M_mumu < 30 GeV.",
       "total_elastic_pb": {
         "h1_data": {
           "value": 25.3,
           "stat": 1.0,
-          "syst": 3.5
+          "syst": 3.5,
+          "total_err": 3.6401
         },
         "grape_v1p1": {
           "value": 24.6,
@@ -220,48 +613,72 @@
         "independent_qed": {
           "value": 24.231859,
           "mc_se": 0.053191
+        },
+        "exact_4body_qed_5_to_30GeV": {
+          "value": 24.607331,
+          "mc_se": 0.293409
         }
       },
       "table5_dsdM_pb_per_GeV": {
         "5.0_6.8": {
-          "h1_data": 9.0,
-          "h1_total_err": 1.38,
+          "h1_data": 6.85,
+          "h1_stat_err": 0.4,
+          "h1_syst_err": 0.95,
+          "h1_total_err": 1.0308,
           "independent_qed": {
             "value": 6.158142,
             "mc_se": 0.020075
-          }
+          },
+          "pull_1p0x_sigma": -0.671,
+          "exclusion_0p5x_sigma": 3.658
         },
         "6.8_8.7": {
           "h1_data": 3.16,
-          "h1_total_err": 0.51,
+          "h1_stat_err": 0.25,
+          "h1_syst_err": 0.44,
+          "h1_total_err": 0.5061,
           "independent_qed": {
             "value": 3.070764,
             "mc_se": 0.01533
-          }
+          },
+          "pull_1p0x_sigma": -0.176,
+          "exclusion_0p5x_sigma": 3.21
         },
         "8.7_10.6_upsilon_window": {
           "h1_data": 1.48,
-          "h1_total_err": 0.27,
+          "h1_stat_err": 0.17,
+          "h1_syst_err": 0.21,
+          "h1_total_err": 0.2702,
           "independent_qed": {
             "value": 1.552648,
             "mc_se": 0.011412
-          }
+          },
+          "pull_1p0x_sigma": 0.269,
+          "exclusion_0p5x_sigma": 2.604
         },
         "10.6_12.8": {
           "h1_data": 0.78,
-          "h1_total_err": 0.17,
+          "h1_stat_err": 0.12,
+          "h1_syst_err": 0.12,
+          "h1_total_err": 0.1697,
           "independent_qed": {
             "value": 0.801799,
             "mc_se": 0.007385
-          }
+          },
+          "pull_1p0x_sigma": 0.128,
+          "exclusion_0p5x_sigma": 2.233
         },
         "12.8_15.9": {
           "h1_data": 0.375,
-          "h1_total_err": 0.083,
+          "h1_stat_err": 0.064,
+          "h1_syst_err": 0.053,
+          "h1_total_err": 0.0831,
           "independent_qed": {
             "value": 0.391515,
             "mc_se": 0.004061
-          }
+          },
+          "pull_1p0x_sigma": 0.199,
+          "exclusion_0p5x_sigma": 2.156
         }
       }
     },
@@ -270,12 +687,14 @@
       "ee_photoproduction_pb": {
         "value": 0.68,
         "stat": 0.04,
-        "syst": 0.03
+        "syst": 0.03,
+        "total_err": 0.05
       },
       "mumu_photoproduction_pb": {
         "value": 0.63,
         "stat": 0.05,
-        "syst": 0.06
+        "syst": 0.06,
+        "total_err": 0.0781
       },
       "grape_ee_prediction_pb": {
         "value": 0.69,
@@ -284,7 +703,8 @@
       "ee_over_mumu_ratio": {
         "value": 1.079,
         "uncertainty": 0.141
-      }
+      },
+      "scope_note": "Inclusive multi-lepton photoproduction (ep -> e l+l- X, Q^2 < 1 GeV^2) directly tests the identical-electron QED normalization (0.68 +- 0.05 pb vs GRAPE 1.0x 0.69 +- 0.02 pb, excluding a 0.5x identical-electron factor at 6.57 sigma)."
     },
     "zeus_exclusive_upsilon_plb680_2009_4": {
       "reference": "Phys. Lett. B 680 (2009) 4 [arXiv:0903.4205], Table 1 (468 pb^-1, 60 < W < 130 GeV)",
@@ -301,12 +721,45 @@
       "zeus_bh_background": 118.0,
       "zeus_bh_over_upsilon_1s2s3s": {
         "value": 2.878,
-        "uncertainty": 0.94
+        "uncorrelated_gaussian_approx_err": 0.94
       },
       "zeus_bh_over_upsilon_1s": {
         "value": 3.933,
-        "uncertainty": 1.22
+        "uncorrelated_gaussian_approx_err": 1.22
+      },
+      "exact_4body_qed_truth_bh_pb": {
+        "hera_27p5x920_dimuon_W60_130": {
+          "value": 0.720805,
+          "mc_se": 0.003464
+        },
+        "eic_9x275_dielectron_labeled_W60_100": {
+          "value": 0.204135,
+          "mc_se": 0.000853
+        },
+        "eic_9x275_dielectron_pauli_W60_100": {
+          "value": 0.211421,
+          "mc_se": 0.001074
+        }
+      },
+      "anticorrelated_signal_test_at_fixed_N159": {
+        "epic_9x275_reco_B_over_S_1p0x": 2.77,
+        "predicted_S_at_1p0x": 42.18,
+        "predicted_S_at_0p5x": 66.67,
+        "pull_1p0x_sigma": 0.09,
+        "tension_0p5x_sigma": 1.974,
+        "proton_dissociation_note": "ZEUS Table 1 yields precede the f_p-diss = 25 +- 5% proton-dissociation correction; because untagged quasi-elastic BH (ep -> e l+l- Y) and exclusive Upsilon (ep -> e Upsilon Y) share comparable ~25% low-mass proton-dissociation admixtures in HERA forward vetoes, f_p-diss cancels to first order in B/S, while lAger's Upsilon cross section is anchored directly to HERA sigma(gamma p -> Upsilon(1S) p)."
       }
     }
+  },
+  "normalization_1p0x_vs_0p5x_hypothesis_tests": {
+    "h1_table5_5bins_chi2_1p0x": 0.609,
+    "h1_table5_5bins_chi2_0p5x": 40.104,
+    "h1_table5_exclusion_0p5x_sigma": 6.284,
+    "h1_total_elastic_exclusion_0p5x_sigma": 3.622,
+    "h1_zeus_ee_xsec_exclusion_0p5x_sigma": 6.57,
+    "h1_zeus_ee_over_mumu_ratio_exclusion_0p5x_sigma": 3.965,
+    "zeus_upsilon_window_anticorrelated_tension_0p5x_sigma": 1.974,
+    "combined_hera_delta_chi2_0p5x_vs_1p0x": 86.513,
+    "combined_hera_exclusion_0p5x_sigma": 9.301
   }
 }
