@@ -45,6 +45,23 @@ are:
 | `9×275` inclusive | Inclusive | 10.0 | 209,725 / 2,000,000 | $9.395 \pm 0.882\%$ | $7.951 \pm 0.289\%$ | $23,527.8 \pm 1,202.8\text{ (MC)} \pm 982.8\text{ (int)}$ | — |
 | `9×130` inclusive | Inclusive | 10.0 | 249,158 / 2,000,000 | $9.623 \pm 0.989\%$ | $10.277 \pm 0.346\%$ | $14,859.3 \pm 787.7\text{ (MC)} \pm 350.3\text{ (int)}$ | — |
 
+### First-principles QED and HERA experimental validation of `1.0 × σ_BH`
+
+Independent four-body Dirac-spinor QED integration ([Heller, Keil & Vanderhaeghen, *Phys. Rev. D* 103, 036009 (2021)](https://arxiv.org/abs/2108.02088)) and Berger–Diehl–Pire $\otimes$ EPA cross-checks ([*Eur. Phys. J. C* 23 (2002) 675](https://arxiv.org/abs/hep-ph/0110062)) executed via `upsilon.py background verify-qed` ([QED & HERA benchmark](bh-generator-benchmark.md#first-principles-qed-and-hera-experimental-validation), [`qed_literature_validation.json`](../analysis/data/bh_pilot/qed_literature_validation.json)) establish the `1.0 × σ_BH` normalization and rule out a `0.5×` identical-electron rescaling:
+
+- **Absolute cross-section check anchored on H1 elastic HERA data:** The QED integrator reproduces H1 elastic $ep \to e\mu^+\mu^-p$ measurements ([*Phys. Lett. B* 583 (2004) 28](https://arxiv.org/abs/hep-ex/0311015), Table 5: $24.23 \pm 0.05\text{ pb}$ vs `GRAPE v1.1` $24.6 \pm 0.3\text{ pb}$ and H1 data $25.3 \pm 1.0 \pm 3.5\text{ pb}$ for $M > 5\text{ GeV}$, and $1.55 \pm 0.02$ vs $1.48 \pm 0.17 \pm 0.21\text{ pb/GeV}$ in the `8.7–10.6 GeV` $\Upsilon$ window) and matches the `EpIC` high-mass benchmark within `3.0%–3.7%` ($14.50 \pm 0.05\text{ pb}$ vs $14.94 \pm 0.35\text{ pb}$ at `9×130`; $24.38 \pm 0.08\text{ pb}$ vs the eight-seed inverse-variance `EpIC` mean $25.32 \pm 0.31\text{ pb}$ at `9×275`).
+- **Identical-electron Pauli antisymmetrization (`1.0×`, not `0.5×`):** Integrating $\frac{1}{2!}|\mathcal{M}_{\text{dir}} - \mathcal{M}_{\text{ex}}|^2$ over unordered central dielectron acceptance ($8 \le M_{ee} \le 12\text{ GeV}$, $\min p_{T,e} > 1.8\text{ GeV}$, $|\Delta\eta_{ee}| < 2.8$, where kinematic overlap $\mathcal{B}_1^{\text{fid}} \cap \mathcal{B}_2^{\text{fid}} < 0.01\%$) gives **`1.0027×`** (`9×130`) and **`1.0020×`** (`9×275`) for $Q^2 < 0.05\text{ GeV}^2$, and **`1.038–1.042×`** / **`1.033–1.048×`** for $Q^2 < 1\text{ GeV}^2$, consistent with combined H1+ZEUS photoproduction data ([*JHEP* 0910 (2009) 013](https://arxiv.org/abs/0907.3627), Table 4: $\sigma(e^+e^-) = 0.68 \pm 0.04 \pm 0.03\text{ pb}$ vs $\sigma(\mu^+\mu^-) = 0.63 \pm 0.05 \pm 0.06\text{ pb}$, `GRAPE` $= 0.69 \pm 0.02\text{ pb}$).
+- **Apples-to-apples $B_{\text{BH}} / S_\Upsilon$ agreement with ZEUS HERA data:** Applying ZEUS's exact selection ($9.0 \le M \le 10.7\text{ GeV}$, $p_T > 1.5\text{ GeV}$, $|\Delta\eta| \le 1.5$, $Q^2 < 1\text{ GeV}^2$, untagged proton; [*Phys. Lett. B* 680 (2009) 4](https://arxiv.org/abs/0903.4205), Table 1) to our 4M BH candidates and 6.78M rematched $\Upsilon$ tuples reproduces the HERA background-to-signal ratio within `4%`:
+
+| Dataset & selection (`9.0 – 10.7 GeV`) | $B_{\text{BH}} / S_{\Upsilon(1\text{S}+2\text{S}+3\text{S})}$ | $B_{\text{BH}} / S_{\Upsilon(1\text{S})}$ |
+|---|---:|---:|
+| **ZEUS HERA data** (`60 < W < 130 GeV`, ZEUS cuts, $468\text{ pb}^{-1}$) | **$2.88 \pm 0.94$** ($118 / 41$) | **$3.93 \pm 1.22$** ($118 / 30$) |
+| **ePIC `9×275` inclusive** (`1.0× σ_BH`, overlapping `60 < W < 100 GeV`, exact ZEUS cuts) | **$2.77$** | **$4.07$** |
+| ePIC `9×275` inclusive (`1.0× σ_BH`, full `20 < W < 100 GeV`, exact ZEUS cuts) | $2.77$ | $4.32$ |
+| ePIC `9×130` inclusive (`1.0× σ_BH`, full `20 < W < 70 GeV`, exact ZEUS cuts) | $2.29$ | $3.56$ |
+| ePIC `9×275` proton-tagged (`1.0× σ_BH`, nominal daughter-fiducial $p_T > 1.8, |\Delta\eta| < 2.8$) | $3.01$ | $4.72$ |
+| ePIC `9×130` proton-tagged (`1.0× σ_BH`, nominal daughter-fiducial $p_T > 1.8, |\Delta\eta| < 2.8$) | $3.36$ | $5.23$ |
+
 ### Heavy-tailed EpIC `TFoam` weight audit
 
 Across all `4,000,000` generated events, 99.9% of selected candidates carry
@@ -100,26 +117,21 @@ simultaneously for:
 
 ![Paper Figure 28 configuration with full Bethe–Heitler continuum](plots/figure28-signal-plus-bh.png)
 
-### Nominal (`1.0 × σ_BH`) and `0.5 × σ_BH` mass-fit yields vs signal-only baseline
+### Nominal (`1.0 × σ_BH`) mass-fit yields vs signal-only baseline
 
 | Scenario | Model / BH scale | True $(N_{1\text{S}}, N_{2\text{S}}, N_{3\text{S}})$ | Expected BH | Fitted $N_{1\text{S}}$ (`68%` PL) | Fitted $N_{2\text{S}}$ (`68%` PL) | Fitted $N_{3\text{S}}$ (`68%` PL) | $\sigma_{\text{core},1\text{S}}$ (MeV) |
 |---|---|---|---:|---|---|---|---:|
 | `9×275` tagged, $2.5\text{ fb}^{-1}$ | Signal-only baseline | $(91.6,\,27.3,\,22.7)$ | 0 | $91.8\ [82.3,\,101.9]$ | $27.1\ [21.4,\,33.6]$ | $22.7\ [17.7,\,28.5]$ | 54.4 |
 | `9×275` tagged, $2.5\text{ fb}^{-1}$ | `exp_quadratic`, $1.0\times\sigma_{\text{BH}}$ | $(91.6,\,27.3,\,22.7)$ | 2,667.3 | $101.0\ [67.9,\,140.6]$ | $30.6\ [8.8,\,57.3]$ | $20.0\ [0.6,\,44.6]$ | 60.7 |
-| `9×275` tagged, $2.5\text{ fb}^{-1}$ | `exp_quadratic`, $0.5\times\sigma_{\text{BH}}$ | $(91.6,\,27.3,\,22.7)$ | 1,333.7 | $97.0\ [72.8,\,125.4]$ | $29.2\ [13.7,\,47.3]$ | $21.4\ [7.3,\,38.4]$ | 57.6 |
 | `9×275` tagged, $2.5\text{ fb}^{-1}$ | `mc_template`, $1.0\times\sigma_{\text{BH}}$ | $(91.6,\,27.3,\,22.7)$ | 2,667.3 | $92.0\ [67.7,\,119.7]$ | $27.3\ [10.6,\,46.3]$ | $22.8\ [7.0,\,41.1]$ | 54.9 |
 | `9×130` tagged, $1.0\text{ fb}^{-1}$ | Signal-only baseline | $(14.9,\,4.4,\,3.6)$ | 0 | $14.9\ [11.3,\,19.2]$ | $4.3\ [2.3,\,7.1]$ | $3.6\ [1.8,\,6.1]$ | 55.0 |
 | `9×130` tagged, $1.0\text{ fb}^{-1}$ | `exp_quadratic`, $1.0\times\sigma_{\text{BH}}$ | $(14.9,\,4.4,\,3.6)$ | 565.4 | $12.6\ [4.5,\,28.1]$ | $2.1\ [0.0,\,11.0]^*$ | $6.8\ [0.0,\,16.7]^*$ | 38.9 |
-| `9×130` tagged, $1.0\text{ fb}^{-1}$ | `exp_quadratic`, $0.5\times\sigma_{\text{BH}}$ | $(14.9,\,4.4,\,3.6)$ | 282.7 | $13.7\ [6.2,\,25.2]$ | $2.9\ [0.0,\,10.0]^*$ | $5.3\ [0.0,\,13.0]^*$ | 46.7 |
 | `9×130` tagged, $10.0\text{ fb}^{-1}$ | Signal-only baseline | $(148.6,\,43.8,\,35.7)$ | 0 | $149.0\ [136.9,\,161.8]$ | $43.3\ [36.1,\,51.3]$ | $35.8\ [29.4,\,42.9]$ | 55.0 |
 | `9×130` tagged, $10.0\text{ fb}^{-1}$ | `exp_quadratic`, $1.0\times\sigma_{\text{BH}}$ | $(148.6,\,43.8,\,35.7)$ | 5,654.3 | $173.2\ [118.1,\,233.5]$ | $39.8\ [7.8,\,78.3]$ | $35.5\ [0.0,\,76.3]^*$ | 65.8 |
-| `9×130` tagged, $10.0\text{ fb}^{-1}$ | `exp_quadratic`, $0.5\times\sigma_{\text{BH}}$ | $(148.6,\,43.8,\,35.7)$ | 2,827.1 | $154.9\ [119.5,\,194.4]$ | $37.7\ [17.2,\,61.4]$ | $43.5\ [19.2,\,69.7]$ | 55.7 |
 | `9×275` inclusive, $10.0\text{ fb}^{-1}$ | Signal-only baseline | $(556.6,\,166.8,\,137.9)$ | 0 | $558.1\ [534.2,\,582.6]$ | $165.1\ [150.5,\,180.4]$ | $138.1\ [125.2,\,151.9]$ | 54.7 |
 | `9×275` inclusive, $10.0\text{ fb}^{-1}$ | `exp_quadratic`, $1.0\times\sigma_{\text{BH}}$ | $(556.6,\,166.8,\,137.9)$ | 23,527.8 | $549.3\ [431.2,\,681.9]$ | $142.9\ [74.6,\,218.8]$ | $98.3\ [37.6,\,167.1]$ | 59.4 |
-| `9×275` inclusive, $10.0\text{ fb}^{-1}$ | `exp_quadratic`, $0.5\times\sigma_{\text{BH}}$ | $(556.6,\,166.8,\,137.9)$ | 11,763.9 | $548.9\ [470.3,\,634.2]$ | $151.9\ [105.1,\,202.9]$ | $115.4\ [73.0,\,162.1]$ | 56.2 |
 | `9×130` inclusive, $10.0\text{ fb}^{-1}$ | Signal-only baseline | $(361.2,\,107.6,\,87.6)$ | 0 | $362.3\ [343.1,\,382.0]$ | $106.5\ [95.0,\,118.8]$ | $87.6\ [77.5,\,98.5]$ | 54.7 |
 | `9×130` inclusive, $10.0\text{ fb}^{-1}$ | `exp_quadratic`, $1.0\times\sigma_{\text{BH}}$ | $(361.2,\,107.6,\,87.6)$ | 14,859.3 | $388.1\ [303.1,\,483.7]$ | $75.1\ [27.5,\,129.5]$ | $112.8\ [56.2,\,172.9]$ | 54.0 |
-| `9×130` inclusive, $10.0\text{ fb}^{-1}$ | `exp_quadratic`, $0.5\times\sigma_{\text{BH}}$ | $(361.2,\,107.6,\,87.6)$ | 7,429.7 | $367.3\ [310.5,\,429.0]$ | $86.2\ [52.7,\,123.2]$ | $101.6\ [65.1,\,141.0]$ | 53.4 |
 
 $^*$Zero-bounded (`LOWER_AT_ZERO`) profile-likelihood interval; all unstarred entries are `TWO_SIDED`.
 
@@ -170,21 +182,17 @@ normalization stress shifts
 
 ![Four-panel proton-tagged differential extraction with Bethe–Heitler continuum](plots/differential-signal-plus-bh.png)
 
-### $\Upsilon(1\text{S})$ $d\sigma_{\gamma p}/dp_T^2$ slope ($0 < p_T^2 < 1\text{ GeV}^2$): `±2σ` vs `±3σ` and BH scale sensitivity
+### $\Upsilon(1\text{S})$ $d\sigma_{\gamma p}/dp_T^2$ slope ($0 < p_T^2 < 1\text{ GeV}^2$): `±2σ` vs `±3σ` and BH normalization sensitivity
 
 | Run configuration | Window | BH scale | Status | Bins | $S_{1\text{S}}$ in fit | $B_{\text{BH}}$ in fit | $B_{\text{cross}}$ | Fitted $b$ ($\text{GeV}^{-2}$) | $\Delta b$ ($\pm 5\%$ BH) | $\Delta b$ ($\pm 10\%$ BH) |
 |---|---|---:|---|---:|---:|---:|---:|---|---|---|
 | `9×275`, $2.5\text{ fb}^{-1}$ (Paper S-only ref.) | `±3σ` | $0$ (no cross) | `PASS_CONDITIONAL` | 5 | 67.1 | 0.0 | 0.0 | $2.46^{+0.55}_{-0.53}$ | — | — |
 | `9×275`, $2.5\text{ fb}^{-1}$ | `±2σ` | $1.0\times\sigma_{\text{BH}}$ | `PASS_CONDITIONAL` | 5 | 59.1 | 128.2 | 0.85 | $2.43^{+1.03}_{-0.95}$ | $-0.15 / +0.13$ | $-0.32 / +0.25$ |
 | `9×275`, $2.5\text{ fb}^{-1}$ | `±3σ` | $1.0\times\sigma_{\text{BH}}$ | `PASS_CONDITIONAL` | 5 | 67.1 | 234.6 | 1.31 | $2.41^{+1.11}_{-0.98}$ | $-0.16 / +0.12$ | $-0.38 / +0.22$ |
-| `9×275`, $2.5\text{ fb}^{-1}$ | `±2σ` | $0.5\times\sigma_{\text{BH}}$ | `PASS_CONDITIONAL` | 5 | 59.1 | 64.1 | 0.85 | $2.44^{+0.84}_{-0.79}$ | $-0.08 / +0.07$ | $-0.16 / +0.14$ |
-| `9×275`, $2.5\text{ fb}^{-1}$ | `±3σ` | $0.5\times\sigma_{\text{BH}}$ | `PASS_CONDITIONAL` | 5 | 67.1 | 117.3 | 1.31 | $2.42^{+0.87}_{-0.80}$ | $-0.07 / +0.07$ | $-0.16 / +0.12$ |
 | `9×130`, $1.0\text{ fb}^{-1}$ | `±2σ` / `±3σ` | $0.0$–$1.0\times\sigma_{\text{BH}}$ | `NO_FEASIBLE_SLOPE_BINNING` | 0 | ~10.4 | 29–45 | 0.14 | — | — | — |
 | `9×130`, $10.0\text{ fb}^{-1}$ | `±3σ` | $0.0$ (with cross) | `PASS_CONDITIONAL` | 5 | 118.8 | 0.0 | 2.23 | $2.81^{+0.49}_{-0.47}$ | — | — |
 | `9×130`, $10.0\text{ fb}^{-1}$ | `±2σ` | $1.0\times\sigma_{\text{BH}}$ | `PASS_CONDITIONAL` | 5 | 104.3 | 291.9 | 1.44 | $2.83^{+1.03}_{-0.95}$ | $-0.22 / +0.18$ | $-0.50 / +0.34$ |
 | `9×130`, $10.0\text{ fb}^{-1}$ | `±3σ` | $1.0\times\sigma_{\text{BH}}$ | `PASS_CONDITIONAL` | 5 | 118.8 | 444.8 | 2.23 | $2.80^{+1.07}_{-0.96}$ | $-0.28 / +0.22$ | $-0.66 / +0.39$ |
-| `9×130`, $10.0\text{ fb}^{-1}$ | `±2σ` | $0.5\times\sigma_{\text{BH}}$ | `PASS_CONDITIONAL` | 5 | 104.3 | 145.9 | 1.44 | $2.83^{+0.82}_{-0.76}$ | $-0.11 / +0.10$ | $-0.23 / +0.18$ |
-| `9×130`, $10.0\text{ fb}^{-1}$ | `±3σ` | $0.5\times\sigma_{\text{BH}}$ | `PASS_CONDITIONAL` | 5 | 118.8 | 222.4 | 2.23 | $2.80^{+0.82}_{-0.76}$ | $-0.13 / +0.12$ | $-0.29 / +0.22$ |
 
 ### Key differential conclusions
 
@@ -232,8 +240,6 @@ state-specific `±2σ` and `±3σ` peak windows
 |---|---:|---:|---:|---|---:|---:|---:|
 | `9×130` | $1.0\times\sigma_{\text{BH}}$ | 557.0 | 14,859.3 | $261.8$ vs $874.2$ | $23.0\%$ | $7.77$ | $7.41$ |
 | `9×275` | $1.0\times\sigma_{\text{BH}}$ | 861.6 | 23,527.8 | $394.1$ vs $1,364.8$ | $22.4\%$ | $9.40$ | $8.72$ |
-| `9×130` | $0.5\times\sigma_{\text{BH}}$ | 557.0 | 7,429.7 | $261.8$ vs $437.1$ | $37.5\%$ | $9.90$ | $9.63$ |
-| `9×275` | $0.5\times\sigma_{\text{BH}}$ | 861.6 | 11,763.9 | $394.1$ vs $682.4$ | $36.6\%$ | $12.01$ | $11.41$ |
 
 For excited states at $10\text{ fb}^{-1}$ inclusive ($1.0\times\sigma_{\text{BH}}$, `±2σ`),
 `9×130` gives $S/\sqrt{S+B} = 2.73$ (`2S`, $75.3$ vs $686.2$) and $2.28$ (`3S`,
@@ -342,7 +348,6 @@ under this selection, see [ECAL-rematched fEMC descoping with Bethe–Heitler co
 | Scenario (offline fiducial) | True $(N_{1\text{S}}, N_{2\text{S}}, N_{3\text{S}})$ | Expected BH ($8$–$12\text{ GeV}$) | Fitted $N_{1\text{S}}$ (`68%` PL) | Fitted $N_{2\text{S}}$ (`68%` PL) | Fitted $N_{3\text{S}}$ (`68%` PL) | $\sigma_{\text{core},1\text{S}}$ (MeV) | 400-toy $1\text{S}$ coverage |
 |---|---|---:|---|---|---|---:|---:|
 | `9×275` tagged, $2.5\text{ fb}^{-1}$ (`1.0× σ_BH`) | $(81.6,\,24.4,\,20.3)$ | $844.4 \pm 18.2\text{ (MC)} \pm 37.0\text{ (int)}$ | $78.2\ [60.8,\,97.5]$ | $24.3\ [12.5,\,37.9]$ | $20.5\ [9.0,\,34.0]$ | 50.4 | $0.693 \pm 0.023$ |
-| `9×275` tagged, $2.5\text{ fb}^{-1}$ (`0.5× σ_BH`) | $(81.6,\,24.4,\,20.3)$ | $422.2 \pm 9.1\text{ (MC)}$ | $79.9\ [65.3,\,95.8]$ | $24.2\ [14.7,\,34.9]$ | $20.3\ [11.3,\,30.8]$ | 52.2 | $0.635 \pm 0.024$ |
 | `9×130` tagged, $1.0\text{ fb}^{-1}$ (`1.0× σ_BH`) | $(13.2,\,3.9,\,3.2)$ | $152.7 \pm 7.2\text{ (MC)} \pm 3.6\text{ (int)}$ | $13.2\ [6.6,\,22.0]$ | $4.1\ [0.0,\,10.4]^*$ | $2.8\ [0.0,\,8.7]^*$ | 54.1 | $0.670 \pm 0.024$ |
 | `9×130` tagged, $10.0\text{ fb}^{-1}$ (`1.0× σ_BH`) | $(132.2,\,39.0,\,31.8)$ | $1,527.5 \pm 72.0\text{ (MC)} \pm 36.0\text{ (int)}$ | $131.9\ [107.8,\,158.3]$ | $40.6\ [24.4,\,58.8]$ | $28.0\ [13.2,\,44.6]$ | 54.1 | $0.700 \pm 0.023$ |
 | `9×275` inclusive, $10.0\text{ fb}^{-1}$ (`1.0× σ_BH`) | $(496.1,\,148.8,\,123.1)$ | $7,848.5 \pm 165.8\text{ (MC)} \pm 342.5\text{ (int)}$ | $473.7\ [419.6,\,531.0]$ | $139.5\ [103.7,\,177.8]$ | $127.8\ [93.0,\,165.5]$ | 51.3 | $0.700 \pm 0.023$ |
