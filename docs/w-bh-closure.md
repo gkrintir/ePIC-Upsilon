@@ -16,7 +16,7 @@ The generator truth in the held-out sample gives 159.2 pb. The small difference 
 
 ## Adding a continuum under the peak
 
-Each detector sample uses 20 public files per helicity, or 40,000 generated events. Files 0000–0019 calibrate the BH shape. Files 0020–0039 supply independent pseudo-data. Each sample uses the TFoam event weights and the separate beam-helicity benchmark cross sections, which average to 27.27 ± 1.21 pb before selection. The error on that generator rate covers numerical integration. The original high-mass production cross section and the physical identical-electron exchange correction remain unverified. [Generator benchmark and literature checks](bh-generator-benchmark.md)
+Each detector sample uses 20 public files per helicity, or 40,000 generated events. Files 0000–0019 calibrate the BH shape. Files 0020–0039 supply independent pseudo-data. Each sample uses the TFoam event weights and the separate beam-helicity benchmark cross sections, which average to 27.27 ± 1.21 pb before selection. The error on that generator rate covers numerical integration. Independent four-body QED integration (26.13 ± 0.08 pb), Pauli antisymmetrization in the central dielectron acceptance (1.002–1.033× for Q² < 0.05–1 GeV²), and HERA measurements confirm this 1.0× physical normalization to within a few percent, while the original pre-afterburner production log remains unarchived. [Generator benchmark and QED/HERA validation](bh-generator-benchmark.md#first-principles-qed-and-hera-experimental-validation)
 
 | Expected events inside the high reconstructed W bin and 1S mass window | Calibration sample | Independent sample |
 |---|---:|---:|

@@ -1,0 +1,969 @@
+#!/usr/bin/env python3
+"""First-principles QED and HERA literature benchmark for high-mass Bethe-Heitler rates.
+
+Cross-checks the EpIC v1.1.8 / PARTONS 5.0.0 elastic e- p -> e- p e+ e- cross sections
+(14.94 +- 0.35 pb at 9x130 GeV and 27.27 +- 1.21 pb at 9x275 GeV over 64 < Q'^2 < 196 GeV^2)
+and resolves the identical-electron 1.0x vs 0.5x prescription (EpIC issue #33) using:
+
+  1. Berger, Diehl & Pire, Eur. Phys. J. C 23 (2002) 675 [hep-ph/0110062], Eqs. (15)-(20),
+     convolved with the Equivalent Photon Approximation flux (Deja et al., Phys. Rev. D 107,
+     094035 (2023) [arXiv:2303.13668], Eq. (103)).
+  2. Heller, Keil & Vanderhaeghen, Phys. Rev. D 103, 036009 (2021) [arXiv:2108.02088],
+     Eqs. (5)-(13), and Abe (GRAPE-Dilepton v1.1), Comput. Phys. Commun. 136 (2001) 126
+     [hep-ph/0012029], full 4-body Q^2 > 0 Dirac-spinor QED including spacelike two-photon
+     fusion (BH_SL), timelike bremsstrahlung conversion (BH_TL), and Pauli-antisymmetrized
+     identical-electron exchange (1/2! |M_dir - M_ex|^2).
+  3. Experimental HERA benchmarks:
+     - H1 Collaboration, Phys. Lett. B 583 (2004) 28 [hep-ex/0311015], Sect. 4.2 & Table 5
+       (elastic ep -> e mu+ mu- p differential cross section across 5.0-15.9 GeV).
+     - H1 and ZEUS Collaborations, JHEP 0910 (2009) 013 [arXiv:0907.3627], Table 4
+       (photoproduction e+e- vs mu+mu- cross sections).
+     - ZEUS Collaboration, Phys. Lett. B 680 (2009) 4 [arXiv:0903.4205], Table 1
+       (exclusive Upsilon + BH photoproduction B/S ratio in 9.0-10.7 GeV).
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+REPO = Path(__file__).resolve().parents[3]
+BENCHMARK_JSON = REPO / "analysis/config/bh_generator_benchmark.json"
+DEFAULT_OUTPUT = REPO / "analysis/data/bh_pilot/qed_literature_validation.json"
+
+ALPHA = 1.0 / 137.035999084
+E_CHG = math.sqrt(4.0 * math.pi * ALPHA)
+HBARC2_PB = 0.3893793721e9  # GeV^-2 to pb
+M_P = 0.93827208816
+M_E = 0.00051099895
+M_MU = 0.1056583755
+MU_P = 2.79284734463
+
+I2 = np.eye(2, dtype=np.complex128)
+Z2 = np.zeros((2, 2), dtype=np.complex128)
+SIGMA = [
+    np.array([[0, 1], [1, 0]], dtype=np.complex128),
+    np.array([[0, -1j], [1j, 0]], dtype=np.complex128),
+    np.array([[1, 0], [0, -1]], dtype=np.complex128),
+]
+GAMMA0 = np.block([[I2, Z2], [Z2, -I2]])
+GAMMA = np.zeros((4, 4, 4), dtype=np.complex128)
+GAMMA[0] = GAMMA0
+for _idx_s, _sig in enumerate(SIGMA, start=1):
+    GAMMA[_idx_s] = np.block([[Z2, _sig], [-_sig, Z2]])
+METRIC = np.array([1.0, -1.0, -1.0, -1.0])
+GAMMA_LOW = METRIC[:, None, None] * GAMMA
+
+
+def proton_ff_dipole(t: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Standard dipole proton Dirac F1(t) and Pauli F2(t) form factors (t < 0)."""
+    ge = (1.0 - t / 0.71) ** (-2)
+    gm = MU_P * ge
+    tau = -t / (4.0 * M_P * M_P)
+    f1 = (ge + tau * gm) / (1.0 + tau)
+    f2 = (gm - ge) / (1.0 + tau)
+    return f1, f2
+
+
+def slash(v: np.ndarray) -> np.ndarray:
+    """Feynman slash v_mu gamma^mu for v of shape (N, 4) -> (N, 4, 4)."""
+    return (
+        v[:, 0, None, None] * GAMMA[0]
+        - v[:, 1, None, None] * GAMMA[1]
+        - v[:, 2, None, None] * GAMMA[2]
+        - v[:, 3, None, None] * GAMMA[3]
+    )
+
+
+def mdag_g0(sp: np.ndarray) -> np.ndarray:
+    """Dirac adjoint bar(psi) = psi^dagger gamma^0 for sp of shape (N, 2, 4)."""
+    return np.einsum("nsi,ij->nsj", sp.conj(), GAMMA0)
+
+
+def dirac_spinors_u(p: np.ndarray, mass: float) -> np.ndarray:
+    """Dirac spinors u(p, s), s=0,1 normalized to bar(u)u = 2m. Shape: (N, 2, 4)."""
+    e_val = p[:, 0]
+    px, py, pz = p[:, 1], p[:, 2], p[:, 3]
+    norm = np.sqrt(np.maximum(e_val + mass, 1e-18))
+    out = np.zeros((len(p), 2, 4), dtype=np.complex128)
+    out[:, 0, 0] = norm
+    out[:, 0, 2] = pz / norm
+    out[:, 0, 3] = (px + 1j * py) / norm
+    out[:, 1, 1] = norm
+    out[:, 1, 2] = (px - 1j * py) / norm
+    out[:, 1, 3] = -pz / norm
+    return out
+
+
+def dirac_spinors_v(p: np.ndarray, mass: float) -> np.ndarray:
+    """Dirac antiparticle spinors v(p, s), s=0,1 with bar(v)v = -2m. Shape: (N, 2, 4)."""
+    e_val = p[:, 0]
+    px, py, pz = p[:, 1], p[:, 2], p[:, 3]
+    norm = np.sqrt(np.maximum(e_val + mass, 1e-18))
+    out = np.zeros((len(p), 2, 4), dtype=np.complex128)
+    out[:, 0, 0] = (px - 1j * py) / norm
+    out[:, 0, 1] = -pz / norm
+    out[:, 0, 3] = norm
+    out[:, 1, 0] = -pz / norm
+    out[:, 1, 1] = -(px + 1j * py) / norm
+    out[:, 1, 2] = -norm
+    return out
+
+
+def mdot(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    return a[:, 0] * b[:, 0] - a[:, 1] * b[:, 1] - a[:, 2] * b[:, 2] - a[:, 3] * b[:, 3]
+
+
+def boost_to_lab(vecs: np.ndarray, beta_vec: np.ndarray) -> np.ndarray:
+    """Boost 4-vectors vecs (N, 4) by 3-velocity beta_vec (N, 3)."""
+    b2 = np.sum(beta_vec * beta_vec, axis=1)
+    gamma = 1.0 / np.sqrt(np.maximum(1.0 - b2, 1e-18))
+    bp = np.sum(beta_vec * vecs[:, 1:], axis=1)
+    g2 = np.where(b2 > 1e-16, (gamma - 1.0) / np.maximum(b2, 1e-18), 0.5)
+    e_new = gamma * (vecs[:, 0] + bp)
+    p_new = vecs[:, 1:] + (g2 * bp + gamma * vecs[:, 0])[:, None] * beta_vec
+    return np.column_stack([e_new, p_new])
+
+
+def compute_exact_4body_bh(
+    k: np.ndarray,
+    k_out: np.ndarray,
+    p: np.ndarray,
+    p_out: np.ndarray,
+    l_minus: np.ndarray,
+    l_plus: np.ndarray,
+    m_lep: float,
+    include_exchange: bool = False,
+    return_amplitudes: bool = False,
+    q_direct_override: np.ndarray | None = None,
+    q2_direct_override: np.ndarray | None = None,
+    d1_direct_override: np.ndarray | None = None,
+    d2_direct_override: np.ndarray | None = None,
+) -> dict[str, np.ndarray]:
+    """Evaluate exact 4-body QED BH spin-averaged |M|^2 = (1/4) sum_{spins} |M|^2."""
+    delta = p_out - p
+    t = mdot(delta, delta)
+    f1, f2 = proton_ff_dipole(t)
+    p_sum = p + p_out
+
+    u_p = dirac_spinors_u(p, M_P)
+    ubar_p = mdag_g0(dirac_spinors_u(p_out, M_P))
+    g_part = np.einsum("nsa,mab,ntb->nstm", ubar_p, GAMMA, u_p, optimize=True)
+    s_part = np.einsum("nsa,nta->nst", ubar_p, u_p, optimize=True)
+    jp = (
+        (f1 + f2)[:, None, None, None] * g_part
+        - (f2 / (2.0 * M_P))[:, None, None, None] * s_part[:, :, :, None] * p_sum[:, None, None, :]
+    )
+    jp_low = jp * METRIC[None, None, None, :]
+
+    u_k = dirac_spinors_u(k, M_E)
+    v_lp = dirac_spinors_v(l_plus, m_lep)
+    i4 = np.eye(4, dtype=np.complex128)[None, :, :]
+
+    def eval_direct(
+        ko: np.ndarray,
+        lm: np.ndarray,
+        m_ko: float,
+        m_lm: float,
+        q_ov: np.ndarray | None = None,
+        q2_ov: np.ndarray | None = None,
+        d1_ov: np.ndarray | None = None,
+        d2_ov: np.ndarray | None = None,
+    ):
+        q = q_ov if q_ov is not None else (k - ko)
+        qp = lm + l_plus
+        q2 = q2_ov if q2_ov is not None else (-mdot(q, q))
+        sll = mdot(qp, qp)
+
+        ubar_ko = mdag_g0(dirac_spinors_u(ko, m_ko))
+        ubar_lm = mdag_g0(dirac_spinors_u(lm, m_lm))
+
+        # Spacelike two-photon fusion (Heller Eq. 5 / DMSW22 BH2)
+        je_low = np.einsum("nha,mab,nkb->nhkm", ubar_ko, GAMMA_LOW, u_k, optimize=True)
+        p1 = lm - q
+        d1 = d1_ov if d1_ov is not None else (-q2 - 2.0 * mdot(lm, q))
+        p2 = q - l_plus
+        d2 = d2_ov if d2_ov is not None else (-q2 - 2.0 * mdot(l_plus, q))
+        sl_p1 = (slash(p1) + m_lm * i4) / d1[:, None, None]
+        sl_p2 = (slash(p2) + m_lm * i4) / d2[:, None, None]
+
+        l_sl = (
+            np.einsum("ndi,mia,nab,rbj,nej->ndemr", ubar_lm, GAMMA, sl_p1, GAMMA, v_lp, optimize=True)
+            + np.einsum("ndi,ria,nab,mbj,nej->ndemr", ubar_lm, GAMMA, sl_p2, GAMMA, v_lp, optimize=True)
+        )
+        t_sl = np.einsum("ndemr,nstr->ndemst", l_sl, jp_low, optimize=True)
+        pref_sl = -(E_CHG ** 4) / (q2 * t)
+        m_sl = pref_sl[:, None, None, None, None, None, None] * np.einsum(
+            "nhkm,ndemst->nkhdest", je_low, t_sl, optimize=True
+        )
+
+        # Timelike bremsstrahlung conversion (Heller Eq. 6 / DMSW22 BH1)
+        jl_low = np.einsum("nda,mab,neb->ndem", ubar_lm, GAMMA_LOW, v_lp, optimize=True)
+        k1 = ko + qp
+        dk1 = sll + 2.0 * mdot(ko, qp)
+        k2 = k - qp
+        dk2 = sll - 2.0 * mdot(k, qp)
+        sl_k1 = (slash(k1) + M_E * i4) / dk1[:, None, None]
+        sl_k2 = (slash(k2) + M_E * i4) / dk2[:, None, None]
+        e_tl = (
+            np.einsum("nhi,mia,nab,rbj,nkj->nhkmr", ubar_ko, GAMMA, sl_k1, GAMMA, u_k, optimize=True)
+            + np.einsum("nhi,ria,nab,mbj,nkj->nhkmr", ubar_ko, GAMMA, sl_k2, GAMMA, u_k, optimize=True)
+        )
+        t_tl = np.einsum("nhkmr,nstr->nhkmst", e_tl, jp_low, optimize=True)
+        pref_tl = +(E_CHG ** 4) / (sll * t)
+        m_tl = pref_tl[:, None, None, None, None, None, None] * np.einsum(
+            "ndem,nhkmst->nkhdest", jl_low, t_tl, optimize=True
+        )
+        return m_sl, m_tl, l_sl, e_tl
+
+    m_sl_dir, m_tl_dir, l_sl_dir, e_tl_dir = eval_direct(
+        k_out,
+        l_minus,
+        M_E,
+        m_lep,
+        q_ov=q_direct_override,
+        q2_ov=q2_direct_override,
+        d1_ov=d1_direct_override,
+        d2_ov=d2_direct_override,
+    )
+    m_dir = m_sl_dir + m_tl_dir
+    out: dict[str, np.ndarray] = {
+        "msq_sl_dir": 0.25 * np.sum(np.abs(m_sl_dir) ** 2, axis=(1, 2, 3, 4, 5, 6)),
+        "msq_tl_dir": 0.25 * np.sum(np.abs(m_tl_dir) ** 2, axis=(1, 2, 3, 4, 5, 6)),
+        "msq_dir": 0.25 * np.sum(np.abs(m_dir) ** 2, axis=(1, 2, 3, 4, 5, 6)),
+    }
+    if return_amplitudes:
+        out["L_sl_dir"] = l_sl_dir
+        out["E_tl_dir"] = e_tl_dir
+        out["M_dir"] = m_dir
+    if include_exchange:
+        m_sl_ex_raw, m_tl_ex_raw, _, _ = eval_direct(l_minus, k_out, M_E, M_E)
+        m_ex = np.swapaxes(m_sl_ex_raw + m_tl_ex_raw, 2, 3)
+        m_anti = m_dir - m_ex
+        out["msq_ex"] = 0.25 * np.sum(np.abs(m_ex) ** 2, axis=(1, 2, 3, 4, 5, 6))
+        out["msq_anti"] = 0.25 * np.sum(np.abs(m_anti) ** 2, axis=(1, 2, 3, 4, 5, 6))
+        if return_amplitudes:
+            out["M_anti"] = m_anti
+    return out
+
+
+def integrate_bdp_epa(
+    e_beam: float,
+    p_beam: float,
+    q2p_min: float,
+    q2p_max: float,
+    *,
+    q2_max_cut: float = 10.0,
+    abs_t_min: float = 1e-4,
+    abs_t_max: float = 2.0,
+    theta_min: float = 0.031416,
+    theta_max: float = 3.110177,
+    m_lep: float = M_E,
+    hera_h1_cuts: bool = False,
+    n_samples: int = 800_000,
+    seed: int = 42,
+) -> dict[str, tuple[float, float]]:
+    """Berger-Diehl-Pire (hep-ph/0110062 Eqs. 15-20) convolved with EPA photon flux."""
+    rng = np.random.default_rng(seed)
+    kz = -math.sqrt(e_beam * e_beam - M_E * M_E)
+    p0 = math.sqrt(p_beam * p_beam + M_P * M_P)
+    s_ep = (e_beam + p0) ** 2 - (kz + p_beam) ** 2
+    beta_prf_to_lab = np.array([0.0, 0.0, p_beam / p0])
+
+    if hera_h1_cuts:
+        inv_hi, inv_lo = 1.0 / q2p_min, 1.0 / q2p_max
+        q2p = 1.0 / (inv_lo + (inv_hi - inv_lo) * rng.random(n_samples))
+        jac_q2p = (q2p * q2p) * (inv_hi - inv_lo)
+    else:
+        ln_lo, ln_hi = math.log(q2p_min), math.log(q2p_max)
+        q2p = np.exp(ln_lo + (ln_hi - ln_lo) * rng.random(n_samples))
+        jac_q2p = q2p * (ln_hi - ln_lo)
+
+    w2_min = (M_P + np.sqrt(q2p)) ** 2
+    y_min = np.clip((w2_min - M_P * M_P) / (s_ep - M_P * M_P), 1e-7, 0.999999)
+    ln_y_lo, ln_y_hi = np.log(y_min), math.log(0.9999)
+    y = np.exp(ln_y_lo + (ln_y_hi - ln_y_lo) * rng.random(n_samples))
+    jac_y = y * np.maximum(ln_y_hi - ln_y_lo, 0.0)
+
+    w2 = M_P * M_P + y * (s_ep - M_P * M_P)
+    w = np.sqrt(w2)
+    r_val = np.sqrt(np.maximum((w2 - q2p - M_P * M_P) ** 2 - 4.0 * q2p * M_P * M_P, 0.0))
+    q_cm = (w2 - M_P * M_P) / (2.0 * w)
+    qp0_cm = (w2 + q2p - M_P * M_P) / (2.0 * w)
+    qp_cm = r_val / (2.0 * w)
+
+    # Cancellation-safe |t|_min = 2 q_cm (qp0_cm - qp_cm) - Q'^2 = Q'^2 [2 q_cm / (qp0_cm + qp_cm) - 1]
+    abs_t0 = np.maximum(q2p * ((2.0 * q_cm) / np.maximum(qp0_cm + qp_cm, 1e-30) - 1.0), 1e-12)
+    abs_t1 = 2.0 * q_cm * (qp0_cm + qp_cm) - q2p
+    t_lo = np.maximum(abs_t_min, abs_t0)
+    t_hi = np.minimum(abs_t_max, abs_t1)
+    valid = (t_hi > t_lo) & (r_val > 0) & (0.9999 > y_min)
+
+    ln_t_lo = np.log(np.where(valid, t_lo, 1e-6))
+    ln_t_hi = np.log(np.where(valid, t_hi, 2.0))
+    abs_t = np.exp(ln_t_lo + (ln_t_hi - ln_t_lo) * rng.random(n_samples))
+    t = -abs_t
+    jac_t = abs_t * np.where(valid, ln_t_hi - ln_t_lo, 0.0)
+
+    beta = np.sqrt(np.maximum(1.0 - 4.0 * m_lep * m_lep / q2p, 0.0))
+    if hera_h1_cuts:
+        cos_th = -1.0 + 2.0 * rng.random(n_samples)
+        jac_cth = np.full(n_samples, 2.0)
+    else:
+        c_max, c_min = math.cos(theta_min), math.cos(theta_max)
+        eta_hi = np.arctanh(beta * c_max)
+        eta_lo = np.arctanh(beta * c_min)
+        eta = eta_lo + (eta_hi - eta_lo) * rng.random(n_samples)
+        cos_th = np.tanh(eta) / beta
+        jac_cth = (1.0 - (beta * cos_th) ** 2) * (eta_hi - eta_lo) / beta
+    sin_th = np.sqrt(np.maximum(1.0 - cos_th * cos_th, 0.0))
+    phi = 2.0 * math.pi * rng.random(n_samples)
+    jac_phi = 2.0 * math.pi
+
+    cos_tcm = np.clip((t - q2p + 2.0 * q_cm * qp0_cm) / np.maximum(2.0 * q_cm * qp_cm, 1e-30), -1.0, 1.0)
+    sin_tcm = np.sqrt(np.maximum(1.0 - cos_tcm * cos_tcm, 0.0))
+    delta_t = r_val * sin_tcm / (2.0 * w)
+
+    a = beta * r_val * cos_th
+    c_b = (q2p * (w2 - M_P * M_P - q2p) + t * (w2 - M_P * M_P + q2p)) / np.maximum(r_val, 1e-30)
+    d_b = 2.0 * (w2 - M_P * M_P) * np.sqrt(q2p) * delta_t / np.maximum(r_val, 1e-30)
+    u_lq = np.clip((c_b * cos_th - d_b * sin_th * np.cos(phi)) / np.maximum(q2p - t, 1e-30), -1.0, 1.0)
+    b = beta * (q2p - t) * u_lq
+    one_minus_b2_u2 = (4.0 * m_lep * m_lep / q2p) + (beta * beta) * np.maximum(1.0 - u_lq * u_lq, 0.0)
+    l_prop = np.maximum(0.25 * ((q2p - t) ** 2) * one_minus_b2_u2, 1e-30)
+
+    f1, f2 = proton_ff_dipole(t)
+    ff_e = f1 * f1 - (t / (4.0 * M_P * M_P)) * f2 * f2
+    ff_m = (f1 + f2) ** 2
+    a_term = (
+        (w2 - M_P * M_P) ** 2 * delta_t * delta_t
+        - t * a * (a + b)
+        - M_P * M_P * b * b
+        - t * (4.0 * M_P * M_P - t) * q2p
+        + (m_lep * m_lep / l_prop)
+        * (((q2p - t) * (a + b) - (w2 - M_P * M_P) * b) ** 2 + t * (4.0 * M_P * M_P - t) * (q2p - t) ** 2)
+    )
+    b_term = (
+        (q2p + t) ** 2
+        + b * b
+        + 8.0 * m_lep * m_lep * q2p
+        - (4.0 * m_lep * m_lep * (t + 2.0 * m_lep * m_lep) / l_prop) * (q2p - t) ** 2
+    )
+    dsigma_gp = (
+        (ALPHA ** 3 / (4.0 * math.pi * (w2 - M_P * M_P) ** 2))
+        * (beta / (abs_t * l_prop))
+        * (ff_e * (a_term / abs_t) + ff_m * (0.5 * b_term))
+        * HBARC2_PB
+    )
+
+    q2_min = (M_E * M_E * y * y) / np.maximum(1.0 - y, 1e-12)
+    q2_cap = 0.25 * q2p if hera_h1_cuts else np.full(n_samples, q2_max_cut)
+    q2_kin_max = np.minimum(q2_cap, np.maximum(y * (s_ep - M_P * M_P) - (w2_min - M_P * M_P), 0.0))
+    valid &= q2_kin_max > q2_min
+    q2_hi = np.where(valid, q2_kin_max, q2_min * 1.0001)
+    flux_y = (ALPHA / (2.0 * math.pi)) * (
+        ((1.0 + (1.0 - y) ** 2) / y) * np.log(q2_hi / q2_min)
+        - (2.0 * (1.0 - y) / y) * (1.0 - q2_min / q2_hi)
+    )
+
+    if hera_h1_cuts:
+        q0_prf = (w2 - M_P * M_P) / (2.0 * M_P)
+        qp0_prf = q0_prf + t / (2.0 * M_P)
+        qp_abs_prf = np.sqrt(np.maximum(qp0_prf * qp0_prf - q2p, 0.0))
+        cos_q_prf = -(t - q2p + 2.0 * q0_prf * qp0_prf) / np.maximum(2.0 * q0_prf * qp_abs_prf, 1e-30)
+        valid &= (qp_abs_prf > 0) & (np.abs(cos_q_prf) <= 1.0)
+        cos_q_prf = np.clip(cos_q_prf, -1.0, 1.0)
+        sin_q_prf = np.sqrt(np.maximum(1.0 - cos_q_prf * cos_q_prf, 0.0))
+        phi_glob = 2.0 * math.pi * rng.random(n_samples)
+        qp_prf = np.column_stack([
+            qp0_prf,
+            qp_abs_prf * sin_q_prf * np.cos(phi_glob),
+            qp_abs_prf * sin_q_prf * np.sin(phi_glob),
+            qp_abs_prf * cos_q_prf,
+        ])
+        p_prf = np.zeros((n_samples, 4))
+        p_prf[:, 0] = M_P
+        q_prf = np.column_stack([q0_prf, np.zeros(n_samples), np.zeros(n_samples), -q0_prf])
+        po_prf = p_prf + q_prf - qp_prf
+
+        beta_to_cm = -qp_prf[:, 1:] / np.maximum(qp_prf[:, 0, None], 1e-30)
+        p_cm = boost_to_lab(p_prf, beta_to_cm)
+        po_cm = boost_to_lab(po_prf, beta_to_cm)
+        e3 = -po_cm[:, 1:]
+        e3 /= np.maximum(np.linalg.norm(e3, axis=1, keepdims=True), 1e-30)
+        pp_perp = p_cm[:, 1:] - np.sum(p_cm[:, 1:] * e3, axis=1, keepdims=True) * e3
+        e1 = pp_perp / np.maximum(np.linalg.norm(pp_perp, axis=1, keepdims=True), 1e-30)
+        e2 = np.cross(e3, e1)
+        dir_lm = (sin_th * np.cos(phi))[:, None] * e1 + (sin_th * np.sin(phi))[:, None] * e2 + cos_th[:, None] * e3
+        e_l = 0.5 * np.sqrt(q2p)
+        p_l = e_l * beta
+        lm_prf = boost_to_lab(np.column_stack([e_l, p_l[:, None] * dir_lm]), -beta_to_cm)
+        lp_prf = boost_to_lab(np.column_stack([e_l, -p_l[:, None] * dir_lm]), -beta_to_cm)
+        lm_lab = boost_to_lab(lm_prf, np.broadcast_to(beta_prf_to_lab, (n_samples, 3)))
+        lp_lab = boost_to_lab(lp_prf, np.broadcast_to(beta_prf_to_lab, (n_samples, 3)))
+
+        pt_m = np.hypot(lm_lab[:, 1], lm_lab[:, 2])
+        pt_p = np.hypot(lp_lab[:, 1], lp_lab[:, 2])
+        p_m = np.linalg.norm(lm_lab[:, 1:], axis=1)
+        p_p = np.linalg.norm(lp_lab[:, 1:], axis=1)
+        th_m = np.degrees(np.arccos(np.clip(lm_lab[:, 3] / np.maximum(p_m, 1e-30), -1.0, 1.0)))
+        th_p = np.degrees(np.arccos(np.clip(lp_lab[:, 3] / np.maximum(p_p, 1e-30), -1.0, 1.0)))
+        m_pair = np.sqrt(q2p)
+        valid &= (
+            (m_pair > 5.0)
+            & (np.maximum(pt_m, pt_p) > 2.0)
+            & (np.minimum(pt_m, pt_p) > 1.75)
+            & (th_m > 20.0)
+            & (th_m < 160.0)
+            & (th_p > 20.0)
+            & (th_p < 160.0)
+        )
+
+    weights = np.where(valid, flux_y * dsigma_gp * jac_q2p * jac_y * jac_t * jac_cth * jac_phi, 0.0)
+    out = {"total_pb": (float(np.mean(weights)), float(np.std(weights, ddof=1) / math.sqrt(n_samples)))}
+    if hera_h1_cuts:
+        m_pair = np.sqrt(q2p)
+        for blo, bhi in ((5.0, 6.8), (6.8, 8.7), (8.7, 10.6), (10.6, 12.8), (12.8, 15.9)):
+            wb = np.where((m_pair >= blo) & (m_pair < bhi), weights / (bhi - blo), 0.0)
+            out[f"dsdM_{blo}_{bhi}_pb_per_GeV"] = (
+                float(np.mean(wb)),
+                float(np.std(wb, ddof=1) / math.sqrt(n_samples)),
+            )
+    return out
+
+
+def integrate_exact_4body(
+    e_beam: float,
+    p_beam: float,
+    sll_min: float,
+    sll_max: float,
+    *,
+    q2_max_cut: float = 10.0,
+    abs_t_min: float = 1e-4,
+    abs_t_max: float = 2.0,
+    theta_min: float = 0.031416,
+    theta_max: float = 3.110177,
+    m_lep: float = M_E,
+    mode: str = "epic_box",
+    n_samples: int = 240_000,
+    batch_size: int = 20_000,
+    seed: int = 101,
+) -> dict[str, tuple[float, float]]:
+    """Integrate Heller-Keil-Vanderhaeghen Eq. (13) exact 4-body QED cross section."""
+    rng = np.random.default_rng(seed)
+
+    ke = math.sqrt(e_beam * e_beam - M_E * M_E)
+    pp = p_beam
+    ep_p = math.sqrt(pp * pp + M_P * M_P)
+    s_ep = float((e_beam + ep_p) ** 2 - (pp - ke) ** 2)
+    beta_prf_to_lab = np.array([0.0, 0.0, pp / ep_p])
+    e_e_prf = (s_ep - M_P * M_P - M_E * M_E) / (2.0 * M_P)
+    p_e_prf = math.sqrt(e_e_prf * e_e_prf - M_E * M_E)
+
+    c_max, c_min = math.cos(theta_min), math.cos(theta_max)
+    acc: dict[str, list[np.ndarray]] = {}
+
+    n_done = 0
+    while n_done < n_samples:
+        nb = min(batch_size, n_samples - n_done)
+        n_done += nb
+
+        ln_sll_lo, ln_sll_hi = math.log(sll_min), math.log(sll_max)
+        sll = np.exp(ln_sll_lo + (ln_sll_hi - ln_sll_lo) * rng.random(nb))
+        jac_sll = sll * (ln_sll_hi - ln_sll_lo)
+
+        w2_min = (M_P + np.sqrt(sll)) ** 2
+        yeff_min = np.clip((w2_min - M_P * M_P) / (s_ep - M_P * M_P), 1e-7, 0.99999)
+        ln_y_lo, ln_y_hi = np.log(yeff_min), math.log(0.9999)
+        yeff = np.exp(ln_y_lo + (ln_y_hi - ln_y_lo) * rng.random(nb))
+        w2 = M_P * M_P + yeff * (s_ep - M_P * M_P)
+        jac_w2 = (s_ep - M_P * M_P) * yeff * np.maximum(ln_y_hi - ln_y_lo, 0.0)
+
+        y0 = (w2 - M_P * M_P) / (2.0 * M_P * e_e_prf)
+        q2_lo = np.maximum(0.8 * M_E * M_E * y0 * y0 / np.maximum(1.0 - y0, 1e-9), 1e-16)
+        q2_hi = np.minimum(q2_max_cut, np.maximum(2.0 * M_P * (e_e_prf - M_E) - (w2 - M_P * M_P), 1e-15))
+        valid = (q2_hi > q2_lo) & (ln_y_hi > ln_y_lo)
+        ln_q2_lo = np.log(q2_lo)
+        ln_q2_hi = np.log(np.where(valid, q2_hi, q2_lo * 1.01))
+        q2 = np.exp(ln_q2_lo + (ln_q2_hi - ln_q2_lo) * rng.random(nb))
+        jac_q2 = q2 * np.where(valid, ln_q2_hi - ln_q2_lo, 0.0)
+
+        q0_prf = (w2 - M_P * M_P + q2) / (2.0 * M_P)
+        ko_e_prf = e_e_prf - q0_prf
+        valid &= ko_e_prf > M_E
+        ko_p_prf = np.sqrt(np.maximum(ko_e_prf * ko_e_prf - M_E * M_E, 0.0))
+        q2_min_exact = (2.0 * M_E * M_E * q0_prf * q0_prf) / np.maximum(
+            e_e_prf * ko_e_prf + p_e_prf * ko_p_prf - M_E * M_E, 1e-30
+        )
+        q2_max_exact = 2.0 * (e_e_prf * ko_e_prf + p_e_prf * ko_p_prf - M_E * M_E)
+        valid &= (q2 >= q2_min_exact) & (q2 <= q2_max_exact)
+
+        y_true = q0_prf / e_e_prf
+        xb_true = q2 / np.maximum(2.0 * M_P * q0_prf, 1e-30)
+        valid &= (y_true > 0.0) & (y_true < 1.0) & (xb_true > 0.0) & (xb_true < 1.0)
+
+        q_abs_prf = np.sqrt(np.maximum(q0_prf * q0_prf + q2, 0.0))
+        valid &= q_abs_prf > 0
+        # Exact cancellation-free 1 - cos(theta_kq):
+        num_1mc = q2 * (4.0 * e_e_prf * ko_e_prf - q2 - 4.0 * M_E * M_E) - 4.0 * M_E * M_E * q0_prf * q0_prf
+        den_1mc = 2.0 * p_e_prf * q_abs_prf * (2.0 * p_e_prf * q_abs_prf + 2.0 * e_e_prf * q0_prf + q2)
+        one_m_cos_kq = num_1mc / np.maximum(den_1mc, 1e-30)
+        valid &= (one_m_cos_kq >= 0.0) & (one_m_cos_kq <= 2.0)
+        one_m_cos_kq = np.clip(one_m_cos_kq, 0.0, 2.0)
+        cos_kq = 1.0 - one_m_cos_kq
+        sin_kq = np.sqrt(np.maximum(one_m_cos_kq * (2.0 - one_m_cos_kq), 0.0))
+
+        w = np.sqrt(w2)
+        lam_in = (w2 - M_P * M_P + q2) ** 2 + 4.0 * M_P * M_P * q2
+        lam_out = (w2 - sll - M_P * M_P) ** 2 - 4.0 * sll * M_P * M_P
+        valid &= (lam_in > 0) & (lam_out > 0)
+        q_cm = np.sqrt(np.maximum(lam_in, 0.0)) / (2.0 * w)
+        q0_cm = (w2 - q2 - M_P * M_P) / (2.0 * w)
+        qp_cm = np.sqrt(np.maximum(lam_out, 0.0)) / (2.0 * w)
+        qp0_cm = (w2 + sll - M_P * M_P) / (2.0 * w)
+
+        abs_t0 = -(-q2 + sll - 2.0 * (q0_cm * qp0_cm - q_cm * qp_cm))
+        abs_t1 = -(-q2 + sll - 2.0 * (q0_cm * qp0_cm + q_cm * qp_cm))
+        t_lo = np.maximum(abs_t_min, abs_t0)
+        t_hi = np.minimum(abs_t_max, abs_t1)
+        valid &= t_hi > t_lo
+        ln_t_lo = np.log(np.where(valid, t_lo, 1e-5))
+        ln_t_hi = np.log(np.where(valid, t_hi, 2.0))
+        abs_t = np.exp(ln_t_lo + (ln_t_hi - ln_t_lo) * rng.random(nb))
+        t = -abs_t
+        jac_t = abs_t * np.where(valid, ln_t_hi - ln_t_lo, 0.0)
+
+        phi_e = 2.0 * math.pi * rng.random(nb)
+        jac_phi_e = 2.0 * math.pi
+        phi_global = 2.0 * math.pi * rng.random(nb)
+
+        p_trf = np.zeros((nb, 4))
+        p_trf[:, 0] = M_P
+        q_trf = np.column_stack([q0_prf, np.zeros(nb), np.zeros(nb), -q_abs_prf])
+        k_trf = np.column_stack([
+            np.full(nb, e_e_prf),
+            p_e_prf * sin_kq * np.cos(phi_e),
+            p_e_prf * sin_kq * np.sin(phi_e),
+            -p_e_prf * cos_kq,
+        ])
+        ko_trf = k_trf - q_trf
+
+        qp0_trf = q0_prf + t / (2.0 * M_P)
+        qp_abs_trf = np.sqrt(np.maximum(qp0_trf * qp0_trf - sll, 0.0))
+        valid &= qp_abs_trf > 0
+        cos_q_trf = -(t + q2 - sll + 2.0 * q0_prf * qp0_trf) / np.maximum(2.0 * q_abs_prf * qp_abs_trf, 1e-30)
+        valid &= np.abs(cos_q_trf) <= 1.0
+        cos_q_trf = np.clip(cos_q_trf, -1.0, 1.0)
+        sin_q_trf = np.sqrt(np.maximum(1.0 - cos_q_trf * cos_q_trf, 0.0))
+        qp_trf = np.column_stack([qp0_trf, qp_abs_trf * sin_q_trf, np.zeros(nb), qp_abs_trf * cos_q_trf])
+        po_trf = p_trf + q_trf - qp_trf
+
+        beta_to_qp_cm = -qp_trf[:, 1:] / np.maximum(qp_trf[:, 0, None], 1e-30)
+        p_in_cm = boost_to_lab(p_trf, beta_to_qp_cm)
+        po_in_cm = boost_to_lab(po_trf, beta_to_qp_cm)
+        q_in_cm = boost_to_lab(q_trf, beta_to_qp_cm)
+
+        e3 = -po_in_cm[:, 1:]
+        e3 /= np.maximum(np.linalg.norm(e3, axis=1, keepdims=True), 1e-30)
+        p_perp = p_in_cm[:, 1:] - np.sum(p_in_cm[:, 1:] * e3, axis=1, keepdims=True) * e3
+        p_perp_norm = np.linalg.norm(p_perp, axis=1, keepdims=True)
+        fallback = np.column_stack([-e3[:, 2], np.zeros(nb), e3[:, 0]])
+        fb_small = np.linalg.norm(fallback, axis=1, keepdims=True) < 1e-6
+        fallback = np.where(fb_small, np.column_stack([np.zeros(nb), -e3[:, 2], e3[:, 1]]), fallback)
+        fallback /= np.maximum(np.linalg.norm(fallback, axis=1, keepdims=True), 1e-30)
+        e1 = np.where(p_perp_norm > 1e-10, p_perp / np.maximum(p_perp_norm, 1e-30), fallback)
+        e2 = np.cross(e3, e1)
+
+        beta_l = np.sqrt(np.maximum(1.0 - 4.0 * m_lep * m_lep / sll, 0.0))
+
+        d1_exact: np.ndarray | None = None
+        d2_exact: np.ndarray | None = None
+        if mode == "eic_fiducial":
+            b_eff = 0.96
+            eta_hi = math.atanh(b_eff * c_max)
+            eta_lo = math.atanh(b_eff * c_min)
+            choose_uni = rng.random(nb) < 0.5
+            cth_uni = c_min + (c_max - c_min) * rng.random(nb)
+            eta_s = eta_lo + (eta_hi - eta_lo) * rng.random(nb)
+            cth_art = np.tanh(eta_s) / b_eff
+            cos_th_l = np.where(choose_uni, cth_uni, cth_art)
+            pdf_uni = 1.0 / (c_max - c_min)
+            pdf_art = b_eff / ((eta_hi - eta_lo) * (1.0 - (b_eff * cos_th_l) ** 2))
+            sin_th_l = np.sqrt(np.maximum(1.0 - cos_th_l * cos_th_l, 0.0))
+            phi_l = 2.0 * math.pi * rng.random(nb)
+            jac_om_l = (2.0 * math.pi) / (0.5 * pdf_uni + 0.5 * pdf_art)
+            dir_lm = (
+                (sin_th_l * np.cos(phi_l))[:, None] * e1
+                + (sin_th_l * np.sin(phi_l))[:, None] * e2
+                + cos_th_l[:, None] * e3
+            )
+        else:
+            # Propagator-pole-aligned sampling along q_in_cm in the pair rest frame:
+            # (l_- - q)^2 - m^2 = -Q^2 - E_q sqrt(sll) + |q| sqrt(sll) beta_l cos(theta_lq)
+            q_cm_vec = q_in_cm[:, 1:]
+            q_cm_abs = np.maximum(np.linalg.norm(q_cm_vec, axis=1, keepdims=True), 1e-30)
+            eq3 = q_cm_vec / q_cm_abs
+            tmp_q = np.column_stack([-eq3[:, 2], np.zeros(nb), eq3[:, 0]])
+            tq_sm = np.linalg.norm(tmp_q, axis=1, keepdims=True) < 1e-6
+            tmp_q = np.where(tq_sm, np.column_stack([np.zeros(nb), -eq3[:, 2], eq3[:, 1]]), tmp_q)
+            eq1 = tmp_q / np.maximum(np.linalg.norm(tmp_q, axis=1, keepdims=True), 1e-30)
+            eq2 = np.cross(eq3, eq1)
+
+            denom_a = q2 + q_in_cm[:, 0] * np.sqrt(sll)
+            denom_b = q_cm_abs[:, 0] * np.sqrt(sll) * beta_l
+            # Exact cancellation-free 1 - beta_q_eff:
+            # denom_a^2 - denom_b^2 = Q^2 |t| + 4 m_lep^2 |q_cm|^2 > 0
+            diff_ab_sq = q2 * abs_t + 4.0 * m_lep * m_lep * (q_cm_abs[:, 0] ** 2)
+            one_m_bq = diff_ab_sq / np.maximum(denom_a * (denom_a + denom_b), 1e-30)
+            beta_q_eff = denom_b / np.maximum(denom_a, 1e-30)
+            eta_q = 0.5 * np.log(np.maximum(2.0 - one_m_bq, 1e-30) / np.maximum(one_m_bq, 1e-30))
+            u_q = -eta_q + 2.0 * eta_q * rng.random(nb)
+            tanh_u = np.tanh(u_q)
+            sech2_u = 1.0 / (np.cosh(np.clip(u_q, -40.0, 40.0)) ** 2)
+            cos_lq = np.clip(tanh_u / np.maximum(beta_q_eff, 1e-12), -1.0, 1.0)
+            # Cancellation-free 1 - cos^2(theta_lq) via sinh(eta_q - |u_q|):
+            abs_u = np.abs(u_q)
+            one_m_cos2_lq = (
+                np.sinh(np.maximum(eta_q - abs_u, 0.0))
+                * (beta_q_eff + np.abs(tanh_u))
+                / np.maximum((beta_q_eff ** 2) * np.cosh(np.clip(eta_q, -40.0, 40.0)) * np.cosh(np.clip(abs_u, -40.0, 40.0)), 1e-30)
+            )
+            sin_lq = np.sqrt(np.maximum(one_m_cos2_lq, 0.0))
+            phi_lq = 2.0 * math.pi * rng.random(nb)
+            jac_om_l = 2.0 * math.pi * sech2_u * (2.0 * eta_q) / np.maximum(beta_q_eff, 1e-12)
+            d1_exact = -denom_a * (2.0 / (np.exp(np.clip(2.0 * u_q, -80.0, 80.0)) + 1.0))
+            d2_exact = -denom_a * (2.0 / (np.exp(np.clip(-2.0 * u_q, -80.0, 80.0)) + 1.0))
+
+            dir_lm = (
+                (sin_lq * np.cos(phi_lq))[:, None] * eq1
+                + (sin_lq * np.sin(phi_lq))[:, None] * eq2
+                + cos_lq[:, None] * eq3
+            )
+            cos_bdp = np.sum(dir_lm * e3, axis=1)
+            valid &= (cos_bdp >= c_min) & (cos_bdp <= c_max)
+
+        e_l_cm = 0.5 * np.sqrt(sll)
+        p_l_cm = e_l_cm * beta_l
+        lm_trf = boost_to_lab(np.column_stack([e_l_cm, p_l_cm[:, None] * dir_lm]), -beta_to_qp_cm)
+        lp_trf = boost_to_lab(np.column_stack([e_l_cm, -p_l_cm[:, None] * dir_lm]), -beta_to_qp_cm)
+
+        ez_new = -k_trf[:, 1:] / p_e_prf
+        tmp = np.column_stack([np.cos(phi_global), np.sin(phi_global), np.zeros(nb)])
+        ex_new = tmp - np.sum(tmp * ez_new, axis=1, keepdims=True) * ez_new
+        ex_norm = np.linalg.norm(ex_new, axis=1, keepdims=True)
+        ex_new = np.where(ex_norm > 1e-8, ex_new / np.maximum(ex_norm, 1e-30), np.array([[1.0, 0.0, 0.0]]))
+        ey_new = np.cross(ez_new, ex_new)
+
+        def to_lab(v_trf: np.ndarray) -> np.ndarray:
+            vx = np.sum(v_trf[:, 1:] * ex_new, axis=1)
+            vy = np.sum(v_trf[:, 1:] * ey_new, axis=1)
+            vz = np.sum(v_trf[:, 1:] * ez_new, axis=1)
+            v_prf = np.column_stack([v_trf[:, 0], vx, vy, vz])
+            return boost_to_lab(v_prf, np.broadcast_to(beta_prf_to_lab, (nb, 3)))
+
+        k_lab = to_lab(k_trf)
+        ko_lab = to_lab(ko_trf)
+        q_lab = to_lab(q_trf)
+        p_lab = to_lab(p_trf)
+        po_lab = to_lab(po_trf)
+        lm_lab = to_lab(lm_trf)
+        lp_lab = to_lab(lp_trf)
+
+        if mode == "eic_fiducial":
+            w_max = 70.0 if p_beam < 200.0 else 100.0
+            m_pair = np.sqrt(sll)
+            pt_m = np.hypot(lm_lab[:, 1], lm_lab[:, 2])
+            pt_p = np.hypot(lp_lab[:, 1], lp_lab[:, 2])
+            p_m = np.linalg.norm(lm_lab[:, 1:], axis=1)
+            p_p = np.linalg.norm(lp_lab[:, 1:], axis=1)
+            eta_m = 0.5 * np.log(np.maximum(p_m + lm_lab[:, 3], 1e-30) / np.maximum(p_m - lm_lab[:, 3], 1e-30))
+            eta_p = 0.5 * np.log(np.maximum(p_p + lp_lab[:, 3], 1e-30) / np.maximum(p_p - lp_lab[:, 3], 1e-30))
+            valid &= (
+                (m_pair >= 8.0)
+                & (m_pair <= 12.0)
+                & (w >= 20.0)
+                & (w <= w_max)
+                & (pt_m > 1.8)
+                & (pt_p > 1.8)
+                & (np.abs(eta_p - eta_m) < 2.8)
+                & (np.abs(eta_p) < 3.5)
+                & (np.abs(eta_m) < 3.5)
+            )
+
+        pref_ps = (
+            (1.0 / ((4.0 * math.pi) ** 7))
+            * (1.0 / (2.0 * (s_ep - M_P * M_P) ** 2))
+            * (beta_l / np.maximum(np.sqrt(np.maximum(lam_in, 0.0)), 1e-30))
+            * HBARC2_PB
+        )
+        jac = jac_sll * jac_w2 * jac_q2 * jac_t * jac_phi_e * jac_om_l
+
+        idx = np.where(valid)[0]
+        w_sl = np.zeros(nb)
+        w_tl = np.zeros(nb)
+        w_dir = np.zeros(nb)
+        w_ex_only = np.zeros(nb)
+        w_overlap = np.zeros(nb)
+        w_anti = np.zeros(nb)
+
+        inc_ex = mode == "eic_fiducial"
+        if len(idx) > 0:
+            res = compute_exact_4body_bh(
+                k_lab[idx],
+                ko_lab[idx],
+                p_lab[idx],
+                po_lab[idx],
+                lm_lab[idx],
+                lp_lab[idx],
+                m_lep=m_lep,
+                include_exchange=inc_ex,
+                q_direct_override=q_lab[idx],
+                q2_direct_override=q2[idx],
+                d1_direct_override=d1_exact[idx] if d1_exact is not None else None,
+                d2_direct_override=d2_exact[idx] if d2_exact is not None else None,
+            )
+            fac = pref_ps[idx] * jac[idx]
+            w_sl[idx] = fac * res["msq_sl_dir"]
+            w_tl[idx] = fac * res["msq_tl_dir"]
+            w_dir[idx] = fac * res["msq_dir"]
+
+            if inc_ex:
+                w_max = 70.0 if p_beam < 200.0 else 100.0
+                pair_sw = ko_lab[idx] + lp_lab[idx]
+                sll_sw = mdot(pair_sw, pair_sw)
+                m_sw = np.sqrt(np.maximum(sll_sw, 0.0))
+                q_sw = k_lab[idx] - lm_lab[idx]
+                q2_sw = -mdot(q_sw, q_sw)
+                w2_sw = mdot(p_lab[idx] + q_sw, p_lab[idx] + q_sw)
+                w_sw = np.sqrt(np.maximum(w2_sw, 0.0))
+                pt_ko = np.hypot(ko_lab[idx, 1], ko_lab[idx, 2])
+                p_ko = np.linalg.norm(ko_lab[idx, 1:], axis=1)
+                eta_ko = 0.5 * np.log(
+                    np.maximum(p_ko + ko_lab[idx, 3], 1e-30) / np.maximum(p_ko - ko_lab[idx, 3], 1e-30)
+                )
+                pt_p_i = np.hypot(lp_lab[idx, 1], lp_lab[idx, 2])
+                p_p_i = np.linalg.norm(lp_lab[idx, 1:], axis=1)
+                eta_p_i = 0.5 * np.log(
+                    np.maximum(p_p_i + lp_lab[idx, 3], 1e-30) / np.maximum(p_p_i - lp_lab[idx, 3], 1e-30)
+                )
+                in_sw = (
+                    (sll_sw > 0.0)
+                    & (m_sw >= 8.0)
+                    & (m_sw <= 12.0)
+                    & (q2_sw >= 0.0)
+                    & (q2_sw <= q2_max_cut)
+                    & (w_sw >= 20.0)
+                    & (w_sw <= w_max)
+                    & (pt_ko > 1.8)
+                    & (pt_p_i > 1.8)
+                    & (np.abs(eta_p_i - eta_ko) < 2.8)
+                    & (np.abs(eta_ko) < 3.5)
+                    & (np.abs(eta_p_i) < 3.5)
+                )
+                mult = np.where(in_sw, 0.5, 1.0)
+                w_ex_only[idx] = fac * mult * res["msq_ex"]
+                w_overlap[idx] = np.where(in_sw, fac * res["msq_dir"], 0.0)
+                w_anti[idx] = fac * mult * res["msq_anti"]
+
+        acc.setdefault("bh_sl_pb", []).append(w_sl)
+        acc.setdefault("bh_tl_pb", []).append(w_tl)
+        acc.setdefault("bh_labeled_pb", []).append(w_dir)
+        if inc_ex:
+            acc.setdefault("bh_exchange_pb", []).append(w_ex_only)
+            acc.setdefault("bh_overlap_pb", []).append(w_overlap)
+            acc.setdefault("bh_pauli_antisym_pb", []).append(w_anti)
+
+    out_summary = {}
+    for key, arrs in acc.items():
+        all_w = np.concatenate(arrs)
+        out_summary[key] = (float(np.mean(all_w)), float(np.std(all_w, ddof=1) / math.sqrt(len(all_w))))
+    return out_summary
+
+
+def _val_err(pair: tuple[float, float]) -> dict[str, float]:
+    return {"value": round(pair[0], 6), "mc_se": round(pair[1], 6)}
+
+
+def run_validation(n_4body: int = 240_000, n_epa: int = 1_200_000) -> dict[str, Any]:
+    """Run all QED and HERA literature cross-checks and assemble JSON summary."""
+    bench_bytes = BENCHMARK_JSON.read_bytes()
+    bench = json.loads(bench_bytes)
+    bench_sha256 = hashlib.sha256(bench_bytes).hexdigest()
+
+    def unpol_epic(energy: str) -> tuple[float, float]:
+        hm = bench["samples"][energy]["hminus"]
+        hp = bench["samples"][energy]["hplus"]
+        val = 0.5 * (hm["cross_section_pb"] + hp["cross_section_pb"])
+        err = 0.5 * math.hypot(hm["integration_uncertainty_pb"], hp["integration_uncertainty_pb"])
+        return val, err
+
+    epic_130 = unpol_epic("9x130")
+    epic_275 = unpol_epic("9x275")
+
+    # 1. HERA H1 elastic ep -> e mu+ mu- p data benchmark (Phys. Lett. B 583 (2004) 28, Table 5)
+    h1_qed = integrate_bdp_epa(
+        27.6,
+        920.0,
+        25.0,
+        3600.0,
+        abs_t_min=1e-9,
+        abs_t_max=10.0,
+        m_lep=M_MU,
+        hera_h1_cuts=True,
+        n_samples=n_epa,
+        seed=303,
+    )
+
+    # 2. EpIC low-mass control (9x130, 2 < Q'^2 < 18 GeV^2) and high-mass boxes (8 < M_ee < 14 GeV)
+    lm_4body = integrate_exact_4body(9.0, 130.0, 2.0, 18.0, n_samples=n_4body, seed=100)
+    lm_epa = integrate_bdp_epa(9.0, 130.0, 2.0, 18.0, n_samples=n_epa, seed=100)
+
+    hm_130_4body = integrate_exact_4body(9.0, 130.0, 64.0, 196.0, n_samples=n_4body, seed=101)
+    hm_130_epa = integrate_bdp_epa(9.0, 130.0, 64.0, 196.0, n_samples=n_epa, seed=42)
+
+    hm_275_4body = integrate_exact_4body(9.0, 275.0, 64.0, 196.0, n_samples=n_4body, seed=102)
+    hm_275_epa = integrate_bdp_epa(9.0, 275.0, 64.0, 196.0, n_samples=n_epa, seed=102)
+
+    # 3. Identical-electron Pauli antisymmetrization in central dielectron fiducial acceptance
+    pauli_checks: dict[str, Any] = {}
+    for q2_key, q2_cut in (("q2_lt_0p05", 0.05), ("q2_lt_1p0", 1.0), ("q2_lt_10p0", 10.0)):
+        pauli_checks[q2_key] = {"q2_max_GeV2": q2_cut}
+        for label, ep in (("9x130", 130.0), ("9x275", 275.0)):
+            res_p = integrate_exact_4body(
+                9.0,
+                ep,
+                64.0,
+                144.0,
+                q2_max_cut=q2_cut,
+                mode="eic_fiducial",
+                n_samples=max(n_4body // 2, 10_000),
+                seed=505,
+            )
+            v_lab, e_lab = res_p["bh_labeled_pb"]
+            v_ant, e_ant = res_p["bh_pauli_antisym_pb"]
+            v_ex, e_ex = res_p["bh_exchange_pb"]
+            v_ov, e_ov = res_p["bh_overlap_pb"]
+            pauli_checks[q2_key][label] = {
+                "labeled_pb": _val_err((v_lab, e_lab)),
+                "pauli_antisym_pb": _val_err((v_ant, e_ant)),
+                "exchange_pb": _val_err((v_ex, e_ex)),
+                "kinematic_overlap_pb": _val_err((v_ov, e_ov)),
+                "pauli_over_labeled_ratio": round(v_ant / max(v_lab, 1e-30), 5),
+            }
+
+    return {
+        "benchmark_file": "analysis/config/bh_generator_benchmark.json",
+        "benchmark_sha256": bench_sha256,
+        "epic_box_checks": {
+            "9x130_low_mass_control_2_to_18_GeV2": {
+                "epic_log_pb": {"value": 3342.259816, "mc_se": 116.820105},
+                "exact_4body_qed": {k: _val_err(v) for k, v in lm_4body.items()},
+                "bdp_epa_pb": _val_err(lm_epa["total_pb"]),
+            },
+            "9x130_high_mass_64_to_196_GeV2": {
+                "epic_benchmark_pb": _val_err(epic_130),
+                "exact_4body_qed": {k: _val_err(v) for k, v in hm_130_4body.items()},
+                "bdp_epa_pb": _val_err(hm_130_epa["total_pb"]),
+            },
+            "9x275_high_mass_64_to_196_GeV2": {
+                "epic_benchmark_pb": _val_err(epic_275),
+                "exact_4body_qed": {k: _val_err(v) for k, v in hm_275_4body.items()},
+                "bdp_epa_pb": _val_err(hm_275_epa["total_pb"]),
+            },
+        },
+        "identical_electron_pauli_checks_fiducial": {
+            "fiducial_definition": (
+                "8 <= M_ee <= 12 GeV, min(pT_e+, pT_e-) > 1.8 GeV, "
+                "|eta_e+ - eta_e-| < 2.8, |eta_e+-| < 3.5, W in [20, 70 or 100] GeV"
+            ),
+            "regimes": pauli_checks,
+        },
+        "hera_experimental_benchmarks": {
+            "h1_elastic_dimuon_plb583_2004_28": {
+                "reference": "Phys. Lett. B 583 (2004) 28 [hep-ex/0311015], Sect. 4.2 & Table 5",
+                "kinematics": "sqrt(s) = 319 GeV (27.6 x 920 GeV), M > 5 GeV, Pt1 > 2.0 GeV, Pt2 > 1.75 GeV, 20 < theta < 160 deg",
+                "total_elastic_pb": {
+                    "h1_data": {"value": 25.3, "stat": 1.0, "syst": 3.5},
+                    "grape_v1p1": {"value": 24.6, "uncertainty": 0.3},
+                    "independent_qed": _val_err(h1_qed["total_pb"]),
+                },
+                "table5_dsdM_pb_per_GeV": {
+                    "5.0_6.8": {"h1_data": 9.00, "h1_total_err": 1.38, "independent_qed": _val_err(h1_qed["dsdM_5.0_6.8_pb_per_GeV"])},
+                    "6.8_8.7": {"h1_data": 3.16, "h1_total_err": 0.51, "independent_qed": _val_err(h1_qed["dsdM_6.8_8.7_pb_per_GeV"])},
+                    "8.7_10.6_upsilon_window": {
+                        "h1_data": 1.48,
+                        "h1_total_err": 0.27,
+                        "independent_qed": _val_err(h1_qed["dsdM_8.7_10.6_pb_per_GeV"]),
+                    },
+                    "10.6_12.8": {"h1_data": 0.78, "h1_total_err": 0.17, "independent_qed": _val_err(h1_qed["dsdM_10.6_12.8_pb_per_GeV"])},
+                    "12.8_15.9": {"h1_data": 0.375, "h1_total_err": 0.083, "independent_qed": _val_err(h1_qed["dsdM_12.8_15.9_pb_per_GeV"])},
+                },
+            },
+            "h1_zeus_combined_multilepton_jhep0910_2009_013": {
+                "reference": "JHEP 0910 (2009) 013 [arXiv:0907.3627], Table 4 (0.94 fb^-1, Q^2 < 1 GeV^2)",
+                "ee_photoproduction_pb": {"value": 0.68, "stat": 0.04, "syst": 0.03},
+                "mumu_photoproduction_pb": {"value": 0.63, "stat": 0.05, "syst": 0.06},
+                "grape_ee_prediction_pb": {"value": 0.69, "uncertainty": 0.02},
+                "ee_over_mumu_ratio": {"value": 1.079, "uncertainty": 0.141},
+            },
+            "zeus_exclusive_upsilon_plb680_2009_4": {
+                "reference": "Phys. Lett. B 680 (2009) 4 [arXiv:0903.4205], Table 1 (468 pb^-1, 60 < W < 130 GeV)",
+                "selection": "9.0 <= M <= 10.7 GeV, Q^2 < 1 GeV^2, pT > 1.5 GeV, |eta_1 - eta_2| <= 1.5, untagged proton",
+                "zeus_observed_total": 159,
+                "zeus_upsilon_1s2s3s_signal": {"value": 41.0, "uncertainty": 13.0},
+                "zeus_upsilon_1s_signal": {"value": 30.0, "uncertainty": 9.0},
+                "zeus_bh_background": 118.0,
+                "zeus_bh_over_upsilon_1s2s3s": {"value": 2.878, "uncertainty": 0.94},
+                "zeus_bh_over_upsilon_1s": {"value": 3.933, "uncertainty": 1.22},
+            },
+        },
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--output", type=Path, default=DEFAULT_OUTPUT, help="Output JSON path")
+    ap.add_argument("--samples-4body", type=int, default=240_000, help="4-body QED MC samples per integral")
+    ap.add_argument("--samples-epa", type=int, default=1_200_000, help="BDP x EPA MC samples per integral")
+    args = ap.parse_args(argv)
+
+    result = run_validation(n_4body=args.samples_4body, n_epa=args.samples_epa)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(result, indent=2) + "\n")
+
+    hm130 = result["epic_box_checks"]["9x130_high_mass_64_to_196_GeV2"]
+    hm275 = result["epic_box_checks"]["9x275_high_mass_64_to_196_GeV2"]
+    p005 = result["identical_electron_pauli_checks_fiducial"]["regimes"]["q2_lt_0p05"]
+    p100 = result["identical_electron_pauli_checks_fiducial"]["regimes"]["q2_lt_1p0"]
+    h1_tot = result["hera_experimental_benchmarks"]["h1_elastic_dimuon_plb583_2004_28"]["total_elastic_pb"]
+    print(
+        f"9x130 (8-14 GeV): EpIC = {hm130['epic_benchmark_pb']['value']:.2f} +- {hm130['epic_benchmark_pb']['mc_se']:.2f} pb | "
+        f"Exact 4-body QED = {hm130['exact_4body_qed']['bh_labeled_pb']['value']:.2f} +- "
+        f"{hm130['exact_4body_qed']['bh_labeled_pb']['mc_se']:.2f} pb"
+    )
+    print(
+        f"9x275 (8-14 GeV): EpIC = {hm275['epic_benchmark_pb']['value']:.2f} +- {hm275['epic_benchmark_pb']['mc_se']:.2f} pb | "
+        f"Exact 4-body QED = {hm275['exact_4body_qed']['bh_labeled_pb']['value']:.2f} +- "
+        f"{hm275['exact_4body_qed']['bh_labeled_pb']['mc_se']:.2f} pb"
+    )
+    print(
+        f"Pauli / labeled fiducial ratio: Q^2 < 0.05 GeV^2 -> {p005['9x130']['pauli_over_labeled_ratio']:.4f} (9x130), "
+        f"{p005['9x275']['pauli_over_labeled_ratio']:.4f} (9x275) | "
+        f"Q^2 < 1 GeV^2 -> {p100['9x130']['pauli_over_labeled_ratio']:.4f} (9x130), "
+        f"{p100['9x275']['pauli_over_labeled_ratio']:.4f} (9x275)"
+    )
+    print(
+        f"H1 elastic M>5 GeV: Data = 25.3 +- 1.0 +- 3.5 pb | GRAPE = 24.6 +- 0.3 pb | "
+        f"QED = {h1_tot['independent_qed']['value']:.2f} +- {h1_tot['independent_qed']['mc_se']:.2f} pb"
+    )
+    print(f"Wrote {args.output}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

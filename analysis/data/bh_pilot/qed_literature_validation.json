@@ -1,0 +1,312 @@
+{
+  "benchmark_file": "analysis/config/bh_generator_benchmark.json",
+  "benchmark_sha256": "6f90a751afe0e8a6fa97b4a322fe448435753c0f41609fba6a25ed7f2140ffe6",
+  "epic_box_checks": {
+    "9x130_low_mass_control_2_to_18_GeV2": {
+      "epic_log_pb": {
+        "value": 3342.259816,
+        "mc_se": 116.820105
+      },
+      "exact_4body_qed": {
+        "bh_sl_pb": {
+          "value": 2892.949467,
+          "mc_se": 9.642165
+        },
+        "bh_tl_pb": {
+          "value": 3.094997,
+          "mc_se": 0.763622
+        },
+        "bh_labeled_pb": {
+          "value": 2895.992713,
+          "mc_se": 9.666242
+        }
+      },
+      "bdp_epa_pb": {
+        "value": 3865.649269,
+        "mc_se": 235.206789
+      }
+    },
+    "9x130_high_mass_64_to_196_GeV2": {
+      "epic_benchmark_pb": {
+        "value": 14.937716,
+        "mc_se": 0.352635
+      },
+      "exact_4body_qed": {
+        "bh_sl_pb": {
+          "value": 14.492579,
+          "mc_se": 0.045724
+        },
+        "bh_tl_pb": {
+          "value": 0.006454,
+          "mc_se": 0.000633
+        },
+        "bh_labeled_pb": {
+          "value": 14.497305,
+          "mc_se": 0.045742
+        }
+      },
+      "bdp_epa_pb": {
+        "value": 15.397147,
+        "mc_se": 0.44711
+      }
+    },
+    "9x275_high_mass_64_to_196_GeV2": {
+      "epic_benchmark_pb": {
+        "value": 27.268641,
+        "mc_se": 1.213854
+      },
+      "exact_4body_qed": {
+        "bh_sl_pb": {
+          "value": 24.370343,
+          "mc_se": 0.075254
+        },
+        "bh_tl_pb": {
+          "value": 0.010361,
+          "mc_se": 0.002162
+        },
+        "bh_labeled_pb": {
+          "value": 24.383087,
+          "mc_se": 0.075307
+        }
+      },
+      "bdp_epa_pb": {
+        "value": 26.917521,
+        "mc_se": 1.172649
+      }
+    }
+  },
+  "identical_electron_pauli_checks_fiducial": {
+    "fiducial_definition": "8 <= M_ee <= 12 GeV, min(pT_e+, pT_e-) > 1.8 GeV, |eta_e+ - eta_e-| < 2.8, |eta_e+-| < 3.5, W in [20, 70 or 100] GeV",
+    "regimes": {
+      "q2_lt_0p05": {
+        "q2_max_GeV2": 0.05,
+        "9x130": {
+          "labeled_pb": {
+            "value": 1.341859,
+            "mc_se": 0.007246
+          },
+          "pauli_antisym_pb": {
+            "value": 1.345482,
+            "mc_se": 0.007324
+          },
+          "exchange_pb": {
+            "value": 0.003944,
+            "mc_se": 0.000964
+          },
+          "kinematic_overlap_pb": {
+            "value": 0.0,
+            "mc_se": 0.0
+          },
+          "pauli_over_labeled_ratio": 1.0027
+        },
+        "9x275": {
+          "labeled_pb": {
+            "value": 2.433813,
+            "mc_se": 0.012455
+          },
+          "pauli_antisym_pb": {
+            "value": 2.438727,
+            "mc_se": 0.012552
+          },
+          "exchange_pb": {
+            "value": 0.005315,
+            "mc_se": 0.001444
+          },
+          "kinematic_overlap_pb": {
+            "value": 0.0,
+            "mc_se": 0.0
+          },
+          "pauli_over_labeled_ratio": 1.00202
+        }
+      },
+      "q2_lt_1p0": {
+        "q2_max_GeV2": 1.0,
+        "9x130": {
+          "labeled_pb": {
+            "value": 1.654878,
+            "mc_se": 0.008897
+          },
+          "pauli_antisym_pb": {
+            "value": 1.725067,
+            "mc_se": 0.021035
+          },
+          "exchange_pb": {
+            "value": 0.07615,
+            "mc_se": 0.019832
+          },
+          "kinematic_overlap_pb": {
+            "value": 0.0,
+            "mc_se": 0.0
+          },
+          "pauli_over_labeled_ratio": 1.04241
+        },
+        "9x275": {
+          "labeled_pb": {
+            "value": 2.976089,
+            "mc_se": 0.015164
+          },
+          "pauli_antisym_pb": {
+            "value": 3.119492,
+            "mc_se": 0.067321
+          },
+          "exchange_pb": {
+            "value": 0.152248,
+            "mc_se": 0.066535
+          },
+          "kinematic_overlap_pb": {
+            "value": 0.0,
+            "mc_se": 0.0
+          },
+          "pauli_over_labeled_ratio": 1.04819
+        }
+      },
+      "q2_lt_10p0": {
+        "q2_max_GeV2": 10.0,
+        "9x130": {
+          "labeled_pb": {
+            "value": 1.86797,
+            "mc_se": 0.010087
+          },
+          "pauli_antisym_pb": {
+            "value": 2.174569,
+            "mc_se": 0.037585
+          },
+          "exchange_pb": {
+            "value": 0.335979,
+            "mc_se": 0.039763
+          },
+          "kinematic_overlap_pb": {
+            "value": 0.000102,
+            "mc_se": 0.000102
+          },
+          "pauli_over_labeled_ratio": 1.16413
+        },
+        "9x275": {
+          "labeled_pb": {
+            "value": 3.345772,
+            "mc_se": 0.017258
+          },
+          "pauli_antisym_pb": {
+            "value": 3.817984,
+            "mc_se": 0.090673
+          },
+          "exchange_pb": {
+            "value": 0.52629,
+            "mc_se": 0.101201
+          },
+          "kinematic_overlap_pb": {
+            "value": 0.000182,
+            "mc_se": 0.000182
+          },
+          "pauli_over_labeled_ratio": 1.14114
+        }
+      }
+    }
+  },
+  "hera_experimental_benchmarks": {
+    "h1_elastic_dimuon_plb583_2004_28": {
+      "reference": "Phys. Lett. B 583 (2004) 28 [hep-ex/0311015], Sect. 4.2 & Table 5",
+      "kinematics": "sqrt(s) = 319 GeV (27.6 x 920 GeV), M > 5 GeV, Pt1 > 2.0 GeV, Pt2 > 1.75 GeV, 20 < theta < 160 deg",
+      "total_elastic_pb": {
+        "h1_data": {
+          "value": 25.3,
+          "stat": 1.0,
+          "syst": 3.5
+        },
+        "grape_v1p1": {
+          "value": 24.6,
+          "uncertainty": 0.3
+        },
+        "independent_qed": {
+          "value": 24.231859,
+          "mc_se": 0.053191
+        }
+      },
+      "table5_dsdM_pb_per_GeV": {
+        "5.0_6.8": {
+          "h1_data": 9.0,
+          "h1_total_err": 1.38,
+          "independent_qed": {
+            "value": 6.158142,
+            "mc_se": 0.020075
+          }
+        },
+        "6.8_8.7": {
+          "h1_data": 3.16,
+          "h1_total_err": 0.51,
+          "independent_qed": {
+            "value": 3.070764,
+            "mc_se": 0.01533
+          }
+        },
+        "8.7_10.6_upsilon_window": {
+          "h1_data": 1.48,
+          "h1_total_err": 0.27,
+          "independent_qed": {
+            "value": 1.552648,
+            "mc_se": 0.011412
+          }
+        },
+        "10.6_12.8": {
+          "h1_data": 0.78,
+          "h1_total_err": 0.17,
+          "independent_qed": {
+            "value": 0.801799,
+            "mc_se": 0.007385
+          }
+        },
+        "12.8_15.9": {
+          "h1_data": 0.375,
+          "h1_total_err": 0.083,
+          "independent_qed": {
+            "value": 0.391515,
+            "mc_se": 0.004061
+          }
+        }
+      }
+    },
+    "h1_zeus_combined_multilepton_jhep0910_2009_013": {
+      "reference": "JHEP 0910 (2009) 013 [arXiv:0907.3627], Table 4 (0.94 fb^-1, Q^2 < 1 GeV^2)",
+      "ee_photoproduction_pb": {
+        "value": 0.68,
+        "stat": 0.04,
+        "syst": 0.03
+      },
+      "mumu_photoproduction_pb": {
+        "value": 0.63,
+        "stat": 0.05,
+        "syst": 0.06
+      },
+      "grape_ee_prediction_pb": {
+        "value": 0.69,
+        "uncertainty": 0.02
+      },
+      "ee_over_mumu_ratio": {
+        "value": 1.079,
+        "uncertainty": 0.141
+      }
+    },
+    "zeus_exclusive_upsilon_plb680_2009_4": {
+      "reference": "Phys. Lett. B 680 (2009) 4 [arXiv:0903.4205], Table 1 (468 pb^-1, 60 < W < 130 GeV)",
+      "selection": "9.0 <= M <= 10.7 GeV, Q^2 < 1 GeV^2, pT > 1.5 GeV, |eta_1 - eta_2| <= 1.5, untagged proton",
+      "zeus_observed_total": 159,
+      "zeus_upsilon_1s2s3s_signal": {
+        "value": 41.0,
+        "uncertainty": 13.0
+      },
+      "zeus_upsilon_1s_signal": {
+        "value": 30.0,
+        "uncertainty": 9.0
+      },
+      "zeus_bh_background": 118.0,
+      "zeus_bh_over_upsilon_1s2s3s": {
+        "value": 2.878,
+        "uncertainty": 0.94
+      },
+      "zeus_bh_over_upsilon_1s": {
+        "value": 3.933,
+        "uncertainty": 1.22
+      }
+    }
+  }
+}

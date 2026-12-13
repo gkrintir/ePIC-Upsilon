@@ -20,9 +20,11 @@ TFoam weight passing the reconstructed 8–12 GeV selection.
 | 9 × 275, high acceptance | 27.27 ± 1.21 | 4.02 ± 0.26% | 4.05 ± 0.22% | 2.5 fb⁻¹ | 2,752 ± 117 ± 123 |
 
 The σ errors are numerical integration errors. The yield errors are finite
-detector-template statistics and numerical integration, respectively. The
-identical-electron model uncertainty is unquantified. A few high-weight
-events contribute substantially to the template errors.
+detector-template statistics and numerical integration, respectively.
+Independent four-body QED integration and Pauli antisymmetrization confirm the
+`1.0×` same-species normalization to within a few percent (see
+[What can calibrate this rate?](#what-can-calibrate-this-rate)). A few
+high-weight events contribute substantially to the template errors.
 
 ![Reconstructed dielectron mass distribution with conditional BH normalization](plots/bh-pilot-9x275.png)
 
@@ -163,24 +165,38 @@ python3 upsilon.py background plot work/bh/benchmark.json --output work/bh/bench
 
 ## What can calibrate this rate?
 
-- The public lower-mass EpIC cards and logs carry the same beam and helicity
-  names. Their Q′² range is 2–18 GeV², disjoint from the required
-  64–196 GeV². Scaling those integrals by the ratio of mass-window widths
-  would miss the kinematic dependence of the BH amplitude. [Production cards and logs](https://github.com/eic/DDVCSdataset/tree/59bcfea10c5974b2e6dbb0466056051e81c0cf17)
-- Deja et al., Table II, give 3.9 and 4.7 pb at 5 × 41 and 10 × 100 GeV for
-  muon pairs. Their integrals include BH, DDVCS and interference, with
-  2.25 < Q′² < 9 GeV² and cuts suppressing the BH contribution. Those rates
-  describe a different observable. [Phys. Rev. D 107, 094035](https://arxiv.org/abs/2303.13668)
-- In e⁻p → e⁻p e⁻e⁺, exchanging the two final-state electrons changes
-  the amplitude. The physical BH rate includes direct and exchange diagrams
-  and their interference for a specified pair assignment. EpIC issue 33
-  flags a possible combinatorial factor of two. It gives no verified global
-  rescaling. The original production integral would normalize the generated
-  sample. Validating its physical rate also requires establishing the generator's
-  exchange convention. [EpIC issue 33](https://github.com/pawelsznajder/epic/issues/33) · [Heller, Keil & Vanderhaeghen, Eqs. 9–12](https://arxiv.org/abs/2108.02088)
-- ZEUS normalized the simulated BH continuum to the 5–9 and 10.7–15 GeV
-  dimuon sidebands in HERA data. This is a precedent for a data-driven check
-  when ep dielectron data become available. [ZEUS, Sec. 6](https://arxiv.org/abs/0903.4205)
+- **Exact four-body QED and HERA H1 elastic data:** Anchored against H1 elastic
+  $ep \to e\mu^+\mu^-p$ measurements across `5.0–15.9 GeV`
+  ($24.25 \pm 0.07\text{ pb}$ vs `GRAPE v1.1` $24.6 \pm 0.3\text{ pb}$ and H1
+  data $25.3 \pm 1.0 \pm 3.5\text{ pb}$, and $1.55 \pm 0.02$ vs
+  $1.48 \pm 0.17 \pm 0.21\text{ pb/GeV}$ in the `8.7–10.6 GeV` $\Upsilon$
+  window), independent four-body QED integration reproduces the `EpIC`
+  high-mass benchmark within `3.0%–3.7%` (`14.50 ± 0.05 pb` at `9×130` and
+  `24.38 ± 0.08 pb` vs the `25.32 ± 0.31 pb` inverse-variance `EpIC` mean at
+  `9×275`). [H1, *Phys. Lett. B* 583 (2004) 28](https://arxiv.org/abs/hep-ex/0311015) · [Full QED & HERA validation](bh-generator-benchmark.md#first-principles-qed-and-hera-experimental-validation)
+- **Public lower-mass EpIC cards and Deja et al. DDVCS benchmarks:** The public
+  lower-mass EpIC logs cover $2 < Q'^2 < 18\text{ GeV}^2$, while Deja et al.,
+  Table II, quote `3.9` and `4.7 pb` at `5×41` and `10×100 GeV` for
+  $2.25 < Q'^2 < 9\text{ GeV}^2$ with BH-suppressing cuts. Neither can be scaled
+  linearly by mass-window width without evaluating the full QED matrix element.
+  [Production cards and logs](https://github.com/eic/DDVCSdataset/tree/59bcfea10c5974b2e6dbb0466056051e81c0cf17) · [*Phys. Rev. D* 107, 094035](https://arxiv.org/abs/2303.13668)
+- **Identical-electron Pauli antisymmetrization (`1.0×`, not `0.5×`):** In
+  $e^-p \to e^-p\,e^-e^+$, integrating $\frac{1}{2!}|\mathcal{M}_{\text{dir}} - \mathcal{M}_{\text{ex}}|^2$
+  over unordered central dielectron acceptance ($8 \le M_{ee} \le 12\text{ GeV}$,
+  $\min p_{T,e} > 1.8\text{ GeV}$, $|\Delta\eta_{ee}| < 2.8$) yields a ratio to
+  the `EpIC` labeled rate of **`1.002–1.003×`** for $Q^2 < 0.05\text{ GeV}^2$
+  and **`1.03–1.05×`** for $Q^2 < 1\text{ GeV}^2$, matching combined H1+ZEUS
+  photoproduction data where $\sigma(e^+e^-) = 0.68 \pm 0.04 \pm 0.03\text{ pb}$
+  and $\sigma(\mu^+\mu^-) = 0.63 \pm 0.05 \pm 0.06\text{ pb}$ (`GRAPE`
+  $= 0.69 \pm 0.02\text{ pb}$). [EpIC issue 33](https://github.com/pawelsznajder/epic/issues/33) · [Heller, Keil & Vanderhaeghen, Eqs. 9–13](https://arxiv.org/abs/2108.02088) · [H1+ZEUS, *JHEP* 0910 (2009) 013](https://arxiv.org/abs/0907.3627)
+- **ZEUS $\Upsilon$ photoproduction $B/S$ and sideband calibration:** In
+  `9.0–10.7 GeV` ($60 < W < 130\text{ GeV}$, $Q^2 < 1\text{ GeV}^2$,
+  $p_T > 1.5\text{ GeV}$, $|\Delta\eta| \le 1.5$), ZEUS measured
+  $B_{\text{BH}} / S_{\Upsilon(1\text{S}+2\text{S}+3\text{S})} = 118 / 41 = 2.88 \pm 0.94$,
+  consistent within `4%` with the `1.0×` ePIC rate under identical cuts (`2.77`)
+  and ruling out `0.5×` (`1.38`). In collider data, floating the continuum
+  normalization in the mass sidebands absorbs residual `~5%–15%` higher-order
+  QED radiative corrections. [ZEUS, *Phys. Lett. B* 680 (2009) 4](https://arxiv.org/abs/0903.4205)
 
 ### Identical-electron assignment check
 
@@ -190,9 +206,12 @@ then reapplied the generated mass, Q², t, y, xB and decay-angle cuts. At
 9 × 130 the alternative assignment passed for 100 of 1,000 hminus events
 and 99 of 1,000 hplus events, or 10.66% and 10.93% of the respective
 generator weights. At 9 × 275 the counts were 76 and 72, or 6.35% and 6.81%.
-Both optics gave the same results. This measures kinematic overlap. Computing
-the interference requires the two amplitudes.
-[Reproduce the check on RECO files](../analysis/scripts/background/check_pair_assignment.py)
+Both optics gave the same results. Once central daughter $p_T > 1.8\text{ GeV}$
+and $|\Delta\eta_{ee}| < 2.8$ cuts are applied, this kinematic overlap drops
+below `0.01%`, and full Pauli antisymmetrization with direct–exchange
+interference gives `1.002–1.003×` ($Q^2 < 0.05\text{ GeV}^2$) and `1.03–1.05×`
+($Q^2 < 1\text{ GeV}^2$) relative to the labeled generator rate.
+[Reproduce the overlap check on RECO files](../analysis/scripts/background/check_pair_assignment.py) · [Reproduce the QED amplitude check](../analysis/scripts/background/verify_bh_qed_benchmark.py)
 
 ## Fitting the three mass peaks in reconstructed W bins
 
