@@ -249,7 +249,14 @@ python3 upsilon.py background verify-qed --output work/bh/qed-validation.json
 
 The official amd64 image at the commit for EpIC v1.1.8 contains PARTONS 5.0.0
 (commit `1ad0b7d3bf62328f564c4ded06793e5feed00d4f`). The integrals below
-used its compiled code with the one source edit shown here.
+used its compiled code with the one source edit shown here. Ready-to-run
+high-mass XML steering cards are archived in
+[`production/cards/bh_epic_26.12.0/`](../production/cards/bh_epic_26.12.0)
+(matching the `26.12.0` campaign physics and `TFoam` parameters) alongside the
+recommended next-campaign spike-free and edge-buffered cards in
+[`production/cards/bh_epic_recommended/`](../production/cards/bh_epic_recommended)
+(`range_Q2Prim="56.25|196.0"`, `range_thetaL="0.40|2.74"`, `nCells=5000`,
+`nSamples=200`; see [`production/cards/README.md`](../production/cards/README.md)).
 [Official EpIC image](https://hub.docker.com/r/partons/epic/tags) and
 [public production cards](https://github.com/eic/DDVCSdataset/tree/59bcfea10c5974b2e6dbb0466056051e81c0cf17/scenarios).
 

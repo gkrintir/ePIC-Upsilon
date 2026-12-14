@@ -74,3 +74,38 @@ class EpICRunTest(unittest.TestCase):
         result = self.run_audit(contents.replace("generated_events_number 2", "generated_events_number 1001"))
         self.assertEqual(result["chunk_sumw"], [1000., 3.])
         self.assertEqual(result["chunk_sumw2"], [1000., 9.])
+
+    def test_committed_epic_bh_xml_cards_valid_and_complete(self):
+        import xml.etree.ElementTree as ET
+
+        cards_root = Path(__file__).resolve().parents[1] / "production/cards"
+        expected_streams = (
+            ("9x130", "hminus", "130", "-1"),
+            ("9x130", "hplus", "130", "1"),
+            ("9x275", "hminus", "275", "-1"),
+            ("9x275", "hplus", "275", "1"),
+        )
+        for folder, exp_q2prim, exp_theta, exp_cells, exp_samples in (
+            ("bh_epic_26.12.0", "64.0|196.0", "0.031416|3.110177", "1000", "100"),
+            ("bh_epic_recommended", "56.25|196.0", "0.40|2.74", "5000", "200"),
+        ):
+            for beam, hel, e_p, l_hel in expected_streams:
+                xml_path = cards_root / folder / f"{beam}_ddvcs_ee_bhonly_{hel}.xml"
+                self.assertTrue(xml_path.is_file(), f"Missing {xml_path}")
+                tree = ET.parse(xml_path)
+                params = {
+                    el.attrib["name"]: el.attrib["value"]
+                    for el in tree.getroot().iter("param")
+                }
+                self.assertEqual(params["subprocess_type"], "BH")
+                self.assertEqual(params["lepton_energy"], "9")
+                self.assertEqual(params["lepton_type"], "e-")
+                self.assertEqual(params["decay_type"], "e-")
+                self.assertEqual(params["hadron_energy"], e_p)
+                self.assertEqual(params["lepton_helicity"], l_hel)
+                self.assertEqual(params["hadron_polarisation"], "0.|0.|0.")
+                self.assertEqual(params["range_Q2Prim"], exp_q2prim)
+                self.assertEqual(params["range_thetaL"], exp_theta)
+                self.assertEqual(params["nCells"], exp_cells)
+                self.assertEqual(params["nSamples"], exp_samples)
+

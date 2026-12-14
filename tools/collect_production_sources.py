@@ -7,7 +7,7 @@ from pathlib import Path
 import zipfile
 
 EXTENSIONS = {'.C', '.c', '.cc', '.cpp', '.cxx', '.h', '.hpp', '.sh', '.bash', '.sub',
-              '.submit', '.jdl', '.condor', '.py', '.json', '.toml', '.yaml', '.yml', '.in', '.md'}
+              '.submit', '.jdl', '.condor', '.py', '.json', '.toml', '.yaml', '.yml', '.in', '.md', '.xml'}
 SKIP_DIRS = {'.git', '.venv', '__pycache__', '.ipynb_checkpoints', 'results', 'output',
              'logs', 'figures', 'build', '.ssh', '.globus', '.config'}
 
