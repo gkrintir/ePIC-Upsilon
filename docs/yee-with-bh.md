@@ -317,11 +317,15 @@ single-bin `TFoam` weight spikes (`max w = 13,191` at `9×275`, `6,591` and
 `3,918` at `9×130`) to an interior massless-lepton propagator pole at rest-frame
 polar angle $\theta_L \approx \theta_q \le 0.354\text{ rad}$ (or
 $\pi - \theta_q \ge 2.788\text{ rad}$) inside the default generator range
-`range_thetaL="0.0|pi"`. While future MC campaigns should restrict the generator
-steering card to `range_thetaL="0.40|2.74"` with `nCells=5000, nSamples=200` (and
-confirm exact truth-to-reconstructed angle equivalence with a generator-record
-migration table), **all observed $w > 10^3$ `TFoam` outliers in the selected
-4,000,000 BH candidates are removed offline without regenerating Monte Carlo**
+`range_thetaL="0.0|pi"`. While future MC campaigns should adopt the ready-to-run
+steering cards committed in
+[`production/cards/bh_epic_recommended/`](../production/cards/bh_epic_recommended)
+(`range_Q2Prim="56.25|196.0"` for a $7.5\text{ GeV}$ lower truth buffer,
+`range_thetaL="0.40|2.74"`, `nCells=5000`, `nSamples=200`; see
+[`production/cards/README.md`](../production/cards/README.md)) and confirm exact
+truth-to-reconstructed angle equivalence with a generator-record migration
+table, **all observed $w > 10^3$ `TFoam` outliers in the selected 4,000,000 BH
+candidates are removed offline without regenerating Monte Carlo**
 (`0.485 < \theta^*_{\text{coll}} < 2.656\text{ rad}$ in the collinear
 pair-rest-frame proxy $\cos\theta^*_{\text{coll}} = \tanh(|\Delta\eta|/2)$) by
 applying a symmetric daughter-electron kinematic selection
