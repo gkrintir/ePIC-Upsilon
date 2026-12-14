@@ -610,7 +610,10 @@ def render_differential_summary(
 
     w_disjoint_1s_status = None
     if w_closure_data and "studies" in w_closure_data:
-        w_study = w_closure_data["studies"].get("9x275_reopt_4bin_win2sig_L2p5")
+        w_study = (
+            w_closure_data["studies"].get("9x275_reopt_5bin_win2sig_L2p5")
+            or w_closure_data["studies"].get("9x275_reopt_4bin_win2sig_L2p5")
+        )
         if w_study is not None:
             w_disjoint_1s_status = str(w_study.get("overall_validation_status", "CONDITIONAL_PROJECTION_NOT_VALIDATED"))
             j_ext = w_study["joint_mass_and_w_response_extraction"]["disjoint_A_to_B_raw"]
@@ -621,11 +624,13 @@ def render_differential_summary(
                 c_lo = np.array([max(0.0, iv[0]) for iv in c_ivs], dtype=float)
                 c_hi = np.array([max(c_vals[i], iv[1]) for i, iv in enumerate(c_ivs)], dtype=float)
                 ymax_w = max(ymax_w, float(c_hi.max()))
-                xc_d = 0.5 * (w_ed[:-1] + w_ed[1:]) + 1.2
-                d_tag = "validated" if w_disjoint_1s_status == "PASS_CONDITIONAL" else "cond. proj."
+                xc_d = 0.5 * (w_ed[:-1] + w_ed[1:])
+                xerr_d = 0.5 * (w_ed[1:] - w_ed[:-1])
+                d_tag = "validated" if w_disjoint_1s_status == "PASS_CONDITIONAL" else "5-bin, cond. proj."
                 ax.errorbar(
                     xc_d,
                     c_vals,
+                    xerr=xerr_d,
                     yerr=[np.maximum(0.0, c_vals - c_lo), np.maximum(0.0, c_hi - c_vals)],
                     fmt="D",
                     color="#111111",
@@ -633,6 +638,7 @@ def render_differential_summary(
                     ms=4.5,
                     capsize=2,
                     lw=0.95,
+                    ls="none",
                     label=rf"$\Upsilon(1\mathrm{{S}})$ disjoint mass+$W$ ({d_tag})",
                     zorder=5,
                 )

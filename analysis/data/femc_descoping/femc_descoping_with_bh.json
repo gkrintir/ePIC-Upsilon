@@ -20,7 +20,7 @@
       "half_plane_masked_region": "180-deg half-plane in fEMC (keep_xpos x>0 or keep_yneg y<0, eta_track >= 1.375)",
       "remove_inner_masked_region": "eta_track >= 1.671 (cluster eta >= 1.68)"
     },
-    "physics_recommendation": "Remove outer (masking outer fEMC 1.38 <= eta_cl < 1.68 while preserving inner high-|eta| fEMC eta_cl >= 1.68) is strongly favored over both Half-plane (x>0/y<0) and Remove inner, while selectivity analysis reveals explicit regimes where descoping favors BH background over signal (R_{B/S} > 1): without offline daughter-fiducial cuts, Remove outer has R_{B/S} = 1.05\u20131.08 across all working points (inflating effective luminosity loss to 13%\u201317% vs 9%\u201311% signal loss); even with offline daughter-fiducial cuts, forward rapidity y_Upsilon >= 0.8 and near-threshold 20 <= W_gp < 45 GeV exhibit R_{B/S} = 1.05\u20131.09 under Remove outer (19%\u201323% effective luminosity loss) and R_{B/S} = 1.00\u20131.04 at y_Upsilon >= 1.4 under Half-plane (54%\u201359% effective luminosity loss), whereas Remove inner wipes out 76%\u2013100% of forward high-x_V signal and fails 9x275 +-3sigma p_T^2 slope validation."
+    "physics_recommendation": "Remove outer (masking outer fEMC 1.38 <= eta_cl < 1.68 while preserving inner high-|eta| fEMC eta_cl >= 1.68) is strongly favored over both Half-plane (x>0/y<0) and Remove inner, while selectivity analysis reveals explicit regimes where descoping favors BH background over signal (R_{B/S} > 1): without offline daughter-fiducial cuts, Remove outer has R_{B/S} = 1.05\u20131.08 across all working points (inflating effective luminosity loss to 13%\u201317% vs 9%\u201311% signal loss); even with offline daughter-fiducial cuts, forward rapidity y_Upsilon >= 0.8 at both energies and 9x275 near-threshold 20 <= W_gp < 45 GeV exhibit R_{B/S} = 1.07\u20131.09 under Remove outer (18.9%\u201321.9% effective luminosity loss, whereas 9x130 20 <= W_gp < 45 GeV remains milder at 13.9% tagged / 13.2% inclusive) and R_{B/S} = 1.00\u20131.04 at y_Upsilon >= 1.4 under Half-plane (55%\u201359% effective luminosity loss), whereas Remove inner wipes out 76%\u2013100% of forward high-x_V signal and fails 9x275 +-3sigma p_T^2 slope validation."
   },
   "fiducial": {
     "mass_scenarios": {
@@ -1145,26 +1145,26 @@
           "luminosity_invfb": 2.5,
           "expected_signal_sum_all_states": 95.11403448917073,
           "expected_bh_8_12_GeV": 531.548638626372,
-          "bh_mc_error_8_12_GeV": 11.635492141303885,
-          "bh_mc_rel_error": 0.021889797651203326,
+          "bh_mc_error_8_12_GeV": 11.490472734577773,
+          "bh_mc_rel_error": 0.021616973310798898,
           "states": {
             "1S": {
               "expected_signal": 62.701841174370344,
               "fitted_yield": {
-                "value": 60.54190359187841,
-                "lower": 47.14300358458951,
-                "upper": 75.45496616516158,
-                "error_low": 13.398900007288901,
-                "error_high": 14.91306257328317,
+                "value": 60.543632688426264,
+                "lower": 47.166372500811626,
+                "upper": 75.42818592163086,
+                "error_low": 13.377260187614638,
+                "error_high": 14.884553233204592,
                 "status": "TWO_SIDED"
               },
-              "fitted_yield_half_width_error": 14.155981290286036,
-              "fitted_yield_rel_stat_error": 0.23382121225843047,
-              "fitted_yield_rel_error_vs_true": 0.22576659672431368,
+              "fitted_yield_half_width_error": 14.130906710409615,
+              "fitted_yield_rel_stat_error": 0.23340037726396504,
+              "fitted_yield_rel_error_vs_true": 0.22536669491271152,
               "fitted_sigma_core_MeV": {
-                "value": 47.95232642232364,
+                "value": 47.952914527036086,
                 "lower": null,
-                "upper": 63.80759003878302,
+                "upper": 63.775981132857055,
                 "error_low": null,
                 "error_high": null,
                 "status": "LOWER_BOUND_REACHED"
@@ -1182,20 +1182,20 @@
             "2S": {
               "expected_signal": 17.853957813954946,
               "fitted_yield": {
-                "value": 17.895313655240077,
-                "lower": 8.991678015550614,
-                "upper": 28.25154977854725,
-                "error_low": 8.903635639689464,
-                "error_high": 10.356236123307173,
+                "value": 17.89697469712903,
+                "lower": 9.011258690119703,
+                "upper": 28.228809441670567,
+                "error_low": 8.885716007009325,
+                "error_high": 10.331834744541538,
                 "status": "TWO_SIDED"
               },
-              "fitted_yield_half_width_error": 9.62993588149832,
-              "fitted_yield_rel_stat_error": 0.5381261299479094,
-              "fitted_yield_rel_error_vs_true": 0.5393726131676756,
+              "fitted_yield_half_width_error": 9.608775375775432,
+              "fitted_yield_rel_stat_error": 0.5368938347617398,
+              "fitted_yield_rel_error_vs_true": 0.5381874134521062,
               "fitted_sigma_core_MeV": {
-                "value": 53.26970795624524,
+                "value": 53.270361275252206,
                 "lower": null,
-                "upper": 70.88314458035188,
+                "upper": 70.84803059708727,
                 "error_low": null,
                 "error_high": null,
                 "status": "LOWER_BOUND_REACHED"
@@ -1213,20 +1213,20 @@
             "3S": {
               "expected_signal": 14.558235500845448,
               "fitted_yield": {
-                "value": 14.36017954943291,
-                "lower": 5.93918537149394,
-                "upper": 24.322333932379934,
-                "error_low": 8.42099417793897,
-                "error_high": 9.962154382947023,
+                "value": 14.362118814047976,
+                "lower": 5.95881256757557,
+                "upper": 24.299179384479274,
+                "error_low": 8.403306246472408,
+                "error_high": 9.937060570431298,
                 "status": "TWO_SIDED"
               },
-              "fitted_yield_half_width_error": 9.191574280442996,
-              "fitted_yield_rel_stat_error": 0.6400737712785753,
-              "fitted_yield_rel_error_vs_true": 0.6313659563969279,
+              "fitted_yield_half_width_error": 9.170183408451852,
+              "fitted_yield_rel_stat_error": 0.6384979491662642,
+              "fitted_yield_rel_error_vs_true": 0.6298966250353146,
               "fitted_sigma_core_MeV": {
-                "value": 55.739617036873554,
+                "value": 55.740300647740746,
                 "lower": null,
-                "upper": 74.16972018174815,
+                "upper": 74.13297809971128,
                 "error_low": null,
                 "error_high": null,
                 "status": "LOWER_BOUND_REACHED"
@@ -1256,24 +1256,24 @@
           "luminosity_invfb": 1.0,
           "expected_signal_sum_all_states": 15.665159216656267,
           "expected_bh_8_12_GeV": 105.83891499095638,
-          "bh_mc_error_8_12_GeV": 4.987135999801497,
-          "bh_mc_rel_error": 0.047120059764668154,
+          "bh_mc_error_8_12_GeV": 4.975429526477521,
+          "bh_mc_rel_error": 0.04700945325169534,
           "states": {
             "1S": {
               "expected_signal": 10.41289198512045,
               "fitted_yield": {
-                "value": 10.453954689200293,
-                "lower": 5.066845756553664,
-                "upper": 17.60079195168092,
-                "error_low": 5.387108932646629,
-                "error_high": 7.146837262480629,
+                "value": 10.453976679044827,
+                "lower": 5.068169393367042,
+                "upper": 17.598232806489214,
+                "error_low": 5.385807285677784,
+                "error_high": 7.144256127444388,
                 "status": "TWO_SIDED"
               },
-              "fitted_yield_half_width_error": 6.266973097563628,
-              "fitted_yield_rel_stat_error": 0.5994834762425242,
-              "fitted_yield_rel_error_vs_true": 0.601847508503771,
+              "fitted_yield_half_width_error": 6.265031706561086,
+              "fitted_yield_rel_stat_error": 0.5992965068613026,
+              "fitted_yield_rel_error_vs_true": 0.6016610674069732,
               "fitted_sigma_core_MeV": {
-                "value": 51.862425230031306,
+                "value": 51.86256160833595,
                 "lower": null,
                 "upper": null,
                 "error_low": null,
@@ -1293,18 +1293,18 @@
             "2S": {
               "expected_signal": 2.9011310649173394,
               "fitted_yield": {
-                "value": 3.099750588635584,
+                "value": 3.0997703803783696,
                 "lower": 0.0,
-                "upper": 8.218584348830662,
-                "error_low": 3.099750588635584,
-                "error_high": 5.118833760195078,
+                "upper": 8.216144469160746,
+                "error_low": 3.0997703803783696,
+                "error_high": 5.116374088782376,
                 "status": "LOWER_AT_ZERO"
               },
               "fitted_yield_half_width_error": null,
               "fitted_yield_rel_stat_error": null,
               "fitted_yield_rel_error_vs_true": null,
               "fitted_sigma_core_MeV": {
-                "value": 56.58148971644607,
+                "value": 56.581638504081965,
                 "lower": null,
                 "upper": null,
                 "error_low": null,
@@ -1324,18 +1324,18 @@
             "3S": {
               "expected_signal": 2.351136166618479,
               "fitted_yield": {
-                "value": 2.3158365658507654,
+                "value": 2.3158589092770097,
                 "lower": 0.0,
-                "upper": 7.104136882657832,
-                "error_low": 2.3158365658507654,
-                "error_high": 4.788300316807066,
+                "upper": 7.101854402926696,
+                "error_low": 2.3158589092770097,
+                "error_high": 4.785995493649686,
                 "status": "LOWER_AT_ZERO"
               },
               "fitted_yield_half_width_error": null,
               "fitted_yield_rel_stat_error": null,
               "fitted_yield_rel_error_vs_true": null,
               "fitted_sigma_core_MeV": {
-                "value": 59.46070591081624,
+                "value": 59.46086226968741,
                 "lower": null,
                 "upper": null,
                 "error_low": null,
@@ -1367,28 +1367,28 @@
           "luminosity_invfb": 10.0,
           "expected_signal_sum_all_states": 156.65159216656266,
           "expected_bh_8_12_GeV": 1058.3891499095637,
-          "bh_mc_error_8_12_GeV": 49.871359998014974,
-          "bh_mc_rel_error": 0.04712005976466816,
+          "bh_mc_error_8_12_GeV": 49.75429526477521,
+          "bh_mc_rel_error": 0.047009453251695345,
           "states": {
             "1S": {
               "expected_signal": 104.12891985120449,
               "fitted_yield": {
-                "value": 104.6034405109203,
-                "lower": 85.11016053388053,
-                "upper": 126.02772435910447,
-                "error_low": 19.493279977039762,
-                "error_high": 21.424283848184174,
+                "value": 104.60645612401385,
+                "lower": 85.17444237497342,
+                "upper": 125.95284284672505,
+                "error_low": 19.432013749040422,
+                "error_high": 21.346386722711202,
                 "status": "TWO_SIDED"
               },
-              "fitted_yield_half_width_error": 20.45878191261197,
-              "fitted_yield_rel_stat_error": 0.1955842160896814,
-              "fitted_yield_rel_error_vs_true": 0.1964755030768267,
+              "fitted_yield_half_width_error": 20.389200235875812,
+              "fitted_yield_rel_stat_error": 0.1949134020151094,
+              "fitted_yield_rel_error_vs_true": 0.19580727683539842,
               "fitted_sigma_core_MeV": {
-                "value": 51.89786976467091,
-                "lower": 40.10737397502837,
-                "upper": 65.85528842805658,
-                "error_low": 11.790495789642534,
-                "error_high": 13.957418663385674,
+                "value": 51.89968217612181,
+                "lower": 40.145023758151034,
+                "upper": 65.80653492254814,
+                "error_low": 11.754658417970774,
+                "error_high": 13.906852746426331,
                 "status": "TWO_SIDED"
               },
               "window_pm2sigma_common_GeV": [
@@ -1404,22 +1404,22 @@
             "2S": {
               "expected_signal": 29.011310649173396,
               "fitted_yield": {
-                "value": 31.045374988348872,
-                "lower": 18.09838089329996,
-                "upper": 45.7163913390794,
-                "error_low": 12.946994095048911,
-                "error_high": 14.671016350730529,
+                "value": 31.047803663896005,
+                "lower": 18.147196341346483,
+                "upper": 45.65877723719949,
+                "error_low": 12.900607322549522,
+                "error_high": 14.610973573303482,
                 "status": "TWO_SIDED"
               },
-              "fitted_yield_half_width_error": 13.80900522288972,
-              "fitted_yield_rel_stat_error": 0.4448007224287724,
-              "fitted_yield_rel_error_vs_true": 0.4759869483277955,
+              "fitted_yield_half_width_error": 13.755790447926502,
+              "fitted_yield_rel_stat_error": 0.44305196582785816,
+              "fitted_yield_rel_error_vs_true": 0.4741526714967095,
               "fitted_sigma_core_MeV": {
-                "value": 56.620159419286225,
-                "lower": 43.75682313459669,
-                "upper": 71.84759116910709,
-                "error_low": 12.863336284689538,
-                "error_high": 15.227431749820866,
+                "value": 56.62213674563408,
+                "lower": 43.79789874583416,
+                "upper": 71.794401485857,
+                "error_low": 12.82423799979992,
+                "error_high": 15.172264740222914,
                 "status": "TWO_SIDED"
               },
               "window_pm2sigma_common_GeV": [
@@ -1435,22 +1435,22 @@
             "3S": {
               "expected_signal": 23.51136166618479,
               "fitted_yield": {
-                "value": 23.19588317772314,
-                "lower": 11.353207030519398,
-                "upper": 36.7056956853897,
-                "error_low": 11.842676147203742,
-                "error_high": 13.50981250766656,
+                "value": 23.198457550591005,
+                "lower": 11.39721440976484,
+                "upper": 36.653577369158725,
+                "error_low": 11.801243140826164,
+                "error_high": 13.45511981856772,
                 "status": "TWO_SIDED"
               },
-              "fitted_yield_half_width_error": 12.67624432743515,
-              "fitted_yield_rel_stat_error": 0.5464868153677012,
-              "fitted_yield_rel_error_vs_true": 0.5391539846740036,
+              "fitted_yield_half_width_error": 12.628181479696941,
+              "fitted_yield_rel_stat_error": 0.5443543585670516,
+              "fitted_yield_rel_error_vs_true": 0.5371097454495551,
               "fitted_sigma_core_MeV": {
-                "value": 59.50134336733709,
-                "lower": 45.98344096340763,
-                "upper": 75.50364103731074,
-                "error_low": 13.517902403929462,
-                "error_high": 16.00229766997365,
+                "value": 59.50342131228072,
+                "lower": 46.02660675582734,
+                "upper": 75.44774473396008,
+                "error_low": 13.476814556453384,
+                "error_high": 15.944323421679357,
                 "status": "TWO_SIDED"
               },
               "window_pm2sigma_common_GeV": [
@@ -1465,11 +1465,11 @@
             }
           },
           "toy_status": "CONVERGED",
-          "toy_68pct_coverage_yield_1S": 0.68,
+          "toy_68pct_coverage_yield_1S": 0.675,
           "toy_68pct_coverage_by_state": {
-            "1S": 0.68,
-            "2S": 0.72,
-            "3S": 0.71
+            "1S": 0.675,
+            "2S": 0.725,
+            "3S": 0.715
           }
         },
         "9x275_inclusive_L10": {
@@ -1478,28 +1478,28 @@
           "luminosity_invfb": 10.0,
           "expected_signal_sum_all_states": 579.5565950220492,
           "expected_bh_8_12_GeV": 5552.215250635494,
-          "bh_mc_error_8_12_GeV": 117.88363091655616,
-          "bh_mc_rel_error": 0.021231819300064684,
+          "bh_mc_error_8_12_GeV": 117.35274813044518,
+          "bh_mc_rel_error": 0.02113620290874228,
           "states": {
             "1S": {
               "expected_signal": 380.99526153286206,
               "fitted_yield": {
-                "value": 366.97461313728405,
-                "lower": 324.3981524271322,
-                "upper": 412.06622903422016,
-                "error_low": 42.57646071015188,
-                "error_high": 45.091615896936105,
+                "value": 366.98996156150173,
+                "lower": 324.66015173637555,
+                "upper": 411.7944926830032,
+                "error_low": 42.329809825126176,
+                "error_high": 44.8045311215015,
                 "status": "TWO_SIDED"
               },
-              "fitted_yield_half_width_error": 43.83403830354399,
-              "fitted_yield_rel_stat_error": 0.11944705909982338,
-              "fitted_yield_rel_error_vs_true": 0.115051400185887,
+              "fitted_yield_half_width_error": 43.56717047331384,
+              "fitted_yield_rel_stat_error": 0.11871488333888028,
+              "fitted_yield_rel_error_vs_true": 0.11435095097516332,
               "fitted_sigma_core_MeV": {
-                "value": 48.42880793300407,
-                "lower": 41.388808446903056,
-                "upper": 56.12920057297717,
-                "error_low": 7.039999486101017,
-                "error_high": 7.700392639973096,
+                "value": 48.429587661753665,
+                "lower": 41.43062954644512,
+                "upper": 56.08083131976334,
+                "error_low": 6.998958115308547,
+                "error_high": 7.651243658009676,
                 "status": "TWO_SIDED"
               },
               "window_pm2sigma_common_GeV": [
@@ -1515,22 +1515,22 @@
             "2S": {
               "expected_signal": 109.40194252568446,
               "fitted_yield": {
-                "value": 104.91685838380864,
-                "lower": 76.71146119600881,
-                "upper": 135.24999319456717,
-                "error_low": 28.205397187799832,
-                "error_high": 30.333134810758523,
+                "value": 104.94045033063925,
+                "lower": 76.92159884698808,
+                "upper": 135.05787485846105,
+                "error_low": 28.018851483651176,
+                "error_high": 30.117424527821797,
                 "status": "TWO_SIDED"
               },
-              "fitted_yield_half_width_error": 29.269265999279177,
-              "fitted_yield_rel_stat_error": 0.27897581427958745,
-              "fitted_yield_rel_error_vs_true": 0.2675388144265134,
+              "fitted_yield_half_width_error": 29.068138005736486,
+              "fitted_yield_rel_stat_error": 0.27699650529562786,
+              "fitted_yield_rel_error_vs_true": 0.2657003827780491,
               "fitted_sigma_core_MeV": {
-                "value": 53.56144582219403,
-                "lower": 45.77532497476967,
-                "upper": 62.07795037390862,
-                "error_low": 7.786120847424364,
-                "error_high": 8.51650455171459,
+                "value": 53.562308189057056,
+                "lower": 45.82157840641403,
+                "upper": 62.024454794602676,
+                "error_low": 7.7407297826430295,
+                "error_high": 8.46214660554562,
                 "status": "TWO_SIDED"
               },
               "window_pm2sigma_common_GeV": [
@@ -1546,22 +1546,22 @@
             "3S": {
               "expected_signal": 89.15939096350269,
               "fitted_yield": {
-                "value": 95.46963656464074,
-                "lower": 68.4868530021207,
-                "upper": 124.64002853786353,
-                "error_low": 26.98278356252004,
-                "error_high": 29.17039197322279,
+                "value": 95.4909202013144,
+                "lower": 68.68884935048806,
+                "upper": 124.4478867820874,
+                "error_low": 26.80207085082634,
+                "error_high": 28.956966580773,
                 "status": "TWO_SIDED"
               },
-              "fitted_yield_half_width_error": 28.076587767871416,
-              "fitted_yield_rel_stat_error": 0.29408918665843325,
-              "fitted_yield_rel_error_vs_true": 0.31490331488877643,
+              "fitted_yield_half_width_error": 27.87951871579967,
+              "fitted_yield_rel_stat_error": 0.2919598916527764,
+              "fitted_yield_rel_error_vs_true": 0.31269301432545815,
               "fitted_sigma_core_MeV": {
-                "value": 56.21823974612574,
-                "lower": 48.04590605024492,
-                "upper": 65.15718617181894,
-                "error_low": 8.172333695880816,
-                "error_high": 8.938946425693196,
+                "value": 56.219144888739244,
+                "lower": 48.094453778360695,
+                "upper": 65.10103706574807,
+                "error_low": 8.12469111037855,
+                "error_high": 8.88189217700883,
                 "status": "TWO_SIDED"
               },
               "window_pm2sigma_common_GeV": [
@@ -1576,11 +1576,11 @@
             }
           },
           "toy_status": "CONVERGED",
-          "toy_68pct_coverage_yield_1S": 0.675,
+          "toy_68pct_coverage_yield_1S": 0.67,
           "toy_68pct_coverage_by_state": {
-            "1S": 0.675,
-            "2S": 0.67,
-            "3S": 0.695
+            "1S": 0.67,
+            "2S": 0.705,
+            "3S": 0.68
           }
         },
         "9x130_inclusive_L10": {
@@ -1589,28 +1589,28 @@
           "luminosity_invfb": 10.0,
           "expected_signal_sum_all_states": 386.65327824866245,
           "expected_bh_8_12_GeV": 3161.1010343354983,
-          "bh_mc_error_8_12_GeV": 148.88364420779274,
-          "bh_mc_rel_error": 0.04709866675903002,
+          "bh_mc_error_8_12_GeV": 148.79562766471022,
+          "bh_mc_rel_error": 0.04707082312412987,
           "states": {
             "1S": {
               "expected_signal": 255.3703698759005,
               "fitted_yield": {
-                "value": 257.88728682251184,
-                "lower": 224.14484658524367,
-                "upper": 293.9624809152585,
-                "error_low": 33.74244023726817,
-                "error_high": 36.07519409274664,
+                "value": 257.90941464548547,
+                "lower": 224.24506318037027,
+                "upper": 293.89184328501784,
+                "error_low": 33.6643514651152,
+                "error_high": 35.98242863953237,
                 "status": "TWO_SIDED"
               },
-              "fitted_yield_half_width_error": 34.908817165007406,
-              "fitted_yield_rel_stat_error": 0.13536463000998195,
-              "fitted_yield_rel_error_vs_true": 0.1366987766903876,
+              "fitted_yield_half_width_error": 34.82339005232379,
+              "fitted_yield_rel_stat_error": 0.13502178701072612,
+              "fitted_yield_rel_error_vs_true": 0.1363642542760404,
               "fitted_sigma_core_MeV": {
-                "value": 52.10379255998327,
-                "lower": 43.73319763438406,
-                "upper": 61.48817752788877,
-                "error_low": 8.370594925599207,
-                "error_high": 9.384384967905504,
+                "value": 52.109037138796644,
+                "lower": 43.757419471273586,
+                "upper": 61.46960488281912,
+                "error_low": 8.351617667523058,
+                "error_high": 9.360567744022475,
                 "status": "TWO_SIDED"
               },
               "window_pm2sigma_common_GeV": [
@@ -1626,22 +1626,22 @@
             "2S": {
               "expected_signal": 72.63817843710612,
               "fitted_yield": {
-                "value": 71.07872583622115,
-                "lower": 49.182206980253234,
-                "upper": 94.92398096740666,
-                "error_low": 21.89651885596792,
-                "error_high": 23.84525513118551,
+                "value": 71.09239677213984,
+                "lower": 49.25357212220602,
+                "upper": 94.86845509010283,
+                "error_low": 21.838824649933812,
+                "error_high": 23.776058317962992,
                 "status": "TWO_SIDED"
               },
-              "fitted_yield_half_width_error": 22.870886993576715,
-              "fitted_yield_rel_stat_error": 0.32176838743952124,
-              "fitted_yield_rel_error_vs_true": 0.314860414807614,
+              "fitted_yield_half_width_error": 22.807441483948402,
+              "fitted_yield_rel_stat_error": 0.32081407463373546,
+              "fitted_yield_rel_error_vs_true": 0.3139869690385513,
               "fitted_sigma_core_MeV": {
-                "value": 56.892976137029784,
-                "lower": 47.752987780009285,
-                "upper": 67.1399382833093,
-                "error_low": 9.1399883570205,
-                "error_high": 10.246962146279522,
+                "value": 56.89870277769485,
+                "lower": 47.77943599654869,
+                "upper": 67.11965851093893,
+                "error_low": 9.119266781146159,
+                "error_high": 10.220955733244082,
                 "status": "TWO_SIDED"
               },
               "window_pm2sigma_common_GeV": [
@@ -1657,22 +1657,22 @@
             "3S": {
               "expected_signal": 58.644729935655796,
               "fitted_yield": {
-                "value": 58.35005338354471,
-                "lower": 37.85195877795312,
-                "upper": 80.81654145619268,
-                "error_low": 20.49809460559159,
-                "error_high": 22.46648807264797,
+                "value": 58.364288023049575,
+                "lower": 37.92017755791868,
+                "upper": 80.76527240988808,
+                "error_low": 20.444110465130898,
+                "error_high": 22.40098438683851,
                 "status": "TWO_SIDED"
               },
-              "fitted_yield_half_width_error": 21.48229133911978,
-              "fitted_yield_rel_stat_error": 0.3681623253694914,
-              "fitted_yield_rel_error_vs_true": 0.3663123926513066,
+              "fitted_yield_half_width_error": 21.422547425984703,
+              "fitted_yield_rel_stat_error": 0.36704889499421944,
+              "fitted_yield_rel_error_vs_true": 0.36529364956560006,
               "fitted_sigma_core_MeV": {
-                "value": 59.591696858817905,
-                "lower": 50.01815276872091,
-                "upper": 70.32472408653977,
-                "error_low": 9.573544090096995,
-                "error_high": 10.73302722772187,
+                "value": 59.597695142924366,
+                "lower": 50.04585555752698,
+                "upper": 70.30348234231197,
+                "error_low": 9.551839585397389,
+                "error_high": 10.7057871993876,
                 "status": "TWO_SIDED"
               },
               "window_pm2sigma_common_GeV": [
@@ -1687,11 +1687,11 @@
             }
           },
           "toy_status": "CONVERGED",
-          "toy_68pct_coverage_yield_1S": 0.685,
+          "toy_68pct_coverage_yield_1S": 0.69,
           "toy_68pct_coverage_by_state": {
-            "1S": 0.685,
-            "2S": 0.705,
-            "3S": 0.66
+            "1S": 0.69,
+            "2S": 0.68,
+            "3S": 0.67
           }
         }
       },
@@ -2270,9 +2270,9 @@
           "b_err_low": 0.7600993356333787,
           "b_err_high": 0.8152949998180463,
           "amplitude_pb_per_GeV2": 192.91866120367163,
-          "signal_reco_in_fit": null,
-          "bh_reco_in_fit": null,
-          "cross_state_reco_in_fit": null,
+          "signal_reco_in_fit": 54.857761322077764,
+          "bh_reco_in_fit": 39.873240927771455,
+          "cross_state_reco_in_fit": 0.6644136819384925,
           "delta_b_bh_minus_5pct": -0.039523692677625455,
           "delta_b_bh_plus_5pct": 0.037303699461878725,
           "delta_b_bh_minus_10pct": -0.08145366027933276,
@@ -2345,9 +2345,9 @@
           "b_err_low": 0.7655552595319339,
           "b_err_high": 0.8231730167475311,
           "amplitude_pb_per_GeV2": 191.62981414429527,
-          "signal_reco_in_fit": null,
-          "bh_reco_in_fit": null,
-          "cross_state_reco_in_fit": null,
+          "signal_reco_in_fit": 61.59999409281903,
+          "bh_reco_in_fit": 59.94699011354788,
+          "cross_state_reco_in_fit": 1.0245738636055708,
           "delta_b_bh_minus_5pct": -0.053176451991856055,
           "delta_b_bh_plus_5pct": 0.04924091072993919,
           "delta_b_bh_minus_10pct": -0.11073887896716972,
@@ -2420,9 +2420,9 @@
           "b_err_low": 0.6796415804168967,
           "b_err_high": 0.7219882166780551,
           "amplitude_pb_per_GeV2": 193.36366755910302,
-          "signal_reco_in_fit": null,
-          "bh_reco_in_fit": null,
-          "cross_state_reco_in_fit": null,
+          "signal_reco_in_fit": 54.857761322077764,
+          "bh_reco_in_fit": 19.936620463885728,
+          "cross_state_reco_in_fit": 0.6644136819384925,
           "delta_b_bh_minus_5pct": -0.01971293781465233,
           "delta_b_bh_plus_5pct": 0.019116742740269643,
           "delta_b_bh_minus_10pct": -0.040047817763415594,
@@ -2495,9 +2495,9 @@
           "b_err_low": 0.6708644790104805,
           "b_err_high": 0.7133045956027173,
           "amplitude_pb_per_GeV2": 192.05966166745827,
-          "signal_reco_in_fit": null,
-          "bh_reco_in_fit": null,
-          "cross_state_reco_in_fit": null,
+          "signal_reco_in_fit": 61.59999409281903,
+          "bh_reco_in_fit": 29.97349505677394,
+          "cross_state_reco_in_fit": 1.0245738636055708,
           "delta_b_bh_minus_5pct": -0.02635326148155892,
           "delta_b_bh_plus_5pct": 0.025301498529494815,
           "delta_b_bh_minus_10pct": -0.05381929143898123,
@@ -2570,9 +2570,9 @@
           "b_err_low": 0.5851539932615044,
           "b_err_high": 0.616009646059148,
           "amplitude_pb_per_GeV2": 194.1583452120519,
-          "signal_reco_in_fit": null,
-          "bh_reco_in_fit": null,
-          "cross_state_reco_in_fit": null,
+          "signal_reco_in_fit": 54.857761322077764,
+          "bh_reco_in_fit": 0.0,
+          "cross_state_reco_in_fit": 0.6644136819384925,
           "delta_b_bh_minus_5pct": 0.0,
           "delta_b_bh_plus_5pct": 0.0,
           "delta_b_bh_minus_10pct": 0.0,
@@ -2645,9 +2645,9 @@
           "b_err_low": 0.556375168282871,
           "b_err_high": 0.5852276722374521,
           "amplitude_pb_per_GeV2": 192.93984249791737,
-          "signal_reco_in_fit": null,
-          "bh_reco_in_fit": null,
-          "cross_state_reco_in_fit": null,
+          "signal_reco_in_fit": 61.59999409281903,
+          "bh_reco_in_fit": 0.0,
+          "cross_state_reco_in_fit": 1.0245738636055708,
           "delta_b_bh_minus_5pct": 0.0,
           "delta_b_bh_plus_5pct": 0.0,
           "delta_b_bh_minus_10pct": 0.0,
@@ -2805,9 +2805,9 @@
           "b_err_low": 0.70880134539183,
           "b_err_high": 0.7706901598379465,
           "amplitude_pb_per_GeV2": 197.79161096587086,
-          "signal_reco_in_fit": null,
-          "bh_reco_in_fit": null,
-          "cross_state_reco_in_fit": null,
+          "signal_reco_in_fit": 96.80526699752133,
+          "bh_reco_in_fit": 81.07683811232553,
+          "cross_state_reco_in_fit": 1.1405621009740001,
           "delta_b_bh_minus_5pct": -0.023056245185487434,
           "delta_b_bh_plus_5pct": 0.021453301975031813,
           "delta_b_bh_minus_10pct": -0.04788286736086178,
@@ -2880,9 +2880,9 @@
           "b_err_low": 0.7055004413891752,
           "b_err_high": 0.7751997703846372,
           "amplitude_pb_per_GeV2": 197.4075072677733,
-          "signal_reco_in_fit": null,
-          "bh_reco_in_fit": null,
-          "cross_state_reco_in_fit": null,
+          "signal_reco_in_fit": 109.12896119107009,
+          "bh_reco_in_fit": 123.79860459121062,
+          "cross_state_reco_in_fit": 1.7479973518766956,
           "delta_b_bh_minus_5pct": -0.030416522797229284,
           "delta_b_bh_plus_5pct": 0.027716857331687272,
           "delta_b_bh_minus_10pct": -0.06390607011269811,
@@ -2955,9 +2955,9 @@
           "b_err_low": 0.6248434316993192,
           "b_err_high": 0.6690262078548828,
           "amplitude_pb_per_GeV2": 197.92442753925195,
-          "signal_reco_in_fit": null,
-          "bh_reco_in_fit": null,
-          "cross_state_reco_in_fit": null,
+          "signal_reco_in_fit": 96.80526699752133,
+          "bh_reco_in_fit": 40.538419056162766,
+          "cross_state_reco_in_fit": 1.1405621009740001,
           "delta_b_bh_minus_5pct": -0.011190549461734367,
           "delta_b_bh_plus_5pct": 0.01075860798668593,
           "delta_b_bh_minus_10pct": -0.022835517609387956,
@@ -3030,9 +3030,9 @@
           "b_err_low": 0.6075729237187883,
           "b_err_high": 0.6538371914915162,
           "amplitude_pb_per_GeV2": 197.5664042751112,
-          "signal_reco_in_fit": null,
-          "bh_reco_in_fit": null,
-          "cross_state_reco_in_fit": null,
+          "signal_reco_in_fit": 109.12896119107009,
+          "bh_reco_in_fit": 61.89930229560531,
+          "cross_state_reco_in_fit": 1.7479973518766956,
           "delta_b_bh_minus_5pct": -0.014863641657893112,
           "delta_b_bh_plus_5pct": 0.014127016701153572,
           "delta_b_bh_minus_10pct": -0.030514265726305112,
@@ -3105,9 +3105,9 @@
           "b_err_low": 0.5249773157768107,
           "b_err_high": 0.5522577230980716,
           "amplitude_pb_per_GeV2": 198.20786013504897,
-          "signal_reco_in_fit": null,
-          "bh_reco_in_fit": null,
-          "cross_state_reco_in_fit": null,
+          "signal_reco_in_fit": 96.80526699752133,
+          "bh_reco_in_fit": 0.0,
+          "cross_state_reco_in_fit": 1.1405621009740001,
           "delta_b_bh_minus_5pct": 0.0,
           "delta_b_bh_plus_5pct": 0.0,
           "delta_b_bh_minus_10pct": 0.0,
@@ -3180,9 +3180,9 @@
           "b_err_low": 0.4861134174614361,
           "b_err_high": 0.5100512193471736,
           "amplitude_pb_per_GeV2": 197.96840465826125,
-          "signal_reco_in_fit": null,
-          "bh_reco_in_fit": null,
-          "cross_state_reco_in_fit": null,
+          "signal_reco_in_fit": 109.12896119107009,
+          "bh_reco_in_fit": 0.0,
+          "cross_state_reco_in_fit": 1.7479973518766956,
           "delta_b_bh_minus_5pct": 0.0,
           "delta_b_bh_plus_5pct": 0.0,
           "delta_b_bh_minus_10pct": 0.0,
@@ -3257,9 +3257,9 @@
           "b_err_low": 0.7982693846598254,
           "b_err_high": 0.8595106285248608,
           "amplitude_pb_per_GeV2": 192.78042311549376,
-          "signal_reco_in_fit": null,
-          "bh_reco_in_fit": null,
-          "cross_state_reco_in_fit": null,
+          "signal_reco_in_fit": 49.69210270745241,
+          "bh_reco_in_fit": 35.35052431069628,
+          "cross_state_reco_in_fit": 0.5843722131265074,
           "delta_b_bh_minus_5pct": -0.03828025523632883,
           "delta_b_bh_plus_5pct": 0.0361832652411791,
           "delta_b_bh_minus_10pct": -0.07882826958816169,
@@ -3332,9 +3332,9 @@
           "b_err_low": 0.8036863544285973,
           "b_err_high": 0.8683208183743543,
           "amplitude_pb_per_GeV2": 191.76242351878093,
-          "signal_reco_in_fit": null,
-          "bh_reco_in_fit": null,
-          "cross_state_reco_in_fit": null,
+          "signal_reco_in_fit": 55.74995267228818,
+          "bh_reco_in_fit": 53.195486012185825,
+          "cross_state_reco_in_fit": 0.9016456883781332,
           "delta_b_bh_minus_5pct": -0.05076114405432053,
           "delta_b_bh_plus_5pct": 0.047068669911893846,
           "delta_b_bh_minus_10pct": -0.1056294213782718,
@@ -3424,9 +3424,9 @@
           "b_err_low": 0.7483782766925575,
           "b_err_high": 0.8184083694990014,
           "amplitude_pb_per_GeV2": 198.72479815792073,
-          "signal_reco_in_fit": null,
-          "bh_reco_in_fit": null,
-          "cross_state_reco_in_fit": null,
+          "signal_reco_in_fit": 87.93372774193793,
+          "bh_reco_in_fit": 72.5525115480592,
+          "cross_state_reco_in_fit": 1.0017995701545224,
           "delta_b_bh_minus_5pct": -0.020162522569371788,
           "delta_b_bh_plus_5pct": 0.018748253156787964,
           "delta_b_bh_minus_10pct": -0.041887399602266395,
@@ -3501,9 +3501,9 @@
           "b_err_low": 0.8127598363769348,
           "b_err_high": 0.8701184821297478,
           "amplitude_pb_per_GeV2": 192.6473108091561,
-          "signal_reco_in_fit": null,
-          "bh_reco_in_fit": null,
-          "cross_state_reco_in_fit": null,
+          "signal_reco_in_fit": 44.846931047819666,
+          "bh_reco_in_fit": 26.059589513700395,
+          "cross_state_reco_in_fit": 0.43371574417925374,
           "delta_b_bh_minus_5pct": -0.03696260603087653,
           "delta_b_bh_plus_5pct": 0.03544786378778042,
           "delta_b_bh_minus_10pct": -0.0755279722494615,
@@ -3576,9 +3576,9 @@
           "b_err_low": 0.8187402910589971,
           "b_err_high": 0.8778436216018042,
           "amplitude_pb_per_GeV2": 191.77676715872713,
-          "signal_reco_in_fit": null,
-          "bh_reco_in_fit": null,
-          "cross_state_reco_in_fit": null,
+          "signal_reco_in_fit": 49.66716568213586,
+          "bh_reco_in_fit": 39.0746596633863,
+          "cross_state_reco_in_fit": 0.6697606759217041,
           "delta_b_bh_minus_5pct": -0.050464002739016856,
           "delta_b_bh_plus_5pct": 0.0477266599618158,
           "delta_b_bh_minus_10pct": -0.10388304801806703,
@@ -3668,9 +3668,9 @@
           "b_err_low": 0.7734451397239113,
           "b_err_high": 0.8419446695380883,
           "amplitude_pb_per_GeV2": 199.35632759187942,
-          "signal_reco_in_fit": null,
-          "bh_reco_in_fit": null,
-          "cross_state_reco_in_fit": null,
+          "signal_reco_in_fit": 79.5587475930543,
+          "bh_reco_in_fit": 56.31430914967497,
+          "cross_state_reco_in_fit": 0.7585571443306112,
           "delta_b_bh_minus_5pct": -0.02946569341324512,
           "delta_b_bh_plus_5pct": 0.027872679795663657,
           "delta_b_bh_minus_10pct": -0.06065137055841108,
@@ -3745,9 +3745,9 @@
           "b_err_low": 0.8219989802581429,
           "b_err_high": 0.8752716536351635,
           "amplitude_pb_per_GeV2": 191.49894172468004,
-          "signal_reco_in_fit": null,
-          "bh_reco_in_fit": null,
-          "cross_state_reco_in_fit": null,
+          "signal_reco_in_fit": 40.54667957102781,
+          "bh_reco_in_fit": 17.52308050842021,
+          "cross_state_reco_in_fit": 0.27986874425308017,
           "delta_b_bh_minus_5pct": -0.03267449162348468,
           "delta_b_bh_plus_5pct": 0.031826521225966076,
           "delta_b_bh_minus_10pct": -0.0662241976346527,
@@ -3820,9 +3820,9 @@
           "b_err_low": 0.827521552660873,
           "b_err_high": 0.8797806108953061,
           "amplitude_pb_per_GeV2": 190.69781373330767,
-          "signal_reco_in_fit": null,
-          "bh_reco_in_fit": null,
-          "cross_state_reco_in_fit": null,
+          "signal_reco_in_fit": 44.15238871308001,
+          "bh_reco_in_fit": 26.105290155483733,
+          "cross_state_reco_in_fit": 0.4322236421643254,
           "delta_b_bh_minus_5pct": -0.046451176681148176,
           "delta_b_bh_plus_5pct": 0.04488869829469877,
           "delta_b_bh_minus_10pct": -0.0945315684726955,
@@ -3912,9 +3912,9 @@
           "b_err_low": 0.8098238862309151,
           "b_err_high": 0.8659851722566754,
           "amplitude_pb_per_GeV2": 199.3685598883992,
-          "signal_reco_in_fit": null,
-          "bh_reco_in_fit": null,
-          "cross_state_reco_in_fit": null,
+          "signal_reco_in_fit": 71.89653171216078,
+          "bh_reco_in_fit": 40.39987913380989,
+          "cross_state_reco_in_fit": 0.5288652505507271,
           "delta_b_bh_minus_5pct": -0.04726235611999163,
           "delta_b_bh_plus_5pct": 0.04550103917857795,
           "delta_b_bh_minus_10pct": -0.09637880371031349,
@@ -5078,24 +5078,24 @@
           "luminosity_invfb": 2.5,
           "expected_signal_sum_all_states": 103.02185845782144,
           "expected_bh_8_12_GeV": 1449.684503232476,
-          "bh_mc_error_8_12_GeV": 212.63480489639574,
-          "bh_mc_rel_error": 0.14667660751168074,
+          "bh_mc_error_8_12_GeV": 147.8948089549749,
+          "bh_mc_rel_error": 0.10201861758555202,
           "states": {
             "1S": {
               "expected_signal": 67.90536712373591,
               "fitted_yield": {
-                "value": 72.26010339935401,
-                "lower": 49.75943145348124,
-                "upper": 99.24793406868714,
-                "error_low": 22.500671945872767,
-                "error_high": 26.987830669333135,
+                "value": 72.59835613039944,
+                "lower": 51.046914729164506,
+                "upper": 98.7100315221108,
+                "error_low": 21.551441401234932,
+                "error_high": 26.11167539171136,
                 "status": "TWO_SIDED"
               },
-              "fitted_yield_half_width_error": 24.74425130760295,
-              "fitted_yield_rel_stat_error": 0.3424331013041999,
-              "fitted_yield_rel_error_vs_true": 0.36439316000625444,
+              "fitted_yield_half_width_error": 23.831558396473145,
+              "fitted_yield_rel_stat_error": 0.3282658129843528,
+              "fitted_yield_rel_error_vs_true": 0.3509525006034901,
               "fitted_sigma_core_MeV": {
-                "value": 54.794203929000844,
+                "value": 54.68827183898863,
                 "lower": null,
                 "upper": null,
                 "error_low": null,
@@ -5115,18 +5115,18 @@
             "2S": {
               "expected_signal": 19.338934700080078,
               "fitted_yield": {
-                "value": 20.858613033898138,
-                "lower": 6.373722983485495,
-                "upper": 38.53164289726461,
-                "error_low": 14.484890050412643,
-                "error_high": 17.673029863366473,
+                "value": 21.023236989052815,
+                "lower": 6.768495933189745,
+                "upper": 38.18399401902991,
+                "error_low": 14.254741055863072,
+                "error_high": 17.160757029977095,
                 "status": "TWO_SIDED"
               },
-              "fitted_yield_half_width_error": 16.07895995688956,
-              "fitted_yield_rel_stat_error": 0.7708547030792038,
-              "fitted_yield_rel_error_vs_true": 0.8314294559784092,
+              "fitted_yield_half_width_error": 15.707749042920083,
+              "fitted_yield_rel_stat_error": 0.7471612982862438,
+              "fitted_yield_rel_error_vs_true": 0.8122344527516835,
               "fitted_sigma_core_MeV": {
-                "value": 60.54467849605119,
+                "value": 60.42762917564287,
                 "lower": null,
                 "upper": null,
                 "error_low": null,
@@ -5146,18 +5146,18 @@
             "3S": {
               "expected_signal": 15.777556634005446,
               "fitted_yield": {
-                "value": 14.184769698380636,
-                "lower": 1.2447138915808018,
-                "upper": 30.298549078663044,
-                "error_low": 12.940055806799835,
-                "error_high": 16.11377938028241,
+                "value": 14.069541958345132,
+                "lower": 1.2293962320055718,
+                "upper": 29.93616565887322,
+                "error_low": 12.84014572633956,
+                "error_high": 15.86662370052809,
                 "status": "TWO_SIDED"
               },
-              "fitted_yield_half_width_error": 14.526917593541121,
-              "fitted_yield_rel_stat_error": 1.0241207931066758,
-              "fitted_yield_rel_error_vs_true": 0.920733034304639,
+              "fitted_yield_half_width_error": 14.353384713433826,
+              "fitted_yield_rel_stat_error": 1.0201742711972466,
+              "fitted_yield_rel_error_vs_true": 0.9097343173212197,
               "fitted_sigma_core_MeV": {
-                "value": 63.428164634571516,
+                "value": 63.30554075168627,
                 "lower": null,
                 "upper": null,
                 "error_low": null,
@@ -5185,24 +5185,24 @@
           "luminosity_invfb": 1.0,
           "expected_signal_sum_all_states": 16.966452743122662,
           "expected_bh_8_12_GeV": 314.1299654447166,
-          "bh_mc_error_8_12_GeV": 21.622050316156056,
-          "bh_mc_rel_error": 0.06883154329306192,
+          "bh_mc_error_8_12_GeV": 18.0585503592742,
+          "bh_mc_rel_error": 0.05748751264053573,
           "states": {
             "1S": {
               "expected_signal": 11.282108009935671,
               "fitted_yield": {
-                "value": 10.582468404246208,
-                "lower": 3.6368726198931047,
-                "upper": 21.709765243537642,
-                "error_low": 6.945595784353104,
-                "error_high": 11.127296839291434,
+                "value": 10.237794297813219,
+                "lower": 3.6248993551977633,
+                "upper": 21.13792637865066,
+                "error_low": 6.612894942615455,
+                "error_high": 10.900132080837443,
                 "status": "TWO_SIDED"
               },
-              "fitted_yield_half_width_error": 9.036446311822269,
-              "fitted_yield_rel_stat_error": 0.8539072328528192,
-              "fitted_yield_rel_error_vs_true": 0.8009537139570244,
+              "fitted_yield_half_width_error": 8.75651351172645,
+              "fitted_yield_rel_stat_error": 0.855312507460404,
+              "fitted_yield_rel_error_vs_true": 0.7761416132530341,
               "fitted_sigma_core_MeV": {
-                "value": 44.52666754668806,
+                "value": 42.90413253599818,
                 "lower": null,
                 "upper": null,
                 "error_low": null,
@@ -5222,18 +5222,18 @@
             "2S": {
               "expected_signal": 3.138098200890407,
               "fitted_yield": {
-                "value": 2.1787411252070474,
+                "value": 2.030700576819801,
                 "lower": 0.0,
-                "upper": 9.388755133809711,
-                "error_low": 2.1787411252070474,
-                "error_high": 7.2100140086026645,
+                "upper": 8.95199336732692,
+                "error_low": 2.030700576819801,
+                "error_high": 6.9212927905071195,
                 "status": "LOWER_AT_ZERO"
               },
               "fitted_yield_half_width_error": null,
               "fitted_yield_rel_stat_error": null,
               "fitted_yield_rel_error_vs_true": null,
               "fitted_sigma_core_MeV": {
-                "value": 47.95184028601218,
+                "value": 46.20449326954202,
                 "lower": null,
                 "upper": null,
                 "error_low": null,
@@ -5253,18 +5253,18 @@
             "3S": {
               "expected_signal": 2.5462465322965846,
               "fitted_yield": {
-                "value": 4.4874668478021915,
+                "value": 4.577447988340864,
                 "lower": 0.0,
-                "upper": 12.238849582131795,
-                "error_low": 4.4874668478021915,
-                "error_high": 7.751382734329604,
+                "upper": 12.172633609244327,
+                "error_low": 4.577447988340864,
+                "error_high": 7.595185620903464,
                 "status": "LOWER_AT_ZERO"
               },
               "fitted_yield_half_width_error": null,
               "fitted_yield_rel_stat_error": null,
               "fitted_yield_rel_error_vs_true": null,
               "fitted_sigma_core_MeV": {
-                "value": 50.280753554535,
+                "value": 48.4485418148947,
                 "lower": null,
                 "upper": null,
                 "error_low": null,
@@ -5292,29 +5292,29 @@
           "luminosity_invfb": 10.0,
           "expected_signal_sum_all_states": 169.66452743122662,
           "expected_bh_8_12_GeV": 3141.2996544471666,
-          "bh_mc_error_8_12_GeV": 216.22050316156057,
-          "bh_mc_rel_error": 0.06883154329306192,
+          "bh_mc_error_8_12_GeV": 180.585503592742,
+          "bh_mc_rel_error": 0.05748751264053572,
           "states": {
             "1S": {
               "expected_signal": 112.82108009935669,
               "fitted_yield": {
-                "value": 123.62610009368102,
-                "lower": 86.60369569275925,
-                "upper": 166.4211784163601,
-                "error_low": 37.02240440092177,
-                "error_high": 42.79507832267909,
+                "value": 117.62729329411798,
+                "lower": 83.85067387131807,
+                "upper": 156.02500226790002,
+                "error_low": 33.77661942279991,
+                "error_high": 38.397708973782045,
                 "status": "TWO_SIDED"
               },
-              "fitted_yield_half_width_error": 39.90874136180043,
-              "fitted_yield_rel_stat_error": 0.32281808883042096,
-              "fitted_yield_rel_error_vs_true": 0.3537347925286171,
+              "fitted_yield_half_width_error": 36.08716419829098,
+              "fitted_yield_rel_stat_error": 0.30679243896276526,
+              "fitted_yield_rel_error_vs_true": 0.3198618925338293,
               "fitted_sigma_core_MeV": {
-                "value": 57.223147659634144,
-                "lower": 37.171822012378996,
+                "value": 52.242523433528085,
+                "lower": null,
                 "upper": null,
                 "error_low": null,
                 "error_high": null,
-                "status": "UPPER_BOUND_REACHED"
+                "status": "LOWER_BOUND_REACHED;UPPER_BOUND_REACHED"
               },
               "window_pm2sigma_common_GeV": [
                 9.35,
@@ -5329,23 +5329,23 @@
             "2S": {
               "expected_signal": 31.38098200890407,
               "fitted_yield": {
-                "value": 30.013135748434095,
-                "lower": 8.609898715388898,
-                "upper": 55.78105334843126,
-                "error_low": 21.403237033045198,
-                "error_high": 25.767917599997162,
+                "value": 26.937673943070152,
+                "lower": 7.342537298247861,
+                "upper": 50.00558951114895,
+                "error_low": 19.59513664482229,
+                "error_high": 23.067915568078796,
                 "status": "TWO_SIDED"
               },
-              "fitted_yield_half_width_error": 23.58557731652118,
-              "fitted_yield_rel_stat_error": 0.7858418232007542,
-              "fitted_yield_rel_error_vs_true": 0.751588248890012,
+              "fitted_yield_half_width_error": 21.331526106450543,
+              "fitted_yield_rel_stat_error": 0.7918844868169541,
+              "fitted_yield_rel_error_vs_true": 0.679759674200059,
               "fitted_sigma_core_MeV": {
-                "value": 61.62498539466303,
-                "lower": 40.031230058002635,
+                "value": 56.26123125419299,
+                "lower": null,
                 "upper": null,
                 "error_low": null,
                 "error_high": null,
-                "status": "UPPER_BOUND_REACHED"
+                "status": "LOWER_BOUND_REACHED;UPPER_BOUND_REACHED"
               },
               "window_pm2sigma_common_GeV": [
                 9.9,
@@ -5360,23 +5360,23 @@
             "3S": {
               "expected_signal": 25.462465322965848,
               "fitted_yield": {
-                "value": 30.985508252174903,
-                "lower": 3.7259927760494764,
-                "upper": 60.046320828037366,
-                "error_low": 27.259515476125426,
-                "error_high": 29.060812575862464,
+                "value": 37.37311955612519,
+                "lower": 13.328596524598332,
+                "upper": 63.30778630425642,
+                "error_low": 24.044523031526857,
+                "error_high": 25.934666748131228,
                 "status": "TWO_SIDED"
               },
-              "fitted_yield_half_width_error": 28.160164025993943,
-              "fitted_yield_rel_stat_error": 0.9088172379427519,
-              "fitted_yield_rel_error_vs_true": 1.1059480560429045,
+              "fitted_yield_half_width_error": 24.989594889829043,
+              "fitted_yield_rel_stat_error": 0.6686515652593797,
+              "fitted_yield_rel_error_vs_true": 0.9814287254930378,
               "fitted_sigma_core_MeV": {
-                "value": 64.61797263565576,
-                "lower": 41.975457063291685,
+                "value": 58.99371299399272,
+                "lower": null,
                 "upper": null,
                 "error_low": null,
                 "error_high": null,
-                "status": "UPPER_BOUND_REACHED"
+                "status": "LOWER_BOUND_REACHED;UPPER_BOUND_REACHED"
               },
               "window_pm2sigma_common_GeV": [
                 10.2,
@@ -5399,28 +5399,28 @@
           "luminosity_invfb": 10.0,
           "expected_signal_sum_all_states": 627.8616237062563,
           "expected_bh_8_12_GeV": 13505.717071056963,
-          "bh_mc_error_8_12_GeV": 863.7305574858609,
-          "bh_mc_rel_error": 0.06395295806520734,
+          "bh_mc_error_8_12_GeV": 608.6588131960414,
+          "bh_mc_rel_error": 0.045066752842054573,
           "states": {
             "1S": {
               "expected_signal": 412.7594902248252,
               "fitted_yield": {
-                "value": 407.20935008847874,
-                "lower": 326.9760498981074,
-                "upper": 495.193386564792,
-                "error_low": 80.23330019037132,
-                "error_high": 87.98403647631324,
+                "value": 405.52900379364934,
+                "lower": 331.98619457843745,
+                "upper": 486.2754659271796,
+                "error_low": 73.54280921521189,
+                "error_high": 80.74646213353026,
                 "status": "TWO_SIDED"
               },
-              "fitted_yield_half_width_error": 84.10866833334228,
-              "fitted_yield_rel_stat_error": 0.20654896140048623,
-              "fitted_yield_rel_error_vs_true": 0.2037716159779374,
+              "fitted_yield_half_width_error": 77.14463567437107,
+              "fitted_yield_rel_stat_error": 0.19023210412250954,
+              "fitted_yield_rel_error_vs_true": 0.18689972611496178,
               "fitted_sigma_core_MeV": {
-                "value": 53.39401021142893,
-                "lower": 41.513817562214804,
-                "upper": 67.84175464908088,
-                "error_low": 11.880192649214123,
-                "error_high": 14.447744437651956,
+                "value": 52.95293215545435,
+                "lower": 41.91556495058918,
+                "upper": 66.24030038068491,
+                "error_low": 11.03736720486517,
+                "error_high": 13.287368225230566,
                 "status": "TWO_SIDED"
               },
               "window_pm2sigma_common_GeV": [
@@ -5436,22 +5436,22 @@
             "2S": {
               "expected_signal": 118.46451349569416,
               "fitted_yield": {
-                "value": 107.93505845088177,
-                "lower": 61.05765730666993,
-                "upper": 160.19801916263935,
-                "error_low": 46.87740114421184,
-                "error_high": 52.262960711757586,
+                "value": 107.18391777907733,
+                "lower": 62.34692880933085,
+                "upper": 156.58600816309342,
+                "error_low": 44.836988969746486,
+                "error_high": 49.40209038401609,
                 "status": "TWO_SIDED"
               },
-              "fitted_yield_half_width_error": 49.57018092798471,
-              "fitted_yield_rel_stat_error": 0.45925931425277094,
-              "fitted_yield_rel_error_vs_true": 0.4184390706149014,
+              "fitted_yield_half_width_error": 47.11953967688129,
+              "fitted_yield_rel_stat_error": 0.43961389593914607,
+              "fitted_yield_rel_error_vs_true": 0.3977523587989406,
               "fitted_sigma_core_MeV": {
-                "value": 58.827416012523685,
-                "lower": 45.73828799017015,
-                "upper": 74.745371399483,
-                "error_low": 13.089128022353535,
-                "error_high": 15.91795538695932,
+                "value": 58.341453594828046,
+                "lower": 46.18091742845844,
+                "upper": 72.98095220529041,
+                "error_low": 12.160536166369603,
+                "error_high": 14.639498610462361,
                 "status": "TWO_SIDED"
               },
               "window_pm2sigma_common_GeV": [
@@ -5467,22 +5467,22 @@
             "3S": {
               "expected_signal": 96.637619985737,
               "fitted_yield": {
-                "value": 83.93068710154357,
-                "lower": 41.98848127313398,
-                "upper": 130.97919300346615,
-                "error_low": 41.94220582840959,
-                "error_high": 47.04850590192258,
+                "value": 82.3984803544273,
+                "lower": 41.712051281486055,
+                "upper": 127.592272395233,
+                "error_low": 40.68642907294125,
+                "error_high": 45.19379204080569,
                 "status": "TWO_SIDED"
               },
-              "fitted_yield_half_width_error": 44.49535586516609,
-              "fitted_yield_rel_stat_error": 0.5301440677035488,
-              "fitted_yield_rel_error_vs_true": 0.4604351377003415,
+              "fitted_yield_half_width_error": 42.94011055687347,
+              "fitted_yield_rel_stat_error": 0.5211274573532384,
+              "fitted_yield_rel_error_vs_true": 0.44434155728598357,
               "fitted_sigma_core_MeV": {
-                "value": 61.88232026626192,
-                "lower": 48.11347459551296,
-                "upper": 78.62689414029002,
-                "error_low": 13.76884567074896,
-                "error_high": 16.7445738740281,
+                "value": 61.37112184879606,
+                "lower": 48.579089754499385,
+                "upper": 76.77084876111304,
+                "error_low": 12.792032094296673,
+                "error_high": 15.399726912316986,
                 "status": "TWO_SIDED"
               },
               "window_pm2sigma_common_GeV": [
@@ -5506,28 +5506,28 @@
           "luminosity_invfb": 10.0,
           "expected_signal_sum_all_states": 418.78444192786895,
           "expected_bh_8_12_GeV": 8573.247274102994,
-          "bh_mc_error_8_12_GeV": 484.8040339015539,
-          "bh_mc_rel_error": 0.05654847205515581,
+          "bh_mc_error_8_12_GeV": 440.9655372762959,
+          "bh_mc_rel_error": 0.05143506575487564,
           "states": {
             "1S": {
               "expected_signal": 276.6689541438594,
               "fitted_yield": {
-                "value": 293.31570800106175,
-                "lower": 232.91287313702935,
-                "upper": 360.5127232712426,
-                "error_low": 60.4028348640324,
-                "error_high": 67.19701527018083,
+                "value": 285.3936652069153,
+                "lower": 228.8556598229751,
+                "upper": 348.08696406899304,
+                "error_low": 56.538005383940174,
+                "error_high": 62.69329886207777,
                 "status": "TWO_SIDED"
               },
-              "fitted_yield_half_width_error": 63.799925067106614,
-              "fitted_yield_rel_stat_error": 0.21751281410021064,
-              "fitted_yield_rel_error_vs_true": 0.23060023219639092,
+              "fitted_yield_half_width_error": 59.61565212300897,
+              "fitted_yield_rel_stat_error": 0.20888919198604708,
+              "fitted_yield_rel_error_vs_true": 0.21547647912823154,
               "fitted_sigma_core_MeV": {
-                "value": 52.33618609082187,
-                "lower": 39.47353759804788,
-                "upper": 68.31396305391688,
-                "error_low": 12.862648492773985,
-                "error_high": 15.97777696309501,
+                "value": 50.88135050423985,
+                "lower": 38.68015021713088,
+                "upper": 65.53736118854005,
+                "error_low": 12.201200287108968,
+                "error_high": 14.656010684300199,
                 "status": "TWO_SIDED"
               },
               "window_pm2sigma_common_GeV": [
@@ -5543,22 +5543,22 @@
             "2S": {
               "expected_signal": 78.62630474344844,
               "fitted_yield": {
-                "value": 64.92115191033363,
-                "lower": 29.77100656674055,
-                "upper": 104.89258426413015,
-                "error_low": 35.15014534359308,
-                "error_high": 39.971432353796516,
+                "value": 60.85700279155357,
+                "lower": 27.23773777343727,
+                "upper": 98.58331812777247,
+                "error_low": 33.619265018116295,
+                "error_high": 37.7263153362189,
                 "status": "TWO_SIDED"
               },
-              "fitted_yield_half_width_error": 37.5607888486948,
-              "fitted_yield_rel_stat_error": 0.5785601108953239,
-              "fitted_yield_rel_error_vs_true": 0.4777127574703243,
+              "fitted_yield_half_width_error": 35.6727901771676,
+              "fitted_yield_rel_stat_error": 0.5861739576520629,
+              "fitted_yield_rel_error_vs_true": 0.45370045423812244,
               "fitted_sigma_core_MeV": {
-                "value": 56.63658781351793,
-                "lower": 42.7170309009984,
-                "upper": 73.92723957145775,
-                "error_low": 13.919556912519525,
-                "error_high": 17.29065175793982,
+                "value": 55.062210129391396,
+                "lower": 41.858451829312415,
+                "upper": 70.92248765662208,
+                "error_low": 13.20375830007898,
+                "error_high": 15.860277527230686,
                 "status": "TWO_SIDED"
               },
               "window_pm2sigma_common_GeV": [
@@ -5574,22 +5574,22 @@
             "3S": {
               "expected_signal": 63.48918304056108,
               "fitted_yield": {
-                "value": 83.56766225796518,
-                "lower": 42.337814828638585,
-                "upper": 127.93033657892049,
-                "error_low": 41.2298474293266,
-                "error_high": 44.36267432095531,
+                "value": 84.618457463561,
+                "lower": 47.5523825306712,
+                "upper": 125.0236562415805,
+                "error_low": 37.0660749328898,
+                "error_high": 40.405198778019496,
                 "status": "TWO_SIDED"
               },
-              "fitted_yield_half_width_error": 42.79626087514095,
-              "fitted_yield_rel_stat_error": 0.5121150899618694,
-              "fitted_yield_rel_error_vs_true": 0.674071689468738,
+              "fitted_yield_half_width_error": 38.73563685545464,
+              "fitted_yield_rel_stat_error": 0.45776817513052936,
+              "fitted_yield_rel_error_vs_true": 0.610113959581237,
               "fitted_sigma_core_MeV": {
-                "value": 59.44618345774761,
-                "lower": 44.8361130806848,
-                "upper": 77.59458003649043,
-                "error_low": 14.610070377062812,
-                "error_high": 18.14839657874282,
+                "value": 57.79370494067086,
+                "lower": 43.93494210660565,
+                "upper": 74.44077009718991,
+                "error_low": 13.85876283406521,
+                "error_high": 16.647065156519055,
                 "status": "TWO_SIDED"
               },
               "window_pm2sigma_common_GeV": [
@@ -6162,9 +6162,9 @@
         "b_err_low": 0.948511635887731,
         "b_err_high": 1.0329915234937617,
         "amplitude_pb_per_GeV2": 191.22162871608273,
-        "signal_reco_in_fit": null,
-        "bh_reco_in_fit": null,
-        "cross_state_reco_in_fit": null,
+        "signal_reco_in_fit": 59.05918829113286,
+        "bh_reco_in_fit": 128.1987931032911,
+        "cross_state_reco_in_fit": 0.8536149531936974,
         "delta_b_bh_minus_5pct": -0.14773354248142345,
         "delta_b_bh_plus_5pct": 0.1305398353378946,
         "delta_b_bh_minus_10pct": -0.3164456626982908,
@@ -6237,9 +6237,9 @@
         "b_err_low": 0.9750231005825662,
         "b_err_high": 1.1061017022897222,
         "amplitude_pb_per_GeV2": 190.6382377934943,
-        "signal_reco_in_fit": null,
-        "bh_reco_in_fit": null,
-        "cross_state_reco_in_fit": null,
+        "signal_reco_in_fit": 67.10830590716157,
+        "bh_reco_in_fit": 234.61468567320293,
+        "cross_state_reco_in_fit": 1.3091785034572008,
         "delta_b_bh_minus_5pct": -0.16115617135566218,
         "delta_b_bh_plus_5pct": 0.12309105261483388,
         "delta_b_bh_minus_10pct": -0.3811639412729404,
@@ -6312,9 +6312,9 @@
         "b_err_low": 0.788286550966314,
         "b_err_high": 0.8416597893951723,
         "amplitude_pb_per_GeV2": 191.91911169186233,
-        "signal_reco_in_fit": null,
-        "bh_reco_in_fit": null,
-        "cross_state_reco_in_fit": null,
+        "signal_reco_in_fit": 59.05918829113286,
+        "bh_reco_in_fit": 64.09939655164555,
+        "cross_state_reco_in_fit": 0.8536149531936974,
         "delta_b_bh_minus_5pct": -0.07592998712136767,
         "delta_b_bh_plus_5pct": 0.07128458829175122,
         "delta_b_bh_minus_10pct": -0.15695625049555462,
@@ -6387,9 +6387,9 @@
         "b_err_low": 0.7958126628347013,
         "b_err_high": 0.8720474394403297,
         "amplitude_pb_per_GeV2": 191.10937335113206,
-        "signal_reco_in_fit": null,
-        "bh_reco_in_fit": null,
-        "cross_state_reco_in_fit": null,
+        "signal_reco_in_fit": 67.10830590716157,
+        "bh_reco_in_fit": 117.30734283660146,
+        "cross_state_reco_in_fit": 1.3091785034572008,
         "delta_b_bh_minus_5pct": -0.07446241917748564,
         "delta_b_bh_plus_5pct": 0.06487929629214984,
         "delta_b_bh_minus_10pct": -0.16069861758704018,
@@ -6462,9 +6462,9 @@
         "b_err_low": 0.5652711644738231,
         "b_err_high": 0.5938672008377246,
         "amplitude_pb_per_GeV2": 194.4255004260234,
-        "signal_reco_in_fit": null,
-        "bh_reco_in_fit": null,
-        "cross_state_reco_in_fit": null,
+        "signal_reco_in_fit": 59.05918829113286,
+        "bh_reco_in_fit": 0.0,
+        "cross_state_reco_in_fit": 0.8536149531936974,
         "delta_b_bh_minus_5pct": 0.0,
         "delta_b_bh_plus_5pct": 0.0,
         "delta_b_bh_minus_10pct": 0.0,
@@ -6537,9 +6537,9 @@
         "b_err_low": 0.5340821557219853,
         "b_err_high": 0.560405874788787,
         "amplitude_pb_per_GeV2": 193.4041705622917,
-        "signal_reco_in_fit": null,
-        "bh_reco_in_fit": null,
-        "cross_state_reco_in_fit": null,
+        "signal_reco_in_fit": 67.10830590716157,
+        "bh_reco_in_fit": 0.0,
+        "cross_state_reco_in_fit": 1.3091785034572008,
         "delta_b_bh_minus_5pct": 0.0,
         "delta_b_bh_plus_5pct": 0.0,
         "delta_b_bh_minus_10pct": 0.0,
@@ -6697,9 +6697,9 @@
         "b_err_low": 0.9481220138582187,
         "b_err_high": 1.0300030356025593,
         "amplitude_pb_per_GeV2": 198.52458817670149,
-        "signal_reco_in_fit": null,
-        "bh_reco_in_fit": null,
-        "cross_state_reco_in_fit": null,
+        "signal_reco_in_fit": 104.27028476427093,
+        "bh_reco_in_fit": 291.8792644266462,
+        "cross_state_reco_in_fit": 1.4445809225013,
         "delta_b_bh_minus_5pct": -0.2224635916111679,
         "delta_b_bh_plus_5pct": 0.18252717878303404,
         "delta_b_bh_minus_10pct": -0.49871538696459883,
@@ -6772,9 +6772,9 @@
         "b_err_low": 0.9632500131401591,
         "b_err_high": 1.0677769027342885,
         "amplitude_pb_per_GeV2": 197.49365148922766,
-        "signal_reco_in_fit": null,
-        "bh_reco_in_fit": null,
-        "cross_state_reco_in_fit": null,
+        "signal_reco_in_fit": 118.77503761786937,
+        "bh_reco_in_fit": 444.76786636587326,
+        "cross_state_reco_in_fit": 2.226232775893483,
         "delta_b_bh_minus_5pct": -0.2808266825428172,
         "delta_b_bh_plus_5pct": 0.21775275603226163,
         "delta_b_bh_minus_10pct": -0.6545361895499351,
@@ -6847,9 +6847,9 @@
         "b_err_low": 0.7628085356736505,
         "b_err_high": 0.8158037484300693,
         "amplitude_pb_per_GeV2": 198.66739924108245,
-        "signal_reco_in_fit": null,
-        "bh_reco_in_fit": null,
-        "cross_state_reco_in_fit": null,
+        "signal_reco_in_fit": 104.27028476427093,
+        "bh_reco_in_fit": 145.9396322133231,
+        "cross_state_reco_in_fit": 1.4445809225013,
         "delta_b_bh_minus_5pct": -0.10709653125686946,
         "delta_b_bh_plus_5pct": 0.0967141375096392,
         "delta_b_bh_minus_10pct": -0.22622373710789034,
@@ -6922,9 +6922,9 @@
         "b_err_low": 0.7606398351250001,
         "b_err_high": 0.8225566474499351,
         "amplitude_pb_per_GeV2": 197.69171856585334,
-        "signal_reco_in_fit": null,
-        "bh_reco_in_fit": null,
-        "cross_state_reco_in_fit": null,
+        "signal_reco_in_fit": 118.77503761786937,
+        "bh_reco_in_fit": 222.38393318293663,
+        "cross_state_reco_in_fit": 2.226232775893483,
         "delta_b_bh_minus_5pct": -0.13319335188998638,
         "delta_b_bh_plus_5pct": 0.11681496029885663,
         "delta_b_bh_minus_10pct": -0.28616491831450563,
@@ -6997,9 +6997,9 @@
         "b_err_low": 0.5093702479680977,
         "b_err_high": 0.5347864042092052,
         "amplitude_pb_per_GeV2": 199.2088926389584,
-        "signal_reco_in_fit": null,
-        "bh_reco_in_fit": null,
-        "cross_state_reco_in_fit": null,
+        "signal_reco_in_fit": 104.27028476427093,
+        "bh_reco_in_fit": 0.0,
+        "cross_state_reco_in_fit": 1.4445809225013,
         "delta_b_bh_minus_5pct": 0.0,
         "delta_b_bh_plus_5pct": 0.0,
         "delta_b_bh_minus_10pct": 0.0,
@@ -7072,9 +7072,9 @@
         "b_err_low": 0.4694681659672537,
         "b_err_high": 0.49156765267454405,
         "amplitude_pb_per_GeV2": 198.57842544641846,
-        "signal_reco_in_fit": null,
-        "bh_reco_in_fit": null,
-        "cross_state_reco_in_fit": null,
+        "signal_reco_in_fit": 118.77503761786937,
+        "bh_reco_in_fit": 0.0,
+        "cross_state_reco_in_fit": 2.226232775893483,
         "delta_b_bh_minus_5pct": 0.0,
         "delta_b_bh_plus_5pct": 0.0,
         "delta_b_bh_minus_10pct": 0.0,
@@ -7223,8 +7223,8 @@
               "significance_loss_percent": 5.461181773379797,
               "effective_lumi_loss_percent_pm2sigma": 10.624118483140633,
               "excess_lumi_loss_over_window_signal_loss_pp": -8.594641274554627,
-              "fitted_yield_rel_error_vs_true_percent": 22.57665967243137,
-              "mass_fit_effective_lumi_loss_percent": 0.6448413769930328
+              "fitted_yield_rel_error_vs_true_percent": 22.53666949127115,
+              "mass_fit_effective_lumi_loss_percent": 0.2919271238282839
             },
             "2S": {
               "signal_retention_8_12": 0.7318492058429955,
@@ -7243,8 +7243,8 @@
               "significance_loss_percent": 5.585772572173598,
               "effective_lumi_loss_percent_pm2sigma": 10.859536592066721,
               "excess_lumi_loss_over_window_signal_loss_pp": -12.41635018069832,
-              "fitted_yield_rel_error_vs_true_percent": 53.93726131676756,
-              "mass_fit_effective_lumi_loss_percent": 6.661079499537504
+              "fitted_yield_rel_error_vs_true_percent": 53.81874134521062,
+              "mass_fit_effective_lumi_loss_percent": 6.249523714004934
             },
             "3S": {
               "signal_retention_8_12": 0.7183594162494935,
@@ -7263,8 +7263,8 @@
               "significance_loss_percent": 5.357476512187908,
               "effective_lumi_loss_percent_pm2sigma": 10.427927478589371,
               "excess_lumi_loss_over_window_signal_loss_pp": -13.187045232772743,
-              "fitted_yield_rel_error_vs_true_percent": 63.13659563969279,
-              "mass_fit_effective_lumi_loss_percent": 5.102322450999397
+              "fitted_yield_rel_error_vs_true_percent": 62.98966250353146,
+              "mass_fit_effective_lumi_loss_percent": 4.659079047560432
             }
           },
           "remove_inner": {
@@ -7411,8 +7411,8 @@
               "significance_loss_percent": 5.730023845749832,
               "effective_lumi_loss_percent_pm2sigma": 11.13171595877105,
               "excess_lumi_loss_over_window_signal_loss_pp": -6.840600521974338,
-              "fitted_yield_rel_error_vs_true_percent": 60.1847508503771,
-              "mass_fit_effective_lumi_loss_percent": 5.713282650362784
+              "fitted_yield_rel_error_vs_true_percent": 60.16610674069732,
+              "mass_fit_effective_lumi_loss_percent": 5.654838973008946
             },
             "2S": {
               "signal_retention_8_12": 0.7429900247431338,
@@ -7599,8 +7599,8 @@
               "significance_loss_percent": 5.730023845749843,
               "effective_lumi_loss_percent_pm2sigma": 11.131715958771071,
               "excess_lumi_loss_over_window_signal_loss_pp": -6.840600521974327,
-              "fitted_yield_rel_error_vs_true_percent": 19.64755030768267,
-              "mass_fit_effective_lumi_loss_percent": 4.0695570819715865
+              "fitted_yield_rel_error_vs_true_percent": 19.58072768353984,
+              "mass_fit_effective_lumi_loss_percent": 3.413681344868047
             },
             "2S": {
               "signal_retention_8_12": 0.7429900247431338,
@@ -7619,8 +7619,8 @@
               "significance_loss_percent": 8.011630354973875,
               "effective_lumi_loss_percent_pm2sigma": 15.381398500500366,
               "excess_lumi_loss_over_window_signal_loss_pp": -7.348314681820467,
-              "fitted_yield_rel_error_vs_true_percent": 47.59869483277955,
-              "mass_fit_effective_lumi_loss_percent": 12.650227912828882
+              "fitted_yield_rel_error_vs_true_percent": 47.415267149670946,
+              "mass_fit_effective_lumi_loss_percent": 11.973089141624582
             },
             "3S": {
               "signal_retention_8_12": 0.7385341853760619,
@@ -7639,8 +7639,8 @@
               "significance_loss_percent": 8.410226813768972,
               "effective_lumi_loss_percent_pm2sigma": 16.113134476947554,
               "excess_lumi_loss_over_window_signal_loss_pp": -6.913620718874359,
-              "fitted_yield_rel_error_vs_true_percent": 53.91539846740036,
-              "mass_fit_effective_lumi_loss_percent": 15.15813691890603
+              "fitted_yield_rel_error_vs_true_percent": 53.71097454495551,
+              "mass_fit_effective_lumi_loss_percent": 14.511091816797961
             }
           },
           "remove_inner": {
@@ -7787,8 +7787,8 @@
               "significance_loss_percent": 7.144032557783431,
               "effective_lumi_loss_percent_pm2sigma": 13.777693103700162,
               "excess_lumi_loss_over_window_signal_loss_pp": -5.641785915931319,
-              "fitted_yield_rel_error_vs_true_percent": 11.5051400185887,
-              "mass_fit_effective_lumi_loss_percent": 3.4833034487105508
+              "fitted_yield_rel_error_vs_true_percent": 11.435095097516331,
+              "mass_fit_effective_lumi_loss_percent": 2.297268729063806
             },
             "2S": {
               "signal_retention_8_12": 0.735413737698261,
@@ -7807,8 +7807,8 @@
               "significance_loss_percent": 8.940904051971632,
               "effective_lumi_loss_percent_pm2sigma": 17.082410451277642,
               "excess_lumi_loss_over_window_signal_loss_pp": -6.0701699526213275,
-              "fitted_yield_rel_error_vs_true_percent": 26.75388144265134,
-              "mass_fit_effective_lumi_loss_percent": 12.117168401123068
+              "fitted_yield_rel_error_vs_true_percent": 26.57003827780491,
+              "mass_fit_effective_lumi_loss_percent": 10.896804830189167
             },
             "3S": {
               "signal_retention_8_12": 0.7245679939895473,
@@ -7827,8 +7827,8 @@
               "significance_loss_percent": 8.730250041908205,
               "effective_lumi_loss_percent_pm2sigma": 16.698327425874027,
               "excess_lumi_loss_over_window_signal_loss_pp": -6.49958661230502,
-              "fitted_yield_rel_error_vs_true_percent": 31.490331488877644,
-              "mass_fit_effective_lumi_loss_percent": 11.222833929893362
+              "fitted_yield_rel_error_vs_true_percent": 31.269301432545817,
+              "mass_fit_effective_lumi_loss_percent": 9.963338347877881
             }
           },
           "remove_inner": {
@@ -7975,8 +7975,8 @@
               "significance_loss_percent": 7.062015726798498,
               "effective_lumi_loss_percent_pm2sigma": 13.625310792341505,
               "excess_lumi_loss_over_window_signal_loss_pp": -3.7706528615970463,
-              "fitted_yield_rel_error_vs_true_percent": 13.66987766903876,
-              "mass_fit_effective_lumi_loss_percent": 7.287360340107729
+              "fitted_yield_rel_error_vs_true_percent": 13.63642542760404,
+              "mass_fit_effective_lumi_loss_percent": 6.831925771403247
             },
             "2S": {
               "signal_retention_8_12": 0.7592514894688154,
@@ -7995,8 +7995,8 @@
               "significance_loss_percent": 9.389689580343564,
               "effective_lumi_loss_percent_pm2sigma": 17.897716456535008,
               "excess_lumi_loss_over_window_signal_loss_pp": -3.4153498894301855,
-              "fitted_yield_rel_error_vs_true_percent": 31.4860414807614,
-              "mass_fit_effective_lumi_loss_percent": 14.303983118136887
+              "fitted_yield_rel_error_vs_true_percent": 31.39869690385513,
+              "mass_fit_effective_lumi_loss_percent": 13.82654334901825
             },
             "3S": {
               "signal_retention_8_12": 0.7533679475467069,
@@ -8015,8 +8015,8 @@
               "significance_loss_percent": 9.697224048025932,
               "effective_lumi_loss_percent_pm2sigma": 18.45408655367574,
               "excess_lumi_loss_over_window_signal_loss_pp": -3.2208999332423396,
-              "fitted_yield_rel_error_vs_true_percent": 36.63123926513066,
-              "mass_fit_effective_lumi_loss_percent": 15.939616090527696
+              "fitted_yield_rel_error_vs_true_percent": 36.52936495656001,
+              "mass_fit_effective_lumi_loss_percent": 15.470101511426504
             }
           },
           "remove_inner": {
@@ -8165,8 +8165,8 @@
               "significance_loss_percent": -1.107943843471526,
               "effective_lumi_loss_percent_pm2sigma": -2.2281630825459198,
               "excess_lumi_loss_over_window_signal_loss_pp": -24.09383777493561,
-              "fitted_yield_rel_error_vs_true_percent": 36.439316000625446,
-              "mass_fit_effective_lumi_loss_percent": -19.192686689590555
+              "fitted_yield_rel_error_vs_true_percent": 35.09525006034901,
+              "mass_fit_effective_lumi_loss_percent": -28.49710976470259
             },
             "2S": {
               "signal_retention_8_12": 0.7073600169999079,
@@ -8185,8 +8185,8 @@
               "significance_loss_percent": 1.2054241599821158,
               "effective_lumi_loss_percent_pm2sigma": 2.3963178459095458,
               "excess_lumi_loss_over_window_signal_loss_pp": -22.794258081446227,
-              "fitted_yield_rel_error_vs_true_percent": 83.14294559784092,
-              "mass_fit_effective_lumi_loss_percent": -14.436837905046707
+              "fitted_yield_rel_error_vs_true_percent": 81.22344527516834,
+              "mass_fit_effective_lumi_loss_percent": -19.90957068686532
             },
             "3S": {
               "signal_retention_8_12": 0.6954933606026912,
@@ -8205,8 +8205,8 @@
               "significance_loss_percent": 2.8818600304258535,
               "effective_lumi_loss_percent_pm2sigma": 5.6806688885020495,
               "excess_lumi_loss_over_window_signal_loss_pp": -21.26585215852709,
-              "fitted_yield_rel_error_vs_true_percent": 92.07330343046391,
-              "mass_fit_effective_lumi_loss_percent": -11.581575194259486
+              "fitted_yield_rel_error_vs_true_percent": 90.97343173212197,
+              "mass_fit_effective_lumi_loss_percent": -14.295934570775382
             }
           },
           "remove_inner": {
@@ -8353,8 +8353,8 @@
               "significance_loss_percent": -2.41837217708869,
               "effective_lumi_loss_percent_pm2sigma": -4.895229594046557,
               "excess_lumi_loss_over_window_signal_loss_pp": -23.79365902725017,
-              "fitted_yield_rel_error_vs_true_percent": 80.09537139570244,
-              "mass_fit_effective_lumi_loss_percent": 1.0828922904824845
+              "fitted_yield_rel_error_vs_true_percent": 77.61416132530341,
+              "mass_fit_effective_lumi_loss_percent": -5.342667238659438
             },
             "2S": {
               "signal_retention_8_12": 0.7166709868309014,
@@ -8541,8 +8541,8 @@
               "significance_loss_percent": -1.37946899396173,
               "effective_lumi_loss_percent_pm2sigma": -2.7779673349764833,
               "excess_lumi_loss_over_window_signal_loss_pp": -23.53917248776978,
-              "fitted_yield_rel_error_vs_true_percent": 35.37347925286171,
-              "mass_fit_effective_lumi_loss_percent": -26.040260616985854
+              "fitted_yield_rel_error_vs_true_percent": 31.98618925338293,
+              "mass_fit_effective_lumi_loss_percent": -54.14869190607845
             },
             "2S": {
               "signal_retention_8_12": 0.7166709868309015,
@@ -8561,8 +8561,8 @@
               "significance_loss_percent": 1.5851518242246176,
               "effective_lumi_loss_percent_pm2sigma": 3.1451765853908076,
               "excess_lumi_loss_over_window_signal_loss_pp": -21.610316096855122,
-              "fitted_yield_rel_error_vs_true_percent": 75.1588248890012,
-              "mass_fit_effective_lumi_loss_percent": -19.096284163578336
+              "fitted_yield_rel_error_vs_true_percent": 67.9759674200059,
+              "mass_fit_effective_lumi_loss_percent": -45.59530815143318
             },
             "3S": {
               "signal_retention_8_12": 0.7124390013540008,
@@ -8581,7 +8581,7 @@
               "significance_loss_percent": -0.551935743948051,
               "effective_lumi_loss_percent_pm2sigma": -1.106917818550568,
               "excess_lumi_loss_over_window_signal_loss_pp": -26.822765446718066,
-              "fitted_yield_rel_error_vs_true_percent": 110.59480560429044,
+              "fitted_yield_rel_error_vs_true_percent": 98.14287254930379,
               "mass_fit_effective_lumi_loss_percent": null
             }
           },
@@ -8729,8 +8729,8 @@
               "significance_loss_percent": 0.1715013156636136,
               "effective_lumi_loss_percent_pm2sigma": 0.34270850431448174,
               "excess_lumi_loss_over_window_signal_loss_pp": -21.703883493392063,
-              "fitted_yield_rel_error_vs_true_percent": 20.377161597793737,
-              "mass_fit_effective_lumi_loss_percent": -27.863554553825722
+              "fitted_yield_rel_error_vs_true_percent": 18.689972611496177,
+              "mass_fit_effective_lumi_loss_percent": -51.99063263938086
             },
             "2S": {
               "signal_retention_8_12": 0.710305394793842,
@@ -8749,8 +8749,8 @@
               "significance_loss_percent": 2.65871592695599,
               "effective_lumi_loss_percent_pm2sigma": 5.246744150109484,
               "excess_lumi_loss_over_window_signal_loss_pp": -19.834162560029945,
-              "fitted_yield_rel_error_vs_true_percent": 41.843907061490135,
-              "mass_fit_effective_lumi_loss_percent": -11.813786486340927
+              "fitted_yield_rel_error_vs_true_percent": 39.77523587989406,
+              "mass_fit_effective_lumi_loss_percent": -23.746887626727965
             },
             "3S": {
               "signal_retention_8_12": 0.7006896962654686,
@@ -8769,8 +8769,8 @@
               "significance_loss_percent": 4.323037913719463,
               "effective_lumi_loss_percent_pm2sigma": 8.459189259404365,
               "excess_lumi_loss_over_window_signal_loss_pp": -18.117362101382273,
-              "fitted_yield_rel_error_vs_true_percent": 46.04351377003415,
-              "mass_fit_effective_lumi_loss_percent": -8.781583320214192
+              "fitted_yield_rel_error_vs_true_percent": 44.434155728598355,
+              "mass_fit_effective_lumi_loss_percent": -16.804191650754152
             }
           },
           "remove_inner": {
@@ -8917,8 +8917,8 @@
               "significance_loss_percent": -1.0249469020597424,
               "effective_lumi_loss_percent_pm2sigma": -2.060398965639898,
               "excess_lumi_loss_over_window_signal_loss_pp": -21.62695355561063,
-              "fitted_yield_rel_error_vs_true_percent": 23.060023219639092,
-              "mass_fit_effective_lumi_loss_percent": -31.94239373905441
+              "fitted_yield_rel_error_vs_true_percent": 21.54764791282315,
+              "mass_fit_effective_lumi_loss_percent": -51.11379008755943
             },
             "2S": {
               "signal_retention_8_12": 0.7307655693206879,
@@ -8937,8 +8937,8 @@
               "significance_loss_percent": 1.231960933564824,
               "effective_lumi_loss_percent_pm2sigma": 2.448744589711349,
               "excess_lumi_loss_over_window_signal_loss_pp": -21.004856401320005,
-              "fitted_yield_rel_error_vs_true_percent": 47.77127574703243,
-              "mass_fit_effective_lumi_loss_percent": -9.923132942013169
+              "fitted_yield_rel_error_vs_true_percent": 45.37004542381224,
+              "mass_fit_effective_lumi_loss_percent": -21.866502829538724
             },
             "3S": {
               "signal_retention_8_12": 0.7249313928032263,
@@ -8957,8 +8957,8 @@
               "significance_loss_percent": -0.5356000543916606,
               "effective_lumi_loss_percent_pm2sigma": -1.0740687829659645,
               "excess_lumi_loss_over_window_signal_loss_pp": -24.870051714090394,
-              "fitted_yield_rel_error_vs_true_percent": 67.4071689468738,
-              "mass_fit_effective_lumi_loss_percent": -6.597637124137967
+              "fitted_yield_rel_error_vs_true_percent": 61.01139595812371,
+              "mass_fit_effective_lumi_loss_percent": -30.11813481643184
             }
           },
           "remove_inner": {
@@ -9182,9 +9182,9 @@
           "tagged": {
             "luminosity_invfb": 2.5,
             "nominal_bh_8_12_GeV": 2667.332062922158,
-            "half_plane_bh_8_12_GeV": 1449.6845015624071,
-            "half_plane_retention_vs_nominal": 0.5434960729914616,
-            "half_plane_loss_percent": 45.650392700853835,
+            "half_plane_bh_8_12_GeV": 1449.684501562359,
+            "half_plane_retention_vs_nominal": 0.5434960729914435,
+            "half_plane_loss_percent": 45.65039270085565,
             "weighted_frac_0_in_femc": 0.1043086363077731,
             "weighted_frac_1_in_femc": 0.8772010286455516,
             "weighted_frac_2_in_femc": 0.0184903350466753
@@ -9192,9 +9192,9 @@
           "inclusive": {
             "luminosity_invfb": 10.0,
             "nominal_bh_8_12_GeV": 23527.828566441065,
-            "half_plane_bh_8_12_GeV": 13505.717064609167,
-            "half_plane_retention_vs_nominal": 0.574031599493761,
-            "half_plane_loss_percent": 42.596840050623896,
+            "half_plane_bh_8_12_GeV": 13505.717064609613,
+            "half_plane_retention_vs_nominal": 0.57403159949378,
+            "half_plane_loss_percent": 42.596840050622,
             "weighted_frac_0_in_femc": 0.15834088877856187,
             "weighted_frac_1_in_femc": 0.8306751076418104,
             "weighted_frac_2_in_femc": 0.010984003579627913
@@ -9204,9 +9204,9 @@
           "tagged": {
             "luminosity_invfb": 1.0,
             "nominal_bh_8_12_GeV": 565.4251549377353,
-            "half_plane_bh_8_12_GeV": 314.1299653317925,
-            "half_plane_retention_vs_nominal": 0.5555641849121208,
-            "half_plane_loss_percent": 44.44358150878792,
+            "half_plane_bh_8_12_GeV": 314.12996533179717,
+            "half_plane_retention_vs_nominal": 0.555564184912129,
+            "half_plane_loss_percent": 44.4435815087871,
             "weighted_frac_0_in_femc": 0.1142246418206661,
             "weighted_frac_1_in_femc": 0.8825387160656845,
             "weighted_frac_2_in_femc": 0.0032366421136494185
@@ -9214,9 +9214,9 @@
           "inclusive": {
             "luminosity_invfb": 10.0,
             "nominal_bh_8_12_GeV": 14859.348581871945,
-            "half_plane_bh_8_12_GeV": 8573.2472746431,
-            "half_plane_retention_vs_nominal": 0.5769598328894618,
-            "half_plane_loss_percent": 42.30401671105382,
+            "half_plane_bh_8_12_GeV": 8573.247274643516,
+            "half_plane_retention_vs_nominal": 0.5769598328894898,
+            "half_plane_loss_percent": 42.30401671105102,
             "weighted_frac_0_in_femc": 0.15647449871429145,
             "weighted_frac_1_in_femc": 0.8408391317702372,
             "weighted_frac_2_in_femc": 0.0026863695154713332
@@ -9228,9 +9228,9 @@
           "tagged": {
             "luminosity_invfb": 2.5,
             "nominal_bh_8_12_GeV": 844.3653937989626,
-            "half_plane_bh_8_12_GeV": 531.5486369562918,
-            "half_plane_retention_vs_nominal": 0.6295244225544964,
-            "half_plane_loss_percent": 37.04755774455036,
+            "half_plane_bh_8_12_GeV": 531.5486369562981,
+            "half_plane_retention_vs_nominal": 0.6295244225545037,
+            "half_plane_loss_percent": 37.04755774454963,
             "weighted_frac_0_in_femc": 0.3137512644643902,
             "weighted_frac_1_in_femc": 0.6278381660281709,
             "weighted_frac_2_in_femc": 0.05841056950743887
@@ -9238,9 +9238,9 @@
           "inclusive": {
             "luminosity_invfb": 10.0,
             "nominal_bh_8_12_GeV": 7848.489731963939,
-            "half_plane_bh_8_12_GeV": 5552.215244197721,
-            "half_plane_retention_vs_nominal": 0.7074246681607599,
-            "half_plane_loss_percent": 29.25753318392401,
+            "half_plane_bh_8_12_GeV": 5552.215244197598,
+            "half_plane_retention_vs_nominal": 0.7074246681607441,
+            "half_plane_loss_percent": 29.257533183925588,
             "weighted_frac_0_in_femc": 0.4456379420556006,
             "weighted_frac_1_in_femc": 0.5214580178651195,
             "weighted_frac_2_in_femc": 0.032904040079279925
@@ -9250,9 +9250,9 @@
           "tagged": {
             "luminosity_invfb": 1.0,
             "nominal_bh_8_12_GeV": 152.74603364328678,
-            "half_plane_bh_8_12_GeV": 105.83891487803146,
-            "half_plane_retention_vs_nominal": 0.692907778706718,
-            "half_plane_loss_percent": 30.709222129328197,
+            "half_plane_bh_8_12_GeV": 105.83891487803075,
+            "half_plane_retention_vs_nominal": 0.6929077787067134,
+            "half_plane_loss_percent": 30.709222129328662,
             "weighted_frac_0_in_femc": 0.39727713210412713,
             "weighted_frac_1_in_femc": 0.5907416803983169,
             "weighted_frac_2_in_femc": 0.011981187497556039
@@ -9260,9 +9260,9 @@
           "inclusive": {
             "luminosity_invfb": 10.0,
             "nominal_bh_8_12_GeV": 4196.894815561549,
-            "half_plane_bh_8_12_GeV": 3161.101034875695,
-            "half_plane_retention_vs_nominal": 0.7531999665930956,
-            "half_plane_loss_percent": 24.680003340690437,
+            "half_plane_bh_8_12_GeV": 3161.1010348756326,
+            "half_plane_retention_vs_nominal": 0.7531999665930807,
+            "half_plane_loss_percent": 24.680003340691925,
             "weighted_frac_0_in_femc": 0.5154454668064594,
             "weighted_frac_1_in_femc": 0.4750432867114762,
             "weighted_frac_2_in_femc": 0.009511246482064134

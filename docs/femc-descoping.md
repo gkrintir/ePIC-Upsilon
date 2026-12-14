@@ -74,7 +74,11 @@ $\eta_{\text{trk}}$ directly on the public `26.07.1` EDM4eic pilot files and a
   $\langle\Delta\phi_{ee}\rangle \approx 3.00\text{–}3.05\text{ rad}$ gives
   $P \approx 1.4\%$–$2.2\%$). In [`prepare_offline_fiducial_and_femc.py`](../analysis/scripts/background/prepare_offline_fiducial_and_femc.py),
   weighted BH templates and differential caches apply the exact $SO(2)$ weight
-  $p_{\text{half}}$ per event (zero sampling noise), while unweighted signal
+  $p_{\text{half}}$ per event (with exact deterministic fractional-survival ratio
+  variance $(\sum w^2 p_{\text{half}}^2 - 2 r \sum w^2 p_{\text{half}} + r^2 \sum_{\text{gen}} w^2)/(\sum_{\text{gen}} w)^2$
+  unified across [`project_bh.py`](../analysis/scripts/background/project_bh.py),
+  [`two_energy_bh.py`](../analysis/scripts/background/two_energy_bh.py), and
+  [`differential_bh.py`](../analysis/scripts/background/differential_bh.py)), while unweighted signal
   `UpsilonTree` tuples draw a deterministic seeded reaction-plane azimuth
   $\phi_{e^+} \sim \text{Uniform}(-\pi, \pi)$ (`keep_xpos`, $\cos\phi > 0$) so
   `half_plane` runs natively through `plot_femc_xq2.py`, DSCB calibration,
@@ -148,7 +152,7 @@ across **all four scenarios** (`nominal`, `remove_outer`, `half_plane`, and
 |---|---|---|---|---|---|---|---:|---|---|
 | `9×275` tagged, $2.5\text{ fb}^{-1}$ | `nominal` | $(81.6,\,24.4,\,20.3)$ | $844.4 \pm 18.2$ | $78.2\ [60.8,\,97.6]$ | $24.3\ [12.5,\,37.9]$ | $20.5\ [9.0,\,34.0]$ | 1.000 | **5.74** (0.0%) | $2.45^{+0.82}_{-0.76}$ (`±2σ`/`±3σ`: `PASS`) |
 | `9×275` tagged, $2.5\text{ fb}^{-1}$ | `remove_outer` | $(73.5,\,21.6,\,17.9)$ | $740.8 \pm 16.0$ | $70.1\ [53.9,\,88.4]$ | $19.9\ [9.1,\,32.4]$ | $17.2\ [6.8,\,29.6]$ | 0.979 | **5.48** (9.0%) | $2.44^{+0.86}_{-0.80}$ (`±2σ`/`±3σ`: `PASS`) |
-| `9×275` tagged, $2.5\text{ fb}^{-1}$ | `half_plane` | $(62.7,\,17.9,\,14.6)$ | $531.5 \pm 11.6$ | $60.5\ [47.1,\,75.5]$ | $17.9\ [9.0,\,28.3]$ | $14.4\ [5.9,\,24.3]$ | 0.783 | 5.43 (10.6%) | $2.46^{+0.87}_{-0.81}$ (`±3σ`: `NOT_VALIDATED`) |
+| `9×275` tagged, $2.5\text{ fb}^{-1}$ | `half_plane` | $(62.7,\,17.9,\,14.6)$ | $531.5 \pm 11.5$ | $60.5\ [47.2,\,75.4]$ | $17.9\ [9.0,\,28.2]$ | $14.4\ [6.0,\,24.3]$ | 0.783 | 5.43 (10.6%) | $2.46^{+0.87}_{-0.81}$ (`±3σ`: `NOT_VALIDATED`) |
 | `9×275` tagged, $2.5\text{ fb}^{-1}$ | `remove_inner` | $(53.3,\,14.4,\,11.5)$ | $350.5 \pm 7.8$ | $51.9\ [41.1,\,63.8]$ | $15.3\ [8.3,\,23.4]$ | $11.4\ [5.0,\,18.9]$ | 0.571 | 5.44 (10.4%) | $2.46^{+0.88}_{-0.82}$ (`±3σ`: `NOT_VALIDATED`) |
 | `9×130` tagged, $1.0\text{ fb}^{-1}$ | `nominal` | $(13.2,\,3.9,\,3.2)$ | $152.7 \pm 7.2$ | $13.2\ [6.5,\,22.0]$ | $4.1\ [0.0,\,10.4]^*$ | $2.8\ [0.0,\,8.7]^*$ | 1.000 | **2.27** (0.0%) | — (`NO_FEASIBLE_SLOPE_BINNING`) |
 | `9×130` tagged, $1.0\text{ fb}^{-1}$ | `remove_outer` | $(12.0,\,3.5,\,2.8)$ | $135.2 \pm 6.4$ | $11.8\ [5.7,\,20.1]$ | $3.6\ [0.0,\,9.5]^*$ | $2.4\ [0.0,\,8.0]^*$ | 0.978 | **2.17** (8.3%) | — (`NO_FEASIBLE_SLOPE_BINNING`) |
@@ -156,15 +160,15 @@ across **all four scenarios** (`nominal`, `remove_outer`, `half_plane`, and
 | `9×130` tagged, $1.0\text{ fb}^{-1}$ | `remove_inner` | $(9.0,\,2.4,\,1.9)$ | $77.3 \pm 3.6$ | $9.2\ [4.5,\,15.1]$ | $2.6\ [0.0,\,6.8]^*$ | $2.1\ [0.0,\,6.1]^*$ | 0.664 | 2.12 (12.2%) | — (`NO_FEASIBLE_SLOPE_BINNING`) |
 | `9×130` tagged, $10.0\text{ fb}^{-1}$ | `nominal` | $(132.2,\,39.0,\,31.8)$ | $1,527.5 \pm 72.0$ | $132.0\ [107.8,\,158.6]$ | $40.7\ [24.3,\,59.0]$ | $28.0\ [13.1,\,44.8]$ | 1.000 | **7.17** (0.0%) | $2.81^{+0.77}_{-0.71}$ (`PASS_CONDITIONAL`) |
 | `9×130` tagged, $10.0\text{ fb}^{-1}$ | `remove_outer` | $(119.5,\,34.7,\,28.2)$ | $1,351.6 \pm 63.8$ | $117.8\ [95.4,\,142.6]$ | $35.9\ [20.8,\,52.9]$ | $24.5\ [10.8,\,40.1]$ | 0.978 | **6.86** (8.3%) | $2.83^{+0.82}_{-0.75}$ (`PASS_CONDITIONAL`) |
-| `9×130` tagged, $10.0\text{ fb}^{-1}$ | `half_plane` | $(104.1,\,29.0,\,23.5)$ | $1,058.4 \pm 49.9$ | $104.6\ [85.1,\,126.0]$ | $31.0\ [18.1,\,45.7]$ | $23.2\ [11.4,\,36.7]$ | 0.837 | 6.76 (11.1%) | $2.83^{+0.84}_{-0.77}$ (`PASS_CONDITIONAL`) |
+| `9×130` tagged, $10.0\text{ fb}^{-1}$ | `half_plane` | $(104.1,\,29.0,\,23.5)$ | $1,058.4 \pm 49.8$ | $104.6\ [85.2,\,126.0]$ | $31.0\ [18.1,\,45.7]$ | $23.2\ [11.4,\,36.7]$ | 0.837 | 6.76 (11.1%) | $2.83^{+0.84}_{-0.77}$ (`PASS_CONDITIONAL`) |
 | `9×130` tagged, $10.0\text{ fb}^{-1}$ | `remove_inner` | $(89.5,\,23.7,\,18.9)$ | $772.7 \pm 36.4$ | $91.7\ [75.4,\,109.5]$ | $26.0\ [15.4,\,38.1]$ | $21.4\ [11.7,\,32.5]$ | 0.664 | 6.71 (12.2%) | $2.80^{+0.87}_{-0.81}$ (`PASS_CONDITIONAL`) |
 | `9×275` inclusive, $10.0\text{ fb}^{-1}$ | `nominal` | $(496.1,\,148.8,\,123.1)$ | $7,848.5 \pm 165.8$ | $473.8\ [419.4,\,531.6]$ | $139.6\ [103.6,\,178.2]$ | $127.9\ [92.8,\,165.8]$ | 1.000 | **12.72** (0.0%) | — |
 | `9×275` inclusive, $10.0\text{ fb}^{-1}$ | `remove_outer` | $(445.7,\,131.6,\,108.6)$ | $6,927.0 \pm 146.7$ | $420.0\ [368.9,\,474.5]$ | $113.3\ [80.2,\,148.9]$ | $109.2\ [76.9,\,144.3]$ | 0.976 | **12.15** (8.8%) | — |
-| `9×275` inclusive, $10.0\text{ fb}^{-1}$ | `half_plane` | $(381.0,\,109.4,\,89.2)$ | $5,552.2 \pm 117.9$ | $367.0\ [324.4,\,412.1]$ | $104.9\ [76.7,\,135.2]$ | $95.5\ [68.5,\,124.6]$ | 0.881 | 11.81 (13.8%) | — |
+| `9×275` inclusive, $10.0\text{ fb}^{-1}$ | `half_plane` | $(381.0,\,109.4,\,89.2)$ | $5,552.2 \pm 117.4$ | $367.0\ [324.7,\,411.8]$ | $104.9\ [76.9,\,135.1]$ | $95.5\ [68.7,\,124.4]$ | 0.881 | 11.81 (13.8%) | — |
 | `9×275` inclusive, $10.0\text{ fb}^{-1}$ | `remove_inner` | $(323.4,\,88.8,\,71.4)$ | $4,325.6 \pm 92.2$ | $319.4\ [284.5,\,356.1]$ | $93.2\ [69.9,\,118.3]$ | $81.4\ [59.5,\,104.8]$ | 0.774 | 11.55 (17.6%) | — |
 | `9×130` inclusive, $10.0\text{ fb}^{-1}$ | `nominal` | $(320.5,\,95.7,\,77.8)$ | $4,196.9 \pm 197.6$ | $320.6\ [279.8,\,364.2]$ | $90.5\ [63.7,\,119.5]$ | $72.7\ [47.7,\,100.0]$ | 1.000 | **10.90** (0.0%) | — |
 | `9×130` inclusive, $10.0\text{ fb}^{-1}$ | `remove_outer` | $(289.3,\,85.0,\,69.0)$ | $3,739.3 \pm 176.2$ | $288.8\ [250.7,\,329.7]$ | $81.0\ [56.1,\,108.1]$ | $65.5\ [42.2,\,91.1]$ | 0.989 | **10.40** (9.0%) | — |
-| `9×130` inclusive, $10.0\text{ fb}^{-1}$ | `half_plane` | $(255.4,\,72.6,\,58.6)$ | $3,161.1 \pm 148.9$ | $257.9\ [224.1,\,294.0]$ | $71.1\ [49.2,\,94.9]$ | $58.4\ [37.9,\,80.8]$ | 0.913 | 10.13 (13.6%) | — |
+| `9×130` inclusive, $10.0\text{ fb}^{-1}$ | `half_plane` | $(255.4,\,72.6,\,58.6)$ | $3,161.1 \pm 148.8$ | $257.9\ [224.2,\,293.9]$ | $71.1\ [49.3,\,94.9]$ | $58.4\ [37.9,\,80.8]$ | 0.913 | 10.13 (13.6%) | — |
 | `9×130` inclusive, $10.0\text{ fb}^{-1}$ | `remove_inner` | $(222.5,\,60.9,\,48.5)$ | $2,601.2 \pm 122.4$ | $227.9\ [198.7,\,259.1]$ | $61.0\ [42.2,\,81.4]$ | $50.9\ [33.5,\,70.1]$ | 0.827 | 9.88 (17.9%) | — |
 
 $^*$Zero-bounded (`LOWER_AT_ZERO`) profile-likelihood interval; all unstarred entries are `TWO_SIDED`, and all `±2σ` peak-window comparisons hold the mass window fixed to the common `nominal` `±2σ` boundary across all four geometries (`window_pm2sigma_common_GeV` in [`femc_descoping_with_bh.json`](../analysis/data/femc_descoping/femc_descoping_with_bh.json)). Note that in `9×275` $2.5\text{ fb}^{-1}$ differential unfolding, **both `half_plane` and `remove_inner` fail `±3σ` $\Upsilon(1\text{S})$ $p_T^2$ slope validation (`NOT_VALIDATED`)**, leaving `remove_outer` as the **only** descoped geometry that passes both `±2σ` and `±3σ` validation gates.
@@ -207,6 +211,7 @@ loss $1 - r_S$ (evaluated in the common fixed `nominal` `±2σ` window for worki
 | **Fiducial** `9×130` tagged $10\text{ fb}^{-1}$ forward $y_\Upsilon \in [0.8, 1.4)$ | 27.2 / 31.0 (3.56) | $0.815, 0.881$, **$\mathbf{1.081}$** (**21.9%** vs 18.5% $\Delta S$) | $0.633, 0.587$, $0.927$ (34.1% vs 36.7% $\Delta S$) | $0.452, 0.293$, $0.649$ (44.5% vs 54.8% $\Delta S$) |
 | **Fiducial** `9×130` tagged $10\text{ fb}^{-1}$ very forward $y_\Upsilon \in [1.4, 2.4)$ | 9.1 / 17.7 (1.76) | $0.860, 0.939$, **$\mathbf{1.092}$** (**18.9%** vs 14.0% $\Delta S$) | $0.457, 0.473$, **$\mathbf{1.035}$** (**55.3%** vs 54.3% $\Delta S$) | $0.093, 0.030$, $0.326$ (83.2% vs 90.7% $\Delta S$) |
 | **Fiducial** `9×275` tagged near-threshold $W_{\gamma p} \in [20, 45)\text{ GeV}$ | 18.6 / 26.5 (2.77) | $0.821, 0.890$, **$\mathbf{1.085}$** (**21.8%** vs 17.9% $\Delta S$) | $0.537, 0.488$, $0.909$ (43.3% vs 46.3% $\Delta S$) | $0.289, 0.147$, $0.510$ (59.5% vs 71.1% $\Delta S$) |
+| **Fiducial** `9×130` tagged near-threshold $W_{\gamma p} \in [20, 45)\text{ GeV}$ | 66.9 / 74.3 (5.63) | $0.865, 0.873$, **$\mathbf{1.009}$** (**13.9%** vs 13.5% $\Delta S$; `13.2%` incl.) | $0.684, 0.635$, $0.928$ (28.9% vs 31.6% $\Delta S$) | $0.487, 0.371$, $0.761$ (44.0% vs 51.3% $\Delta S$) |
 | **Fiducial** `9×130` inclusive $10\text{ fb}^{-1}$ excited $\Upsilon(2\text{S} / 3\text{S})$ | 72.7 / 244.1 (`2S`), 56.6 / 214.3 (`3S`) | $0.889, 0.891$, **$\mathbf{1.003\text{–}1.006}$** (**11.4%–11.8%**) | $0.787, 0.744$, $0.946\text{–}0.950$ (17.9%–18.5%) | $0.691, 0.601$, $0.871\text{–}0.883$ (23.3%–24.8%) |
 
 $^\ddagger$Negative or near-zero $\Delta\mathcal{L}_{\text{eff}}/\mathcal{L}$ in the *unfiltered* `half_plane` and `remove_inner` rows reflects cutting out the unphysical soft/collinear BH flood ($p_{T,e} \le 1.8\text{ GeV}$, $|\Delta\eta_{ee}| \ge 2.8$) in inner fEMC by removing detector acceptance rather than applying the free software fiducial cut (`nominal` fiducial achieves $Z = 5.74$, outperforming unfiltered `remove_inner` and `half_plane` while keeping $1.53\times$ and $1.30\times$ more signal).
@@ -225,19 +230,26 @@ $^\ddagger$Negative or near-zero $\Delta\mathcal{L}_{\text{eff}}/\mathcal{L}$ in
    daughter-fiducial cut ($\min p_{T,e} > 1.8\text{ GeV}$, $|\Delta\eta_{ee}| < 2.8$)
    eliminates this global penalty (`integrated` $\mathcal{R}_{B/S} = 0.975\text{–}0.989 < 1$,
    $\Delta\mathcal{L}_{\text{eff}}/\mathcal{L} = 8.3\%$–$9.0\%$).
-2. **Forward rapidity ($y_\Upsilon \ge 0.8$) and near-threshold photoproduction
-   ($W_{\gamma p} < 45\text{ GeV}$) remain background-favoring ($\mathcal{R}_{B/S} > 1$)
-   even after the fiducial cut:** For $y_\Upsilon \in [0.8, 2.4)$ and
-   $20 \le W_{\gamma p} < 45\text{ GeV}$, massive $\Upsilon \to e^+e^-$ decays
-   place one or both high-$p_T$ daughters directly into `[1.38, 1.68)` more
-   frequently than wider-$|\Delta\eta_{ee}|$ BH pairs, giving
-   **$\mathcal{R}_{B/S} = 1.072\text{–}1.092$** for `remove_outer` and inflating
-   its forward effective luminosity loss to **`18.9%–21.8%`** (vs `14.0%–18.5%`
-   signal loss). At $y_\Upsilon \ge 1.4$, **`half_plane` also reaches
-   $\mathcal{R}_{B/S} = 0.999\text{–}1.035$** (`1.041` unfiltered) because
-   back-to-back $\Upsilon$ pairs with two fEMC daughters are rejected $\sim 98\%$
-   of the time, driving `half_plane` effective luminosity loss to **`55.3%–58.8%`**
-   (and `remove_inner` to **`83.3%–87.5%`**).
+2. **Forward rapidity ($y_\Upsilon \ge 0.8$) at both energies and `9×275`
+   near-threshold photoproduction ($W_{\gamma p} < 45\text{ GeV}$) remain
+   background-favoring ($\mathcal{R}_{B/S} > 1$) after the fiducial cut, while
+   `9×130` low-$W$ stays milder (`13.2%–13.9%`):** For $y_\Upsilon \in [0.8, 2.4)$
+   at both `9×130` and `9×275` — and for $20 \le W_{\gamma p} < 45\text{ GeV}$ at
+   `9×275` ($y_\Upsilon \simeq 1.1\text{–}2.0$) — massive $\Upsilon \to e^+e^-$
+   decays place one or both high-$p_T$ daughters directly into `[1.38, 1.68)`
+   more frequently than wider-$|\Delta\eta_{ee}|$ BH pairs, giving
+   **$\mathcal{R}_{B/S} = 1.072\text{–}1.092$** (`1.066` inclusive) for
+   `remove_outer` and inflating its effective luminosity loss to **`18.9%–21.9%`**
+   (vs `14.0%–18.5%` signal loss). By contrast, at the lower `9×130` proton beam
+   energy the same $20 \le W_{\gamma p} < 45\text{ GeV}$ interval maps to more
+   central laboratory rapidities ($y_\Upsilon \simeq 0.4\text{–}1.3$), keeping
+   `remove_outer` near neutral selectivity ($\mathcal{R}_{B/S} = 1.009$ tagged,
+   $0.997$ inclusive) and **`13.9%` tagged / `13.2%` inclusive** effective
+   luminosity loss (`13.4%–13.5%` signal loss). At $y_\Upsilon \ge 1.4$,
+   **`half_plane` also reaches $\mathcal{R}_{B/S} = 0.999\text{–}1.035$** (`1.041`
+   unfiltered) because back-to-back $\Upsilon$ pairs with two fEMC daughters are
+   rejected $\sim 98\%$ of the time, driving `half_plane` effective luminosity
+   loss to **`55.3%–59.0%`** (and `remove_inner` to **`83.2%–87.6%`**).
 3. **Why integrated $\mathcal{L}_{\text{eff}}/\mathcal{L}$ alone must be paired
    with kinematic reach and unfolding stability:** In integrated counts at
    `9×275` ($2.5\text{ fb}^{-1}$ fiducial), `remove_outer` ($Z = 5.48$,
@@ -250,13 +262,14 @@ $^\ddagger$Negative or near-zero $\Delta\mathcal{L}_{\text{eff}}/\mathcal{L}$ in
    `13.6%–13.8%` (`half_plane`) vs `17.6%–17.9%` (`remove_inner`)**.
 4. **Overall ranking across all four options:** **`remove_outer` is decisively
    preferred** among all descoped geometries: it loses `< 10%` of integrated
-   effective luminosity (`8.3%–9.0%`), keeps forward $y_\Upsilon \ge 0.8$
-   effective luminosity loss bounded at `19%–22%` (vs `33%–59%` for `half_plane`
-   and `42%–88%` for `remove_inner`), preserves high-$x_V$ near-threshold
-   acceptance ($\le 23\%$ loss vs `48%–95%` for `half_plane` and `76%–100%` for
-   `remove_inner`), and is the **only** descoped configuration that keeps both
-   `±2σ` and `±3σ` unfolded $\Upsilon(1\text{S})$ $p_T^2$ slopes in
-   `PASS_CONDITIONAL` validation.
+   effective luminosity (`8.3%–9.0%`), costs `13.2%–13.9%` in `9×130` low-$W$
+   ($20\text{–}45\text{ GeV}$) and bounds forward $y_\Upsilon \ge 0.8$ (and
+   `9×275` low-$W$) effective luminosity loss at `18.9%–21.9%` (vs `28.9%–59.0%`
+   for `half_plane` and `42.3%–87.6%` for `remove_inner`), preserves high-$x_V$
+   near-threshold acceptance ($\le 23\%$ loss vs `48%–95%` for `half_plane` and
+   `76%–100%` for `remove_inner`), and is the **only** descoped configuration
+   that keeps both `±2σ` and `±3σ` unfolded $\Upsilon(1\text{S})$ $p_T^2$ slopes
+   in `PASS_CONDITIONAL` validation.
 
 ---
 

@@ -13514,18 +13514,77 @@
           "q2_gt_10p0": 0.0047104031616106955
         },
         "fraction_reco_q2_lt_1_GeV2": 0.8929901697373787,
-        "fraction_scattered_electron_detected_when_reco_q2_ge_1": 1.0,
-        "pauli_folded_q2_lt_1_core": {
+        "high_q2_scattered_electron_topology": {
+          "note": "Every accepted candidate requires a scattered-electron assignment by construction (Scenario 1 low-Q2 tagger vs Scenario 2 third central electron); suppression of identical-electron exchange is therefore evaluated explicitly through MinUpsilonDiff pair assignment and detector acceptance as a function of (W_reco, m_reco).",
+          "scenario1_tagger_fraction_when_reco_q2_ge_1": 0.0,
+          "scenario2_central_fraction_when_reco_q2_ge_1": 1.0
+        },
+        "pauli_truth_folded_q2_lt_1_diagnostic": {
           "effective_pauli_over_labeled_ratio": 1.0147,
           "effective_pauli_mc_se": 0.00128,
           "unmodeled_exchange_shift_pct": 1.47
         },
-        "pauli_folded_unordered_upper_bound_all_q2": {
+        "pauli_truth_folded_unordered_all_q2_diagnostic": {
           "effective_pauli_over_labeled_ratio": 1.12351,
           "effective_pauli_mc_se": 0.01549,
           "unmodeled_exchange_shift_pct": 12.351
         },
-        "modeling_note": "1.0x is kept as the working benchmark: 84%-88% of selected BH events have reco_Q2 < 1 GeV^2 (where Pauli antisymmetrization shifts the rate by only +1.6% to +2.1%), while the remaining 12%-16% have reco_Q2 in [1, 10) GeV^2 with a detected backward scattered electron; unordered truth folding sets an upper bound on unmodeled t-channel exchange, which is partially suppressed by experimental electron assignment and absorbed by floating N_bkg in sideband mass fits."
+        "detector_selected_pauli_w_and_mass_evaluation": {
+          "regime_key": "9x275_q2_lt_10_5bin",
+          "benchmark_overall_ratio": 1.02352,
+          "benchmark_overall_ratio_mc_se": 0.00391,
+          "benchmark_quantum_interference_only_ratio": 0.99769,
+          "reconstructed_sample_2d_reweighted_events": 2858.941986527198,
+          "reconstructed_sample_effective_pauli_ratio": 1.0718357966256082,
+          "by_w_reco_bin": [
+            {
+              "w_low_GeV": 20.0,
+              "w_high_GeV": 50.0,
+              "epic_box_xsec_pb": 0.27343,
+              "pauli_full_xsec_pb": 0.27343,
+              "pauli_over_epic_ratio": 1.0,
+              "ratio_mc_se": 0.00025,
+              "quantum_interference_only_ratio": 1.0
+            },
+            {
+              "w_low_GeV": 50.0,
+              "w_high_GeV": 55.0,
+              "epic_box_xsec_pb": 0.03185,
+              "pauli_full_xsec_pb": 0.03188,
+              "pauli_over_epic_ratio": 1.00087,
+              "ratio_mc_se": 0.00117,
+              "quantum_interference_only_ratio": 1.00087
+            },
+            {
+              "w_low_GeV": 55.0,
+              "w_high_GeV": 60.0,
+              "epic_box_xsec_pb": 0.02065,
+              "pauli_full_xsec_pb": 0.02073,
+              "pauli_over_epic_ratio": 1.00377,
+              "ratio_mc_se": 0.0037,
+              "quantum_interference_only_ratio": 1.00377
+            },
+            {
+              "w_low_GeV": 60.0,
+              "w_high_GeV": 65.0,
+              "epic_box_xsec_pb": 0.01886,
+              "pauli_full_xsec_pb": 0.01875,
+              "pauli_over_epic_ratio": 0.99436,
+              "ratio_mc_se": 0.00207,
+              "quantum_interference_only_ratio": 0.99436
+            },
+            {
+              "w_low_GeV": 65.0,
+              "w_high_GeV": 100.0,
+              "epic_box_xsec_pb": 0.0619,
+              "pauli_full_xsec_pb": 0.07146,
+              "pauli_over_epic_ratio": 1.15456,
+              "ratio_mc_se": 0.02378,
+              "quantum_interference_only_ratio": 0.98481
+            }
+          ]
+        },
+        "modeling_note": "Evaluated through actual central/tagger electron acceptance and MinUpsilonDiff pair assignment, identical-electron exchange vanishes for Q^2_true <= 1 GeV^2 (ratio 1.000 +- 0.001 across all W because pT > 1.8 GeV requires Q^2_true > 3.24 GeV^2 to mis-pair the scattered electron), and for 0 < Q^2_true <= 10 GeV^2 shifts the integrated rate by +2.4% to +4.7% concentrated in the highest W_reco bin (+15.5% tagged / +11.2% inclusive in 65-100 GeV at 9x275; +22.3% in 50-70 GeV at 9x130). The 2D (W_reco, m_reco) distortion is propagated directly into the mass-fit shape uncertainty and W_gp / differential closure stress tests."
       },
       "inclusive": {
         "luminosity_invfb": 10.0,
@@ -13537,18 +13596,77 @@
           "q2_gt_10p0": 0.007233302144051939
         },
         "fraction_reco_q2_lt_1_GeV2": 0.8761353511781848,
-        "fraction_scattered_electron_detected_when_reco_q2_ge_1": 1.0,
-        "pauli_folded_q2_lt_1_core": {
+        "high_q2_scattered_electron_topology": {
+          "note": "Every accepted candidate requires a scattered-electron assignment by construction (Scenario 1 low-Q2 tagger vs Scenario 2 third central electron); suppression of identical-electron exchange is therefore evaluated explicitly through MinUpsilonDiff pair assignment and detector acceptance as a function of (W_reco, m_reco).",
+          "scenario1_tagger_fraction_when_reco_q2_ge_1": 0.0,
+          "scenario2_central_fraction_when_reco_q2_ge_1": 1.0
+        },
+        "pauli_truth_folded_q2_lt_1_diagnostic": {
           "effective_pauli_over_labeled_ratio": 1.01842,
           "effective_pauli_mc_se": 0.00161,
           "unmodeled_exchange_shift_pct": 1.842
         },
-        "pauli_folded_unordered_upper_bound_all_q2": {
+        "pauli_truth_folded_unordered_all_q2_diagnostic": {
           "effective_pauli_over_labeled_ratio": 1.14391,
           "effective_pauli_mc_se": 0.01794,
           "unmodeled_exchange_shift_pct": 14.391
         },
-        "modeling_note": "1.0x is kept as the working benchmark: 84%-88% of selected BH events have reco_Q2 < 1 GeV^2 (where Pauli antisymmetrization shifts the rate by only +1.6% to +2.1%), while the remaining 12%-16% have reco_Q2 in [1, 10) GeV^2 with a detected backward scattered electron; unordered truth folding sets an upper bound on unmodeled t-channel exchange, which is partially suppressed by experimental electron assignment and absorbed by floating N_bkg in sideband mass fits."
+        "detector_selected_pauli_w_and_mass_evaluation": {
+          "regime_key": "9x275_q2_lt_10_5bin",
+          "benchmark_overall_ratio": 1.0286,
+          "benchmark_overall_ratio_mc_se": 0.00497,
+          "benchmark_quantum_interference_only_ratio": 0.99666,
+          "reconstructed_sample_2d_reweighted_events": 24738.034186334586,
+          "reconstructed_sample_effective_pauli_ratio": 1.05143719984511,
+          "by_w_reco_bin": [
+            {
+              "w_low_GeV": 20.0,
+              "w_high_GeV": 50.0,
+              "epic_box_xsec_pb": 0.43131,
+              "pauli_full_xsec_pb": 0.43133,
+              "pauli_over_epic_ratio": 1.00004,
+              "ratio_mc_se": 0.00029,
+              "quantum_interference_only_ratio": 1.00004
+            },
+            {
+              "w_low_GeV": 50.0,
+              "w_high_GeV": 55.0,
+              "epic_box_xsec_pb": 0.06628,
+              "pauli_full_xsec_pb": 0.0663,
+              "pauli_over_epic_ratio": 1.00043,
+              "ratio_mc_se": 0.00107,
+              "quantum_interference_only_ratio": 1.00043
+            },
+            {
+              "w_low_GeV": 55.0,
+              "w_high_GeV": 60.0,
+              "epic_box_xsec_pb": 0.062,
+              "pauli_full_xsec_pb": 0.06221,
+              "pauli_over_epic_ratio": 1.0033,
+              "ratio_mc_se": 0.00319,
+              "quantum_interference_only_ratio": 1.0033
+            },
+            {
+              "w_low_GeV": 60.0,
+              "w_high_GeV": 65.0,
+              "epic_box_xsec_pb": 0.0573,
+              "pauli_full_xsec_pb": 0.05703,
+              "pauli_over_epic_ratio": 0.99521,
+              "ratio_mc_se": 0.00152,
+              "quantum_interference_only_ratio": 0.99521
+            },
+            {
+              "w_low_GeV": 65.0,
+              "w_high_GeV": 100.0,
+              "epic_box_xsec_pb": 0.21127,
+              "pauli_full_xsec_pb": 0.23498,
+              "pauli_over_epic_ratio": 1.11223,
+              "ratio_mc_se": 0.01877,
+              "quantum_interference_only_ratio": 0.98703
+            }
+          ]
+        },
+        "modeling_note": "Evaluated through actual central/tagger electron acceptance and MinUpsilonDiff pair assignment, identical-electron exchange vanishes for Q^2_true <= 1 GeV^2 (ratio 1.000 +- 0.001 across all W because pT > 1.8 GeV requires Q^2_true > 3.24 GeV^2 to mis-pair the scattered electron), and for 0 < Q^2_true <= 10 GeV^2 shifts the integrated rate by +2.4% to +4.7% concentrated in the highest W_reco bin (+15.5% tagged / +11.2% inclusive in 65-100 GeV at 9x275; +22.3% in 50-70 GeV at 9x130). The 2D (W_reco, m_reco) distortion is propagated directly into the mass-fit shape uncertainty and W_gp / differential closure stress tests."
       }
     },
     "9x130": {
@@ -13562,18 +13680,59 @@
           "q2_gt_10p0": 0.005591987494010242
         },
         "fraction_reco_q2_lt_1_GeV2": 0.9023497467097972,
-        "fraction_scattered_electron_detected_when_reco_q2_ge_1": 1.0,
-        "pauli_folded_q2_lt_1_core": {
+        "high_q2_scattered_electron_topology": {
+          "note": "Every accepted candidate requires a scattered-electron assignment by construction (Scenario 1 low-Q2 tagger vs Scenario 2 third central electron); suppression of identical-electron exchange is therefore evaluated explicitly through MinUpsilonDiff pair assignment and detector acceptance as a function of (W_reco, m_reco).",
+          "scenario1_tagger_fraction_when_reco_q2_ge_1": 0.0,
+          "scenario2_central_fraction_when_reco_q2_ge_1": 1.0
+        },
+        "pauli_truth_folded_q2_lt_1_diagnostic": {
           "effective_pauli_over_labeled_ratio": 1.02258,
           "effective_pauli_mc_se": 0.0028,
           "unmodeled_exchange_shift_pct": 2.258
         },
-        "pauli_folded_unordered_upper_bound_all_q2": {
+        "pauli_truth_folded_unordered_all_q2_diagnostic": {
           "effective_pauli_over_labeled_ratio": 1.14961,
           "effective_pauli_mc_se": 0.0169,
           "unmodeled_exchange_shift_pct": 14.961
         },
-        "modeling_note": "1.0x is kept as the working benchmark: 84%-88% of selected BH events have reco_Q2 < 1 GeV^2 (where Pauli antisymmetrization shifts the rate by only +1.6% to +2.1%), while the remaining 12%-16% have reco_Q2 in [1, 10) GeV^2 with a detected backward scattered electron; unordered truth folding sets an upper bound on unmodeled t-channel exchange, which is partially suppressed by experimental electron assignment and absorbed by floating N_bkg in sideband mass fits."
+        "detector_selected_pauli_w_and_mass_evaluation": {
+          "regime_key": "9x130_q2_lt_10_3bin",
+          "benchmark_overall_ratio": 1.03084,
+          "benchmark_overall_ratio_mc_se": 0.00487,
+          "benchmark_quantum_interference_only_ratio": 0.99907,
+          "reconstructed_sample_2d_reweighted_events": 5956.871042265522,
+          "reconstructed_sample_effective_pauli_ratio": 1.0535206985832621,
+          "by_w_reco_bin": [
+            {
+              "w_low_GeV": 20.0,
+              "w_high_GeV": 40.0,
+              "epic_box_xsec_pb": 0.12287,
+              "pauli_full_xsec_pb": 0.12286,
+              "pauli_over_epic_ratio": 0.99993,
+              "ratio_mc_se": 0.00041,
+              "quantum_interference_only_ratio": 0.99993
+            },
+            {
+              "w_low_GeV": 40.0,
+              "w_high_GeV": 50.0,
+              "epic_box_xsec_pb": 0.03017,
+              "pauli_full_xsec_pb": 0.0303,
+              "pauli_over_epic_ratio": 1.00434,
+              "ratio_mc_se": 0.00063,
+              "quantum_interference_only_ratio": 1.00415
+            },
+            {
+              "w_low_GeV": 50.0,
+              "w_high_GeV": 70.0,
+              "epic_box_xsec_pb": 0.02387,
+              "pauli_full_xsec_pb": 0.02921,
+              "pauli_over_epic_ratio": 1.22345,
+              "ratio_mc_se": 0.04051,
+              "quantum_interference_only_ratio": 0.98819
+            }
+          ]
+        },
+        "modeling_note": "Evaluated through actual central/tagger electron acceptance and MinUpsilonDiff pair assignment, identical-electron exchange vanishes for Q^2_true <= 1 GeV^2 (ratio 1.000 +- 0.001 across all W because pT > 1.8 GeV requires Q^2_true > 3.24 GeV^2 to mis-pair the scattered electron), and for 0 < Q^2_true <= 10 GeV^2 shifts the integrated rate by +2.4% to +4.7% concentrated in the highest W_reco bin (+15.5% tagged / +11.2% inclusive in 65-100 GeV at 9x275; +22.3% in 50-70 GeV at 9x130). The 2D (W_reco, m_reco) distortion is propagated directly into the mass-fit shape uncertainty and W_gp / differential closure stress tests."
       },
       "inclusive": {
         "luminosity_invfb": 10.0,
@@ -13585,18 +13744,59 @@
           "q2_gt_10p0": 0.0077819943194506495
         },
         "fraction_reco_q2_lt_1_GeV2": 0.8873713568036184,
-        "fraction_scattered_electron_detected_when_reco_q2_ge_1": 1.0,
-        "pauli_folded_q2_lt_1_core": {
+        "high_q2_scattered_electron_topology": {
+          "note": "Every accepted candidate requires a scattered-electron assignment by construction (Scenario 1 low-Q2 tagger vs Scenario 2 third central electron); suppression of identical-electron exchange is therefore evaluated explicitly through MinUpsilonDiff pair assignment and detector acceptance as a function of (W_reco, m_reco).",
+          "scenario1_tagger_fraction_when_reco_q2_ge_1": 0.0,
+          "scenario2_central_fraction_when_reco_q2_ge_1": 1.0
+        },
+        "pauli_truth_folded_q2_lt_1_diagnostic": {
           "effective_pauli_over_labeled_ratio": 1.0266,
           "effective_pauli_mc_se": 0.00333,
           "unmodeled_exchange_shift_pct": 2.66
         },
-        "pauli_folded_unordered_upper_bound_all_q2": {
+        "pauli_truth_folded_unordered_all_q2_diagnostic": {
           "effective_pauli_over_labeled_ratio": 1.17266,
           "effective_pauli_mc_se": 0.0195,
           "unmodeled_exchange_shift_pct": 17.266
         },
-        "modeling_note": "1.0x is kept as the working benchmark: 84%-88% of selected BH events have reco_Q2 < 1 GeV^2 (where Pauli antisymmetrization shifts the rate by only +1.6% to +2.1%), while the remaining 12%-16% have reco_Q2 in [1, 10) GeV^2 with a detected backward scattered electron; unordered truth folding sets an upper bound on unmodeled t-channel exchange, which is partially suppressed by experimental electron assignment and absorbed by floating N_bkg in sideband mass fits."
+        "detector_selected_pauli_w_and_mass_evaluation": {
+          "regime_key": "9x130_q2_lt_10_3bin",
+          "benchmark_overall_ratio": 1.0468,
+          "benchmark_overall_ratio_mc_se": 0.00801,
+          "benchmark_quantum_interference_only_ratio": 0.99879,
+          "reconstructed_sample_2d_reweighted_events": 15645.070807349266,
+          "reconstructed_sample_effective_pauli_ratio": 1.0528772995093396,
+          "by_w_reco_bin": [
+            {
+              "w_low_GeV": 20.0,
+              "w_high_GeV": 40.0,
+              "epic_box_xsec_pb": 0.25225,
+              "pauli_full_xsec_pb": 0.25223,
+              "pauli_over_epic_ratio": 0.99992,
+              "ratio_mc_se": 0.00054,
+              "quantum_interference_only_ratio": 0.99992
+            },
+            {
+              "w_low_GeV": 40.0,
+              "w_high_GeV": 50.0,
+              "epic_box_xsec_pb": 0.1095,
+              "pauli_full_xsec_pb": 0.11002,
+              "pauli_over_epic_ratio": 1.00478,
+              "ratio_mc_se": 0.0007,
+              "quantum_interference_only_ratio": 1.00457
+            },
+            {
+              "w_low_GeV": 50.0,
+              "w_high_GeV": 70.0,
+              "epic_box_xsec_pb": 0.09964,
+              "pauli_full_xsec_pb": 0.12073,
+              "pauli_over_epic_ratio": 1.21166,
+              "ratio_mc_se": 0.04161,
+              "quantum_interference_only_ratio": 0.98957
+            }
+          ]
+        },
+        "modeling_note": "Evaluated through actual central/tagger electron acceptance and MinUpsilonDiff pair assignment, identical-electron exchange vanishes for Q^2_true <= 1 GeV^2 (ratio 1.000 +- 0.001 across all W because pT > 1.8 GeV requires Q^2_true > 3.24 GeV^2 to mis-pair the scattered electron), and for 0 < Q^2_true <= 10 GeV^2 shifts the integrated rate by +2.4% to +4.7% concentrated in the highest W_reco bin (+15.5% tagged / +11.2% inclusive in 65-100 GeV at 9x275; +22.3% in 50-70 GeV at 9x130). The 2D (W_reco, m_reco) distortion is propagated directly into the mass-fit shape uncertainty and W_gp / differential closure stress tests."
       }
     }
   },

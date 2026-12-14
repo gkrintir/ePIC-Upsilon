@@ -125,6 +125,16 @@ def _bh_inclusive_weights(
         gen_sumw2 = float(np.sum(cands["generated_sumw2"]))
         scale = (0.5 * float(target_lumi) * 1000.0) * sigma_pb
         fw = np.asarray(cands["foam_weight"], dtype=np.float64)
+        fw_sq = (
+            np.asarray(cands["foam_weight_sq"], dtype=np.float64)
+            if "foam_weight_sq" in cands
+            else (fw ** 2)
+        )
+        fw_cross_sq = (
+            np.asarray(cands["foam_weight_cross_sq"], dtype=np.float64)
+            if "foam_weight_cross_sq" in cands
+            else fw_sq
+        )
         ev_weight = scale * (fw / gen_sumw)
         ps = np.asarray(cands["proj_scale"], dtype=np.float64)
         weights_list.append(ev_weight)
@@ -134,6 +144,9 @@ def _bh_inclusive_weights(
             cols[k].append(h_cols[k])
         h_cols["reco_pT2"] = h_cols["reco_pT"] ** 2
         h_cols["foam_weight"] = fw
+        h_cols["foam_weight_sq"] = fw_sq
+        h_cols["foam_weight_cross_sq"] = fw_cross_sq
+        h_cols["has_fractional_survival"] = bool("foam_weight_cross_sq" in cands)
         h_cols["proj_scale"] = ps
         h_cols["scale_events"] = scale
         h_cols["generated_sumw"] = gen_sumw
@@ -190,6 +203,9 @@ def _bh_ratio_hist_and_cov(
         hd = helicity_streams[h]
         vals = hd[branch]
         fw = hd["foam_weight"]
+        fw_sq = hd.get("foam_weight_sq", fw ** 2)
+        fw_cross_sq = hd.get("foam_weight_cross_sq", fw_sq)
+        has_frac = bool(hd.get("has_fractional_survival", False))
         ps = hd["proj_scale"]
         G = float(hd["generated_sumw"])
         Vg = float(hd["generated_sumw2"])
@@ -204,8 +220,8 @@ def _bh_ratio_hist_and_cov(
             ok &= np.isfinite(ps) & (ps > 0.0)
             num_w = fw[ok] * ps[ok]
             sum_wy, _ = np.histogram(vals[ok], bins=edges, weights=num_w)
-            sum_w2y2, _ = np.histogram(vals[ok], bins=edges, weights=num_w ** 2)
-            sum_w2y, _ = np.histogram(vals[ok], bins=edges, weights=(fw[ok] ** 2) * ps[ok])
+            sum_w2y2, _ = np.histogram(vals[ok], bins=edges, weights=fw_sq[ok] * (ps[ok] ** 2))
+            sum_w2y, _ = np.histogram(vals[ok], bins=edges, weights=fw_cross_sq[ok] * ps[ok])
             r = sum_wy / G
             cross = np.outer(sum_w2y, r)
             cov_r = (np.diag(sum_w2y2) - cross - cross.T + Vg * np.outer(r, r)) / (G ** 2)
@@ -213,11 +229,15 @@ def _bh_ratio_hist_and_cov(
             np.fill_diagonal(cov_r, diag_r)
         else:
             sum_w, _ = np.histogram(vals[ok], bins=edges, weights=fw[ok])
-            sum_w2, _ = np.histogram(vals[ok], bins=edges, weights=fw[ok] ** 2)
+            sum_w2, _ = np.histogram(vals[ok], bins=edges, weights=fw_sq[ok])
+            sum_w2_cross, _ = np.histogram(vals[ok], bins=edges, weights=fw_cross_sq[ok])
             r = sum_w / G
-            cross = np.outer(sum_w2, r)
+            cross = np.outer(sum_w2_cross, r)
             cov_r = (np.diag(sum_w2) - cross - cross.T + Vg * np.outer(r, r)) / (G ** 2)
-            diag_r = ((1.0 - r) ** 2 * sum_w2 + (r ** 2) * np.maximum(0.0, Vg - sum_w2)) / (G ** 2)
+            if has_frac:
+                diag_r = np.maximum(0.0, (sum_w2 - 2.0 * r * sum_w2_cross + (r ** 2) * Vg) / (G ** 2))
+            else:
+                diag_r = ((1.0 - r) ** 2 * sum_w2 + (r ** 2) * np.maximum(0.0, Vg - sum_w2)) / (G ** 2)
             np.fill_diagonal(cov_r, diag_r)
 
         hist_tot += scale * r

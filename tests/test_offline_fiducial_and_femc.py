@@ -370,3 +370,180 @@ def test_unified_bh_mc_error_figure28_and_femc_summary_consistency(tmp_path: Pat
     assert fig_meta["w_labeled_conditional_projection"] is True
     assert fig_meta["w_disjoint_closure_1S_status"] == "CONDITIONAL_PROJECTION_NOT_VALIDATED"
 
+
+def test_followup_review_variance_fingerprints_exports_and_systematics(tmp_path: Path, monkeypatch):
+    from analysis.scripts.background.project_bh import weighted_efficiency
+    from analysis.scripts.background.run_femc_descoping_with_bh import (
+        _femc_yee_cache_valid,
+        _write_femc_yee_cache_fingerprint,
+    )
+    from analysis.scripts.background.run_full_yee_with_bh import _diff_imported_code_sha256
+    from analysis.scripts.background.two_energy_bh import _bh_ratio_hist_and_cov
+    from analysis.scripts.background.w_fiducial_closure import _require_tagged_proton_selection_env
+
+    # 1. Imported analysis & reoptimization modules are included in differential code fingerprint
+    code_hashes = _diff_imported_code_sha256()
+    for required_mod in (
+        "analysis/scripts/background/run_full_yee_with_bh.py",
+        "analysis/scripts/background/differential_bh.py",
+        "analysis/scripts/background/project_bh.py",
+        "analysis/scripts/reoptimization/inference.py",
+        "analysis/scripts/reoptimization/response.py",
+        "analysis/scripts/reoptimization/stress.py",
+        "analysis/scripts/reoptimization/data.py",
+    ):
+        assert required_mod in code_hashes and len(code_hashes[required_mod]) == 64
+
+    # 2. fEMC stage cache rejects existence-only outputs when fingerprint metadata is missing or stale
+    vdir = tmp_path / "variant"
+    for sub in ("bh_templates", "bh_candidates", "workspaces/tagged/p"):
+        (vdir / sub).mkdir(parents=True)
+    (vdir / "bh_templates/t.json").write_text("{}\n")
+    (vdir / "bh_candidates/c.npz").write_bytes(b"npz")
+    (vdir / "workspaces/tagged/p/mass_bins.csv").write_text("low,high,projected_yield\n")
+    rdir = vdir / "yee_results"
+    rdir.mkdir()
+    (rdir / "bh_continuum_summary.json").write_text("{}\n")
+    (rdir / "mass_fits_with_bh.json").write_text("{}\n")
+
+    ok0, fp0 = _femc_yee_cache_valid(
+        vdir,
+        rdir,
+        ("projections", "mass"),
+        0,
+        required_outputs=("bh_continuum_summary.json", "mass_fits_with_bh.json"),
+    )
+    assert ok0 is False and fp0 is not None
+    _write_femc_yee_cache_fingerprint(rdir, fp0, ("projections", "mass"), 0)
+    ok1, _ = _femc_yee_cache_valid(
+        vdir,
+        rdir,
+        ("projections", "mass"),
+        0,
+        required_outputs=("bh_continuum_summary.json", "mass_fits_with_bh.json"),
+    )
+    assert ok1 is True
+    (vdir / "bh_templates/t.json").write_text('{"changed": 1}\n')
+    ok2, _ = _femc_yee_cache_valid(
+        vdir,
+        rdir,
+        ("projections", "mass"),
+        0,
+        required_outputs=("bh_continuum_summary.json", "mass_fits_with_bh.json"),
+    )
+    assert ok2 is False
+
+    # 3. w_fiducial_closure rejects inclusive proton-selection environment
+    monkeypatch.setenv("YPSILON_PROTON_SELECTION", "inclusive")
+    with pytest.raises(ValueError, match="inclusive"):
+        _require_tagged_proton_selection_env()
+    monkeypatch.delenv("YPSILON_PROTON_SELECTION", raising=False)
+
+    # 4. Exact deterministic fractional-survival (half_plane) variance unity across template and two-energy paths
+    rng = np.random.default_rng(20261214)
+    w_gen = rng.lognormal(0.0, 0.7, size=500)
+    p_surv = np.clip(rng.uniform(-0.3, 1.0, size=500), 0.0, 1.0)
+    keep = p_surv > 0.0
+    G = float(w_gen.sum())
+    Vg = float((w_gen ** 2).sum())
+    fw_k = w_gen[keep] * p_surv[keep]
+    fw2_k = (w_gen[keep] * p_surv[keep]) ** 2
+    fw2c_k = (w_gen[keep] ** 2) * p_surv[keep]
+    tpl_syn = {
+        "counts": [int(keep.sum())],
+        "n_generated": 500,
+        "generated_sumw": G,
+        "generated_sumw2": Vg,
+        "sumw_bins": [float(fw_k.sum())],
+        "sumw2_bins": [float(fw2_k.sum())],
+        "sumw2_cross_bins": [float(fw2c_k.sum())],
+    }
+    r_p, v_p = weighted_efficiency(tpl_syn)
+    hd_syn = {
+        "hminus": {
+            "reco_mass": np.full(int(keep.sum()), 9.5),
+            "foam_weight": fw_k,
+            "foam_weight_sq": fw2_k,
+            "foam_weight_cross_sq": fw2c_k,
+            "has_fractional_survival": True,
+            "proj_scale": np.ones(int(keep.sum())),
+            "generated_sumw": G,
+            "generated_sumw2": Vg,
+            "scale_events": 1.0,
+            "selected_8_12": np.ones(int(keep.sum()), dtype=bool),
+        },
+        "hplus": {
+            "reco_mass": np.zeros(0),
+            "foam_weight": np.zeros(0),
+            "foam_weight_sq": np.zeros(0),
+            "foam_weight_cross_sq": np.zeros(0),
+            "has_fractional_survival": True,
+            "proj_scale": np.zeros(0),
+            "generated_sumw": 1.0,
+            "generated_sumw2": 0.0,
+            "scale_events": 0.0,
+            "selected_8_12": np.zeros(0, dtype=bool),
+        },
+    }
+    h_te, v_te, _ = _bh_ratio_hist_and_cov(hd_syn, "reco_mass", np.array([8.0, 12.0]), None, False)
+    assert float(r_p[0]) == pytest.approx(float(h_te[0]), rel=1e-12)
+    assert float(v_p[0]) == pytest.approx(float(v_te[0]), rel=1e-12)
+
+    # 5. Saved fEMC differential records have non-null component counts; compact differential exports
+    #    have non-null slope toy diagnostics, stress max_abs_pull, and Pauli exchange stress; mass fits
+    #    include propagated shape uncertainty and independent multi-split coverage audit.
+    desc = json.loads((REPO / "analysis/data/femc_descoping/femc_descoping_with_bh.json").read_text())
+    n_feasible = 0
+    all_femc_diff_maps = list(desc["fiducial"]["differential_1S_pt2"].values()) + [
+        desc["unfiltered"]["nominal_differential_1S_pt2"]
+    ]
+    for rmap in all_femc_diff_maps:
+        for rk, drec in rmap.items():
+            if int(drec["n_bins"]) > 0:
+                n_feasible += 1
+                assert drec["signal_reco_in_fit"] is not None and float(drec["signal_reco_in_fit"]) > 0.0
+                assert drec["bh_reco_in_fit"] is not None and float(drec["bh_reco_in_fit"]) >= 0.0
+                assert drec["cross_state_reco_in_fit"] is not None and float(drec["cross_state_reco_in_fit"]) >= 0.0
+    assert n_feasible == 33
+
+    for dpath in (
+        REPO / "analysis/data/bh_yee_fiducial/differential_with_bh.json",
+        REPO / "analysis/data/bh_yee_results/differential_with_bh.json",
+    ):
+        dd = json.loads(dpath.read_text())
+        pt2_1s = dd["runs"]["9x275_L2p5_win2sig_bh1p0"]["cases"]["1S"]["pt2"]
+        sl_inf = pt2_1s["slope_inference"]
+        assert sl_inf["toy_bias"] is not None
+        assert sl_inf["toy_sd"] is not None and float(sl_inf["toy_sd"]) > 0.0
+        assert sl_inf["standardized_bias"] is not None
+        assert sl_inf["boundary_fraction"] is not None
+        assert sl_inf["failure_fraction"] is not None
+        assert sl_inf["coverage_summary"]["n_injected_slopes"] >= 3
+        assert all(
+            st["max_abs_pull"] is not None
+            for st in pt2_1s["stress_shifts"]
+            if st["applicability"] == "APPLICABLE"
+        )
+        assert "pauli_detector_exchange_stress" in pt2_1s
+        assert pt2_1s["pauli_detector_exchange_stress"]["max_abs_pull"] is not None
+
+    fid_mass = json.loads((REPO / "analysis/data/bh_yee_fiducial/mass_fits_with_bh.json").read_text())
+    inc_275 = fid_mass["9x275_inclusive_L10"]["signal_plus_bh"]["bh_1p0x"]
+    assert "exp_cubic" in inc_275["models"]
+    assert inc_275["intervals_with_background_shape_uncertainty"] is not None
+    assert inc_275["intervals_with_background_shape_uncertainty"]["states"]["1S"]["background_shape_sigma"] > 10.0
+    cutoff_diag = inc_275["background_shape_and_cutoff_systematics"]["lower_boundary_generator_cutoff_diagnostic"]
+    assert cutoff_diag["deviance_excised_8p10_12p00"] < 0.45 * cutoff_diag["deviance_full_8p00_12p00"]
+    assert abs(cutoff_diag["mapped_yields_from_8p10_12p00_fit"]["1S"] - 496.11) < 8.0
+    ms_aud = inc_275["independent_multisplit_coverage_audit"]
+    assert ms_aud["n_directions"] == 20 and ms_aud["total_toys"] == 1000
+    assert ms_aud["states"]["1S"]["unconditional_mean_shape_propagated_coverage"] > ms_aud["states"]["1S"]["unconditional_mean_stat_coverage"]
+
+    w_clos = json.loads((REPO / "analysis/data/bh_yee_fiducial/w_disjoint_closure.json").read_text())
+    assert "9x275_reopt_5bin_win2sig_L2p5" in w_clos["studies"]
+    assert "equal_statistics_20chunk_pilot_cut_isolation" in w_clos
+    b_hi = w_clos["studies"]["9x275_native_5bin_win3sig_L2p5"]["joint_mass_and_w_response_extraction"]["toy_and_gate_summary"]["per_w_bin"][-1]
+    assert "pauli_detector_2d_pull_over_sd" in b_hi
+    assert "reverse_B_to_A_delta1_coverage" in b_hi
+
+

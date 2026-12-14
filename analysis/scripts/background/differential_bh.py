@@ -15,6 +15,7 @@ source files:
 from __future__ import annotations
 
 from copy import deepcopy
+import json
 import math
 import os
 from pathlib import Path
@@ -25,6 +26,38 @@ import numpy as np
 import uproot
 
 REPO = Path(__file__).resolve().parents[3]
+QED_VALIDATION_PATH = REPO / "analysis/data/bh_pilot/qed_literature_validation.json"
+_PAULI_2D_CACHE: dict[str, Any] | None = None
+
+
+def _get_pauli_detector_2d_spec(proton_energy: float, proton_required: bool) -> dict[str, Any] | None:
+    global _PAULI_2D_CACHE
+    if _PAULI_2D_CACHE is None:
+        if not QED_VALIDATION_PATH.is_file():
+            _PAULI_2D_CACHE = {}
+        else:
+            raw = json.loads(QED_VALIDATION_PATH.read_text())
+            _PAULI_2D_CACHE = (
+                raw.get("identical_electron_pauli_checks_fiducial", {})
+                .get("detector_selected_pauli_vs_w_and_mass", {})
+            )
+    if not _PAULI_2D_CACHE:
+        return None
+    rkey = "9x275_q2_lt_10_5bin" if float(proton_energy) > 200.0 else "9x130_q2_lt_10_3bin"
+    reg = _PAULI_2D_CACHE.get(rkey)
+    if not reg:
+        return None
+    skey = "proton_tagged" if proton_required else "inclusive"
+    sub = reg.get(skey)
+    if not sub or "ratio_2d_w_by_mass_0p5GeV" not in sub:
+        return None
+    return {
+        "regime_key": rkey,
+        "selection_key": skey,
+        "w_edges": np.asarray(reg["w_edges_GeV"], dtype=float),
+        "mass_edges": np.asarray(reg["mass_edges_0p5GeV"], dtype=float),
+        "ratio_2d": np.asarray(sub["ratio_2d_w_by_mass_0p5GeV"], dtype=float),
+    }
 for sub in ("analysis/scripts", "analysis/workflow"):
     p = str(REPO / sub)
     if p not in sys.path:
@@ -116,10 +149,13 @@ def bh_reco_histogram(
 
     nr = len(reco_edges) - 1
     expected = np.zeros(nr, dtype=float)
+    pauli_expected = np.zeros(nr, dtype=float)
     mc_var = np.zeros(nr, dtype=float)
     int_var = np.zeros(nr, dtype=float)
-    raw_counts = np.zeros(nr, dtype=np.int64)
+    raw_counts = np.zeros(nr, dtype=float)
+    raw_counts_i = np.zeros(nr, dtype=np.int64)
     per_helicity = {}
+    pauli_spec = _get_pauli_detector_2d_spec(float(config.get("proton_energy", 275.0)), proton_required)
 
     for h in ("hminus", "hplus"):
         cands = bh_streams[h]
@@ -138,6 +174,11 @@ def bh_reco_histogram(
             np.asarray(cands["foam_weight_sq"], dtype=float)
             if "foam_weight_sq" in cands
             else fw ** 2
+        )
+        fw_cross_sq = (
+            np.asarray(cands["foam_weight_cross_sq"], dtype=float)
+            if "foam_weight_cross_sq" in cands
+            else fw_sq
         )
         obs_vals, obs_ok = _bh_obs_array(cands, observable)
 
@@ -162,18 +203,35 @@ def bh_reco_histogram(
         c_h = np.bincount(ri[sel], minlength=nr).astype(np.int64)
         sw = np.bincount(ri[sel], weights=fw[sel], minlength=nr).astype(float)
         sw2 = np.bincount(ri[sel], weights=fw_sq[sel], minlength=nr).astype(float)
+        sw2_cross = np.bincount(ri[sel], weights=fw_cross_sq[sel], minlength=nr).astype(float)
+
+        if pauli_spec is not None and np.any(sel):
+            we = pauli_spec["w_edges"]
+            me = pauli_spec["mass_edges"]
+            r2d = pauli_spec["ratio_2d"]
+            wi = np.clip(np.searchsorted(we, w[sel], side="right") - 1, 0, len(we) - 2)
+            mi = np.clip(np.searchsorted(me, mass[sel], side="right") - 1, 0, len(me) - 2)
+            sw_pauli = np.bincount(ri[sel], weights=fw[sel] * r2d[wi, mi], minlength=nr).astype(float)
+        else:
+            sw_pauli = sw
 
         eff = sw / gen_w
-        eff_var = ((1.0 - eff) ** 2 * sw2 + eff**2 * np.maximum(0.0, gen_w2 - sw2)) / (gen_w**2)
+        eff_pauli = sw_pauli / gen_w
+        if "foam_weight_cross_sq" in cands:
+            eff_var = np.maximum(0.0, (sw2 - 2.0 * eff * sw2_cross + (eff ** 2) * gen_w2) / (gen_w ** 2))
+        else:
+            eff_var = ((1.0 - eff) ** 2 * sw2 + eff**2 * np.maximum(0.0, gen_w2 - sw2)) / (gen_w**2)
         exposure = 0.5 * lumi * 1000.0  # pb^-1 per helicity
         ev_h = exposure * sigma_pb * eff
+        ev_pauli_h = exposure * sigma_pb * eff_pauli
         var_mc_h = (exposure * sigma_pb) ** 2 * eff_var
         var_int_h = (exposure * err_pb * eff) ** 2
 
         expected += ev_h
+        pauli_expected += ev_pauli_h
         mc_var += var_mc_h
         int_var += var_int_h
-        raw_counts += c_h
+        raw_counts_i += c_h
         per_helicity[h] = {
             "raw_counts": c_h.tolist(),
             "expected": ev_h.tolist(),
@@ -183,9 +241,10 @@ def bh_reco_histogram(
 
     return {
         "expected": expected,
+        "pauli_detector_expected": pauli_expected,
         "mc_error": np.sqrt(mc_var),
         "integration_error": np.sqrt(int_var),
-        "raw_counts": raw_counts,
+        "raw_counts": raw_counts_i,
         "bh_scale": float(bh_scale),
         "mass_window_GeV": [
             float(state["mass"] - reco_width * state["sigma"]),
@@ -548,6 +607,42 @@ def run_differential_with_bh(
             )
             entry["stress_tests"] = stresses
             entry["bh_normalization_stress"] = bh_stresses
+
+            bh_pauli_vec = np.asarray(bh_info.get("pauli_detector_expected", bh_vec), dtype=float)
+            sd_nom = inf.get("coarse", {}).get("sampling_sd", [])
+            val_reco_tot = np.asarray(val_aug["reco_expected"], dtype=float)
+            means_pauli = val_reco_tot + (bh_pauli_vec - bh_vec)
+            cc_pauli = closure_result(
+                train_aug["coarse"], means_pauli, val_aug["coarse"]["truth_expected"], sd_nom
+            )
+            pulls_p = [
+                abs(float(x))
+                for x in (cc_pauli.get("bias_over_nominal_sampling_sd") or [])
+                if x is not None and np.isfinite(x)
+            ]
+            pauli_stress: dict[str, Any] = {
+                "bh_in_fit_nominal": float(bh_vec[fit_idx].sum()),
+                "bh_in_fit_pauli_detector": float(bh_pauli_vec[fit_idx].sum()),
+                "effective_pauli_ratio_in_fit": (
+                    float(bh_pauli_vec[fit_idx].sum() / bh_vec[fit_idx].sum())
+                    if bh_vec[fit_idx].sum() > 0
+                    else 1.0
+                ),
+                "max_abs_pull": max(pulls_p) if pulls_p else None,
+                "bias_over_nominal_sampling_sd": cc_pauli.get("bias_over_nominal_sampling_sd"),
+                "relative_bias": cc_pauli.get("relative_bias"),
+            }
+            if obs in SLOPE_OBSERVABLES:
+                f_pauli = fit_slope(train_aug, means_pauli, cfg)
+                nom_b = inf.get("slope", {}).get("b")
+                pauli_stress["fit_status"] = f_pauli.get("status")
+                pauli_stress["b"] = f_pauli.get("b")
+                pauli_stress["b_shift"] = (
+                    float(f_pauli["b"] - nom_b)
+                    if (f_pauli.get("b") is not None and nom_b is not None)
+                    else None
+                )
+            entry["pauli_detector_exchange_stress"] = pauli_stress
             validation_gates(entry, cfg)
 
             # Attach physical cross-section scaling (pb or pb/GeV^2)

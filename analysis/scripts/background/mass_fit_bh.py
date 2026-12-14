@@ -31,7 +31,7 @@ if str(REPO / "plotting") not in sys.path:
 from upsilon_esr.reconstruction import MASSES, SHAPE_NAMES, mass_probabilities, poisson_residual
 
 STATES = ("1S", "2S", "3S")
-BACKGROUND_MODELS = ("exp_quadratic", "exp_linear", "mc_template")
+BACKGROUND_MODELS = ("exp_quadratic", "exp_linear", "exp_cubic", "mc_template")
 # 5-point Gauss–Legendre nodes and weights on [0, 1] for exact bin integration.
 _GL_NODES_01 = 0.5 * (np.polynomial.legendre.leggauss(5)[0] + 1.0)
 _GL_WEIGHTS_01 = 0.5 * np.polynomial.legendre.leggauss(5)[1]
@@ -64,8 +64,9 @@ def continuum_probabilities(
     u = (m_quad - center) / halfspan
 
     b1 = float(shape_params[0])
-    b2 = float(shape_params[1]) if kind == "exp_quadratic" else 0.0
-    exponent = b1 * u + b2 * (u * u - 1.0 / 3.0)
+    b2 = float(shape_params[1]) if kind in ("exp_quadratic", "exp_cubic") else 0.0
+    b3 = float(shape_params[2]) if kind == "exp_cubic" else 0.0
+    exponent = b1 * u + b2 * (u * u - 1.0 / 3.0) + b3 * (u * u * u - 0.6 * u)
     exponent -= float(np.max(exponent))
     integrals = widths * (np.exp(exponent) @ _GL_WEIGHTS_01)
     prob = np.maximum(integrals, 1e-16)
@@ -82,7 +83,7 @@ def _fit_continuum_seed(
     if kind == "mc_template":
         return np.zeros(0, dtype=float)
     total = float(np.sum(bh_counts))
-    n_par = 2 if kind == "exp_quadratic" else 1
+    n_par = 3 if kind == "exp_cubic" else (2 if kind == "exp_quadratic" else 1)
     if total <= 0:
         return np.zeros(n_par, dtype=float)
     p0 = np.zeros(n_par, dtype=float)
@@ -178,10 +179,12 @@ class JointMassBHModel:
             "log_common_width_scale",
             "yield_bkg",
         ]
-        if background_model in ("exp_linear", "exp_quadratic"):
+        if background_model in ("exp_linear", "exp_quadratic", "exp_cubic"):
             names.append("bkg_exp_slope")
-        if background_model == "exp_quadratic":
+        if background_model in ("exp_quadratic", "exp_cubic"):
             names.append("bkg_exp_curvature")
+        if background_model == "exp_cubic":
+            names.append("bkg_exp_cubic")
         self.param_names = tuple(names)
 
         obs_total = max(float(self.observed.sum()), 1.0)
@@ -206,6 +209,7 @@ class JointMassBHModel:
         halfspan = 0.5 * (self.edges[-1] - self.edges[0])
         self._u_quad = (m_quad - center) / halfspan
         self._u2_quad = self._u_quad * self._u_quad - 1.0 / 3.0
+        self._u3_quad = self._u_quad * self._u_quad * self._u_quad - 0.6 * self._u_quad
         self._sig_cache: tuple[tuple[float, float], tuple[np.ndarray, np.ndarray, np.ndarray]] | None = None
         self._bkg_cache: tuple[tuple[float, ...], np.ndarray, tuple[np.ndarray, ...]] | None = None
 
@@ -254,13 +258,21 @@ class JointMassBHModel:
             assert self.mc_prob is not None
             return self.mc_prob, ()
         b1 = float(shape_params[0])
-        b2 = float(shape_params[1]) if self.background_model == "exp_quadratic" else 0.0
-        key = (b1, b2) if self.background_model == "exp_quadratic" else (b1,)
+        b2 = float(shape_params[1]) if self.background_model in ("exp_quadratic", "exp_cubic") else 0.0
+        b3 = float(shape_params[2]) if self.background_model == "exp_cubic" else 0.0
+        if self.background_model == "exp_cubic":
+            key: tuple[float, ...] = (b1, b2, b3)
+        elif self.background_model == "exp_quadratic":
+            key = (b1, b2)
+        else:
+            key = (b1,)
         if self._bkg_cache is not None and self._bkg_cache[0] == key:
             return self._bkg_cache[1], self._bkg_cache[2]
-        exponent = b1 * self._u_quad + (
-            b2 * self._u2_quad if self.background_model == "exp_quadratic" else 0.0
-        )
+        exponent = b1 * self._u_quad
+        if self.background_model in ("exp_quadratic", "exp_cubic"):
+            exponent = exponent + b2 * self._u2_quad
+        if self.background_model == "exp_cubic":
+            exponent = exponent + b3 * self._u3_quad
         exponent -= float(np.max(exponent))
         w_exp = np.exp(exponent) * _GL_WEIGHTS_01[None, :]
         raw = self._widths * np.sum(w_exp, axis=1)
@@ -270,10 +282,16 @@ class JointMassBHModel:
         pb = integrals / tot
         iu1 = np.where(floored, self._widths * np.sum(w_exp * self._u_quad, axis=1), 0.0) / tot
         dp_db1 = iu1 - pb * float(iu1.sum())
-        if self.background_model == "exp_quadratic":
+        if self.background_model == "exp_cubic":
             iu2 = np.where(floored, self._widths * np.sum(w_exp * self._u2_quad, axis=1), 0.0) / tot
             dp_db2 = iu2 - pb * float(iu2.sum())
-            derivs: tuple[np.ndarray, ...] = (dp_db1, dp_db2)
+            iu3 = np.where(floored, self._widths * np.sum(w_exp * self._u3_quad, axis=1), 0.0) / tot
+            dp_db3 = iu3 - pb * float(iu3.sum())
+            derivs: tuple[np.ndarray, ...] = (dp_db1, dp_db2, dp_db3)
+        elif self.background_model == "exp_quadratic":
+            iu2 = np.where(floored, self._widths * np.sum(w_exp * self._u2_quad, axis=1), 0.0) / tot
+            dp_db2 = iu2 - pb * float(iu2.sum())
+            derivs = (dp_db1, dp_db2)
         else:
             derivs = (dp_db1,)
         self._bkg_cache = (key, pb, derivs)
@@ -411,10 +429,8 @@ class JointMassBHModel:
                         ) / h
                     elif fi == 5:
                         dmu = pb
-                    elif fi == 6:
-                        dmu = float(full[5]) * bderivs[0]
                     else:
-                        dmu = float(full[5]) * bderivs[1]
+                        dmu = float(full[5]) * bderivs[fi - 6]
                     jmat[:, col] = dr * dmu
                 return jmat
 
@@ -810,6 +826,55 @@ def fit_and_profile_mass_bh(
     }
 
 
+def propagate_shape_uncertainty_to_intervals(
+    intervals: dict[str, Any] | None,
+    shape_sigma_by_state: dict[str, float],
+    shape_components_by_state: dict[str, dict[str, float]] | None = None,
+) -> dict[str, Any] | None:
+    """Combine profile-likelihood statistical yield half-widths in quadrature with background-shape uncertainty."""
+    if intervals is None:
+        return None
+    out: dict[str, Any] = {
+        "method": "profile_likelihood_stat_quadrature_background_shape",
+        "nominal_coverage": intervals.get("nominal_coverage"),
+        "target_luminosity_invfb": intervals.get("target_luminosity_invfb"),
+        "states": {},
+    }
+    for s in STATES:
+        fy = intervals["states"][s]["fitted_yield"]
+        val = float(fy["value"])
+        sig_shape = max(0.0, float(shape_sigma_by_state.get(s, 0.0)))
+        status = fy["status"]
+        err_hi = float(fy["error_high"]) if fy.get("error_high") is not None else None
+        err_lo = float(fy["error_low"]) if fy.get("error_low") is not None else None
+        tot_hi = math.hypot(err_hi, sig_shape) if err_hi is not None else None
+        upper_tot = (val + tot_hi) if tot_hi is not None else None
+        if status == "UPPER_BOUND_ONLY" or err_lo is None:
+            lower_tot = 0.0 if fy.get("lower") == 0.0 else None
+            tot_lo = None
+        else:
+            raw_lo = math.hypot(err_lo, sig_shape)
+            lower_tot = max(0.0, val - raw_lo)
+            tot_lo = val - lower_tot
+        rec: dict[str, Any] = {
+            "value": val,
+            "stat_lower": fy.get("lower"),
+            "stat_upper": fy.get("upper"),
+            "stat_error_low": err_lo,
+            "stat_error_high": err_hi,
+            "background_shape_sigma": sig_shape,
+            "lower": lower_tot,
+            "upper": upper_tot,
+            "total_error_low": tot_lo,
+            "total_error_high": tot_hi,
+            "status": status,
+        }
+        if shape_components_by_state and s in shape_components_by_state:
+            rec["shape_shifts_vs_primary"] = dict(shape_components_by_state[s])
+        out["states"][s] = rec
+    return out
+
+
 def run_mass_fit_toys(
     edges: np.ndarray,
     signal_means: dict[str, np.ndarray],
@@ -823,13 +888,15 @@ def run_mass_fit_toys(
     coverage: float = 0.6826894921370859,
     bh_mc_variance: np.ndarray | None = None,
     fit_mc_bh_template: np.ndarray | None = None,
+    extra_yield_sigma: dict[str, float] | None = None,
 ) -> dict[str, Any]:
     """Validate finite-count yield bias, sampling SD, and profile coverage via Poisson toys.
 
     Uses the exact same finite-template bin weighting ``bh_mc_variance`` as the central fit
     when supplied, supports distinct generation (``bh_expected``) vs calibration
-    (``fit_mc_bh_template``) continuum shapes, and verifies global optimization convergence
-    before evaluating profile deviance differences.
+    (``fit_mc_bh_template``) continuum shapes, requires strict convergence and finiteness on
+    every profiled state solve, and optionally propagates ``extra_yield_sigma`` (e.g.
+    background-shape systematic uncertainty) in quadrature with the profile interval.
     """
     edges = np.asarray(edges, dtype=float)
     bh_gen = np.asarray(bh_expected, dtype=float)
@@ -869,6 +936,7 @@ def run_mass_fit_toys(
     draws = rng.poisson(asimov_gen, size=(n_toys, len(asimov_gen)))
     yields = {s: [] for s in STATES}
     covered = {s: 0 for s in STATES}
+    covered_extra = {s: 0 for s in STATES}
     zero_hits = {s: 0 for s in STATES}
     failures = 0
     reoptimized_from_profile = 0
@@ -890,27 +958,37 @@ def run_mass_fit_toys(
         toy_model.initial = np.clip(nom_params.copy(), toy_model.lower, toy_model.upper)
         try:
             d_min, best, ok_min = toy_model.solve(warm_fast=True)
-            if not ok_min:
+            if not (ok_min and np.isfinite(d_min) and np.all(np.isfinite(best))):
                 d_min, best, ok_min = toy_model.solve(warm_fast=False)
+            if not (ok_min and np.isfinite(d_min) and np.all(np.isfinite(best))):
+                failures += 1
+                continue
             toy_model.initial = best.copy()
             d_true_by_j: list[float] = []
+            prof_ok = True
             for j, s in enumerate(STATES):
                 d_true, p_true, ok_t = toy_model.solve(
                     fixed_index=j, fixed_value=true_sig[s], warm_fast=True
                 )
-                if not ok_t:
+                if not (ok_t and np.isfinite(d_true) and np.all(np.isfinite(p_true))):
                     d_true, p_true, ok_t = toy_model.solve(
                         fixed_index=j, fixed_value=true_sig[s], warm_fast=False
                     )
+                if not (ok_t and np.isfinite(d_true) and np.all(np.isfinite(p_true))):
+                    prof_ok = False
+                    break
                 if d_true < d_min - 1e-6:
                     d_re, p_re, ok_re = toy_model.solve(extra_seeds=[p_true], warm_fast=False)
+                    if not (ok_re and np.isfinite(d_re) and np.all(np.isfinite(p_re))):
+                        prof_ok = False
+                        break
                     if d_re < d_min:
-                        d_min, best, ok_min = d_re, p_re, (ok_min or ok_re)
+                        d_min, best, ok_min = d_re, p_re, True
                         toy_model.initial = best.copy()
                         reoptimized_from_profile += 1
-                d_true_by_j.append(d_true)
+                d_true_by_j.append(float(d_true))
 
-            if not ok_min or any((dt - d_min) < -1e-4 for dt in d_true_by_j):
+            if (not prof_ok) or (not ok_min) or any((dt - d_min) < -1e-4 for dt in d_true_by_j):
                 failures += 1
                 continue
 
@@ -921,6 +999,17 @@ def run_mass_fit_toys(
                     zero_hits[s] += 1
                 if delta_d <= threshold:
                     covered[s] += 1
+                sig_ex = max(0.0, float(extra_yield_sigma.get(s, 0.0))) if extra_yield_sigma else 0.0
+                if sig_ex > 0.0:
+                    diff_sq = (float(best[j]) - float(true_sig[s])) ** 2
+                    if delta_d <= 0.0 or diff_sq <= 1e-18:
+                        delta_d_tot = 0.0
+                    else:
+                        delta_d_tot = delta_d / (1.0 + (sig_ex * sig_ex) * delta_d / diff_sq)
+                else:
+                    delta_d_tot = delta_d
+                if delta_d_tot <= threshold:
+                    covered_extra[s] += 1
         except RuntimeError:
             failures += 1
 
@@ -931,7 +1020,7 @@ def run_mass_fit_toys(
         cov = covered[s] / n_ok if n_ok > 0 else 0.0
         sd = float(np.std(arr, ddof=1)) if len(arr) > 1 else 0.0
         bias = float(np.mean(arr) - true_sig[s]) if len(arr) else None
-        out_states[s] = {
+        st_rec: dict[str, Any] = {
             "true_yield": true_sig[s],
             "toy_mean": float(np.mean(arr)) if len(arr) else None,
             "toy_median": float(np.median(arr)) if len(arr) else None,
@@ -945,6 +1034,15 @@ def run_mass_fit_toys(
             "profile_coverage_se": math.sqrt(cov * (1.0 - cov) / n_ok) if n_ok > 0 else None,
             "zero_boundary_fraction": float(zero_hits[s] / n_ok) if n_ok > 0 else None,
         }
+        if extra_yield_sigma is not None:
+            sig_ex = max(0.0, float(extra_yield_sigma.get(s, 0.0)))
+            cov_ex = covered_extra[s] / n_ok if n_ok > 0 else 0.0
+            st_rec["extra_yield_sigma"] = sig_ex
+            st_rec["shape_propagated_coverage"] = cov_ex
+            st_rec["shape_propagated_coverage_se"] = (
+                math.sqrt(cov_ex * (1.0 - cov_ex) / n_ok) if n_ok > 0 else None
+            )
+        out_states[s] = st_rec
     return {
         "n_toys": n_toys,
         "successful_toys": n_ok,

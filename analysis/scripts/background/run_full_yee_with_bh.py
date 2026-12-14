@@ -46,7 +46,13 @@ for sub in ("", "analysis/scripts", "analysis/scripts/background", "plotting"):
         sys.path.insert(0, p)
 
 from differential_bh import load_bh_candidates, run_differential_with_bh
-from mass_fit_bh import BACKGROUND_MODELS, STATES, fit_and_profile_mass_bh, run_mass_fit_toys
+from mass_fit_bh import (
+    BACKGROUND_MODELS,
+    STATES,
+    fit_and_profile_mass_bh,
+    propagate_shape_uncertainty_to_intervals,
+    run_mass_fit_toys,
+)
 from production.bh_template import selection_bins
 from project_bh import (
     MASS_EDGES,
@@ -59,7 +65,12 @@ from project_bh import (
 from two_energy_bh import compare_two_energies_inclusive_bh
 from upsilon_esr.differential import exponential_bin_average
 from upsilon_esr.mass_fit_intervals import compute_mass_fit_intervals
-from upsilon_esr.reconstruction import MASSES as UPSILON_MASSES, SHAPE_NAMES, fit_combined_mass
+from upsilon_esr.reconstruction import (
+    MASSES as UPSILON_MASSES,
+    SHAPE_NAMES,
+    fit_combined_mass,
+    mass_probabilities,
+)
 from analysis.scripts.background.verify_bh_qed_benchmark import fold_pauli_q2_composition
 from analysis.scripts.background.w_bh import ratio_covariance
 
@@ -114,15 +125,82 @@ def _rebinned_50mev_bh_moments(
         eff50, v50 = weighted_efficiency(tpl, rebin=2)
         s50 = np.asarray(tpl["sumw_bins"], dtype=float).reshape(-1, 2).sum(axis=1)
         s2_50 = np.asarray(tpl["sumw2_bins"], dtype=float).reshape(-1, 2).sum(axis=1)
+        s2c_50 = (
+            np.asarray(tpl["sumw2_cross_bins"], dtype=float).reshape(-1, 2).sum(axis=1)
+            if "sumw2_cross_bins" in tpl
+            else None
+        )
         G = float(tpl["generated_sumw"])
         Vg = float(tpl["generated_sumw2"])
-        cov_h = ratio_covariance(s50, s2_50, G, Vg)
+        cov_h = ratio_covariance(s50, s2_50, G, Vg, cross_sumw2=s2c_50)
         np.fill_diagonal(cov_h, v50)
         scale = 0.5 * float(lumi) * 1000.0 * float(rates_e[h]["cross_section_pb"])
         exp50 += scale * eff50
         var50 += (scale ** 2) * v50
         cov50 += (scale ** 2) * cov_h
     return exp50, np.sqrt(np.maximum(0.0, var50)), cov50
+
+
+def _partition_50mev_bh_moments(
+    tpl_by_h: dict[str, dict[str, Any]],
+    cands_by_h: dict[str, dict[str, Any]],
+    rates_e: dict[str, Any],
+    lumi: float,
+    setting: str,
+    sel_mode: str,
+    chunk_group_by_h: dict[str, set[int]],
+) -> dict[str, tuple[np.ndarray, np.ndarray]] | None:
+    """Evaluate independent half-template 50-MeV expectations and variances for a chunk partition."""
+    edges_50 = MASS_EDGES[::2]
+    halves = {
+        "A": [np.zeros(80, dtype=float), np.zeros(80, dtype=float)],
+        "B": [np.zeros(80, dtype=float), np.zeros(80, dtype=float)],
+    }
+    for h in ("hminus", "hplus"):
+        tpl = tpl_by_h[h]
+        by_id = inspect_template(tpl)
+        cands = cands_by_h[h]
+        cidx = np.asarray(cands["chunk_index"], dtype=np.int64)
+        bins_25 = selection_bins(
+            cands["reco_mass"],
+            cands["reco_W"],
+            cands["sigma_epz"],
+            cands["tagged"].astype(bool),
+            setting,
+            sel_mode,
+        )
+        sel = bins_25 >= 0
+        fw = np.asarray(cands["foam_weight"], dtype=float)
+        fw2 = np.asarray(cands.get("foam_weight_sq", fw ** 2), dtype=float)
+        fw2_cross = np.asarray(cands.get("foam_weight_cross_sq", fw2), dtype=float)
+        has_frac = "foam_weight_cross_sq" in cands
+        m_arr = np.asarray(cands["reco_mass"], dtype=float)
+        scale = 0.5 * float(lumi) * 1000.0 * float(rates_e[h]["cross_section_pb"])
+        in_A_set = chunk_group_by_h[h]
+        in_A_cand = np.isin(cidx, np.fromiter(in_A_set, dtype=np.int64))
+        for label, mask_cand, pred in (
+            ("A", in_A_cand, lambda idx: idx in in_A_set),
+            ("B", ~in_A_cand, lambda idx: idx not in in_A_set),
+        ):
+            G_p = sum(float(c["generated_sumw"]) for idx, c in by_id.items() if pred(idx))
+            Vg_p = sum(float(c["generated_sumw2"]) for idx, c in by_id.items() if pred(idx))
+            if G_p <= 0:
+                return None
+            m_p = sel & mask_cand
+            s50, _ = np.histogram(m_arr[m_p], bins=edges_50, weights=fw[m_p])
+            v50, _ = np.histogram(m_arr[m_p], bins=edges_50, weights=fw2[m_p])
+            f_p = s50 / G_p
+            if has_frac:
+                vc50, _ = np.histogram(m_arr[m_p], bins=edges_50, weights=fw2_cross[m_p])
+                var_f = np.maximum(0.0, (v50 - 2.0 * f_p * vc50 + (f_p ** 2) * Vg_p) / (G_p ** 2))
+            else:
+                var_f = ((1.0 - f_p) ** 2 * v50 + (f_p ** 2) * np.maximum(0.0, Vg_p - v50)) / (G_p ** 2)
+            halves[label][0] += scale * f_p
+            halves[label][1] += (scale ** 2) * var_f
+    return {
+        "A": (halves["A"][0], halves["A"][1]),
+        "B": (halves["B"][0], halves["B"][1]),
+    }
 
 
 def _disjoint_half_50mev_bh_moments(
@@ -136,45 +214,123 @@ def _disjoint_half_50mev_bh_moments(
     """Split each helicity into 500 even vs 500 odd chunks with separate generated denominators."""
     if not all(Path(p).is_file() for p in [*template_paths, *bh_npz_paths_e.values()]):
         return None
-    edges_50 = MASS_EDGES[::2]
-    halves = {
-        0: [np.zeros(80, dtype=float), np.zeros(80, dtype=float)],
-        1: [np.zeros(80, dtype=float), np.zeros(80, dtype=float)],
-    }
     tpl_by_h = {json.loads(p.read_text())["helicity"]: json.loads(p.read_text()) for p in template_paths}
-    for h in ("hminus", "hplus"):
-        tpl = tpl_by_h[h]
-        by_id = inspect_template(tpl)
-        cands = load_bh_candidates(bh_npz_paths_e[h])
-        cidx = np.asarray(cands["chunk_index"], dtype=np.int64)
-        bins_25 = selection_bins(
-            cands["reco_mass"],
-            cands["reco_W"],
-            cands["sigma_epz"],
-            cands["tagged"].astype(bool),
-            setting,
-            sel_mode,
+    cands_by_h = {h: load_bh_candidates(bh_npz_paths_e[h]) for h in ("hminus", "hplus")}
+    even_sets = {
+        h: {idx for idx in inspect_template(tpl_by_h[h]) if idx % 2 == 0}
+        for h in ("hminus", "hplus")
+    }
+    part = _partition_50mev_bh_moments(
+        tpl_by_h, cands_by_h, rates_e, lumi, setting, sel_mode, even_sets
+    )
+    if part is None:
+        return None
+    return {"even": part["A"], "odd": part["B"]}
+
+
+def _independent_random_half_splits_50mev(
+    template_paths: list[Path],
+    bh_npz_paths_e: dict[str, Path],
+    rates_e: dict[str, Any],
+    lumi: float,
+    setting: str,
+    sel_mode: str,
+    *,
+    n_splits: int = 10,
+    seed: int = 20261214,
+) -> list[dict[str, tuple[np.ndarray, np.ndarray]]] | None:
+    """Draw ``n_splits`` independent balanced 500/500 chunk partitions per helicity."""
+    if not all(Path(p).is_file() for p in [*template_paths, *bh_npz_paths_e.values()]):
+        return None
+    tpl_by_h = {json.loads(p.read_text())["helicity"]: json.loads(p.read_text()) for p in template_paths}
+    cands_by_h = {h: load_bh_candidates(bh_npz_paths_e[h]) for h in ("hminus", "hplus")}
+    ids_by_h = {h: sorted(inspect_template(tpl_by_h[h]).keys()) for h in ("hminus", "hplus")}
+    if any(len(ids_by_h[h]) < 4 for h in ("hminus", "hplus")):
+        return None
+    rng = np.random.default_rng(seed)
+    out = []
+    for _ in range(n_splits):
+        grp = {}
+        for h in ("hminus", "hplus"):
+            ids = np.asarray(ids_by_h[h], dtype=int)
+            perm = rng.permutation(ids)
+            grp[h] = set(int(x) for x in perm[: len(ids) // 2])
+        part = _partition_50mev_bh_moments(
+            tpl_by_h, cands_by_h, rates_e, lumi, setting, sel_mode, grp
         )
-        sel = bins_25 >= 0
-        fw = np.asarray(cands["foam_weight"], dtype=float)
-        fw2 = np.asarray(cands.get("foam_weight_sq", fw ** 2), dtype=float)
-        m_arr = np.asarray(cands["reco_mass"], dtype=float)
-        scale = 0.5 * float(lumi) * 1000.0 * float(rates_e[h]["cross_section_pb"])
-        for parity in (0, 1):
-            G_p = sum(float(c["generated_sumw"]) for idx, c in by_id.items() if idx % 2 == parity)
-            Vg_p = sum(float(c["generated_sumw2"]) for idx, c in by_id.items() if idx % 2 == parity)
-            if G_p <= 0:
-                return None
-            m_p = sel & ((cidx % 2) == parity)
-            s50, _ = np.histogram(m_arr[m_p], bins=edges_50, weights=fw[m_p])
-            v50, _ = np.histogram(m_arr[m_p], bins=edges_50, weights=fw2[m_p])
-            f_p = s50 / G_p
-            var_f = ((1.0 - f_p) ** 2 * v50 + (f_p ** 2) * np.maximum(0.0, Vg_p - v50)) / (G_p ** 2)
-            halves[parity][0] += scale * f_p
-            halves[parity][1] += (scale ** 2) * var_f
-    return {
-        "even": (halves[0][0], halves[0][1]),
-        "odd": (halves[1][0], halves[1][1]),
+        if part is not None:
+            out.append(part)
+    return out
+
+
+def _pauli_detector_reweighted_50mev_bh(
+    bh_50_nom: np.ndarray,
+    edges_50: np.ndarray,
+    bh_npz_paths_e: dict[str, Path],
+    rates_e: dict[str, Any],
+    lumi: float,
+    energy: str,
+    setting: str,
+    sel_mode: str,
+) -> tuple[np.ndarray, dict[str, Any]] | None:
+    """Reweight 50-MeV BH mass spectrum using the 2D detector-selected Pauli (W_reco, m_reco) scan."""
+    if not QED_VALIDATION_PATH.is_file():
+        return None
+    qed_ref = json.loads(QED_VALIDATION_PATH.read_text())
+    det_scan = (
+        qed_ref.get("identical_electron_pauli_checks_fiducial", {})
+        .get("detector_selected_pauli_vs_w_and_mass", {})
+    )
+    rkey = "9x275_q2_lt_10_5bin" if energy == "9x275" else "9x130_q2_lt_10_3bin"
+    reg = det_scan.get(rkey)
+    if not reg:
+        return None
+    skey = "proton_tagged" if sel_mode == "proton-tagged" else "inclusive"
+    sub = reg.get(skey)
+    if not sub:
+        return None
+
+    we = np.asarray(reg["w_edges_GeV"], dtype=float)
+    me = np.asarray(reg["mass_edges_0p5GeV"], dtype=float)
+    r2d = np.asarray(sub["ratio_2d_w_by_mass_0p5GeV"], dtype=float)
+
+    if all(Path(p).is_file() for p in bh_npz_paths_e.values()):
+        reweighted = np.zeros(len(edges_50) - 1, dtype=float)
+        for h in ("hminus", "hplus"):
+            c = load_bh_candidates(bh_npz_paths_e[h])
+            bins = selection_bins(
+                c["reco_mass"],
+                c["reco_W"],
+                c["sigma_epz"],
+                c["tagged"].astype(bool),
+                setting,
+                sel_mode,
+            )
+            sel = bins >= 0
+            G = float(np.sum(c["generated_sumw"]))
+            scale = 0.5 * float(lumi) * 1000.0 * float(rates_e[h]["cross_section_pb"])
+            m_sel = np.asarray(c["reco_mass"][sel], dtype=float)
+            w_sel = np.asarray(c["reco_W"][sel], dtype=float)
+            fw_sel = np.asarray(c["foam_weight"][sel], dtype=float)
+            wi = np.clip(np.searchsorted(we, w_sel, side="right") - 1, 0, len(we) - 2)
+            mi = np.clip(np.searchsorted(me, m_sel, side="right") - 1, 0, len(me) - 2)
+            h50, _ = np.histogram(m_sel, bins=edges_50, weights=fw_sel * r2d[wi, mi])
+            reweighted += (scale / G) * h50
+    else:
+        centers = 0.5 * (edges_50[:-1] + edges_50[1:])
+        m_ratios = np.array([float(b["pauli_over_epic_ratio"]) for b in sub["by_mass_reco_0p5GeV_bin"]])
+        m_centers = 0.5 * (me[:-1] + me[1:])
+        fac = np.interp(centers, m_centers, m_ratios)
+        reweighted = bh_50_nom * fac
+
+    nom_tot = float(bh_50_nom.sum())
+    rew_tot = float(reweighted.sum())
+    return reweighted, {
+        "regime_key": rkey,
+        "selection_key": skey,
+        "nominal_bh_total_8_12_GeV": nom_tot,
+        "pauli_reweighted_bh_total_8_12_GeV": rew_tot,
+        "effective_pauli_over_epic_ratio": (rew_tot / nom_tot) if nom_tot > 0 else 1.0,
     }
 
 
@@ -235,25 +391,33 @@ def _compute_q2_composition_and_pauli_audit(
     bh_candidates_dir: Path,
     benchmark: dict[str, Any],
 ) -> dict[str, Any] | None:
-    """Compute weighted reco_Q2 composition after actual selections and fold Pauli exchange slices."""
+    """Compute weighted reco_Q2 composition and evaluate detector-selected Pauli (W_reco, m_reco) exchange."""
     if not QED_VALIDATION_PATH.is_file():
         return None
     qed_ref = json.loads(QED_VALIDATION_PATH.read_text())
-    excl_slices = qed_ref["identical_electron_pauli_checks_fiducial"]["exclusive_q2_slices"]
+    pauli_sec = qed_ref["identical_electron_pauli_checks_fiducial"]
+    excl_slices = pauli_sec["exclusive_q2_slices"]
+    det_scan = pauli_sec.get("detector_selected_pauli_vs_w_and_mass", {})
     out: dict[str, Any] = {}
     for energy, setting, lumi_tag in (("9x275", "9x275-hiacc", 2.5), ("9x130", "9x130", 10.0)):
         npzs = {h: bh_candidates_dir / f"{setting}_{h}.npz" for h in ("hminus", "hplus")}
         if not all(p.is_file() for p in npzs.values()):
             return None
         cands = {h: load_bh_candidates(p) for h, p in npzs.items()}
+        rkey = "9x275_q2_lt_10_5bin" if energy == "9x275" else "9x130_q2_lt_10_3bin"
+        reg = det_scan.get(rkey)
         out[energy] = {}
         for sel_mode, sel_short, lumi in (
             ("proton-tagged", "tagged", lumi_tag),
             ("inclusive", "inclusive", 10.0),
         ):
             w_slices = np.zeros(4, dtype=float)
-            scat_det_hi = 0.0
+            tagger_scen1_hi = 0.0
+            central_scen2_hi = 0.0
             tot_hi = 0.0
+            pauli_det_tot = 0.0
+            skey_det = "proton_tagged" if sel_mode == "proton-tagged" else "inclusive"
+            sub_det = reg.get(skey_det) if reg else None
             for h in ("hminus", "hplus"):
                 c = cands[h]
                 bins = selection_bins(
@@ -269,7 +433,7 @@ def _compute_q2_composition_and_pauli_audit(
                 scale = 0.5 * float(lumi) * 1000.0 * float(benchmark["samples"][energy][h]["cross_section_pb"])
                 ev_w = np.asarray(c["foam_weight"][sel], dtype=float) * (scale / G)
                 q2 = np.asarray(c["reco_Q2"][sel], dtype=float)
-                se = np.asarray(c["reco_scat_eMinus_E"][sel], dtype=float)
+                s_eta = np.asarray(c["reco_scat_eMinus_eta"][sel], dtype=float)
                 m0 = np.isfinite(q2) & (q2 >= 0.0) & (q2 < 0.05)
                 m1 = np.isfinite(q2) & (q2 >= 0.05) & (q2 < 1.0)
                 m2 = np.isfinite(q2) & (q2 >= 1.0) & (q2 < 10.0)
@@ -280,7 +444,17 @@ def _compute_q2_composition_and_pauli_audit(
                 w_slices[3] += float(ev_w[m3].sum())
                 hi_mask = m2 | m3
                 tot_hi += float(ev_w[hi_mask].sum())
-                scat_det_hi += float(ev_w[hi_mask & np.isfinite(se) & (se > 0.0)].sum())
+                tagger_scen1_hi += float(ev_w[hi_mask & np.isfinite(s_eta) & (s_eta < -5.0)].sum())
+                central_scen2_hi += float(ev_w[hi_mask & np.isfinite(s_eta) & (np.abs(s_eta) <= 4.0)].sum())
+                if sub_det is not None and len(ev_w):
+                    we = np.asarray(reg["w_edges_GeV"], dtype=float)
+                    me = np.asarray(reg["mass_edges_0p5GeV"], dtype=float)
+                    r2d = np.asarray(sub_det["ratio_2d_w_by_mass_0p5GeV"], dtype=float)
+                    w_sel = np.asarray(c["reco_W"][sel], dtype=float)
+                    m_sel = np.asarray(c["reco_mass"][sel], dtype=float)
+                    wi = np.clip(np.searchsorted(we, w_sel, side="right") - 1, 0, len(we) - 2)
+                    mi = np.clip(np.searchsorted(me, m_sel, side="right") - 1, 0, len(me) - 2)
+                    pauli_det_tot += float(np.sum(ev_w * r2d[wi, mi]))
 
             w_tot = max(float(w_slices.sum()), 1e-30)
             frac_dict = {
@@ -289,8 +463,6 @@ def _compute_q2_composition_and_pauli_audit(
                 "q2_1p0_to_10p0": float(w_slices[2] / w_tot),
                 "q2_gt_10p0": float(w_slices[3] / w_tot),
             }
-            # Fold both: (1) full unordered central-electron upper bound across Q^2 < 10, and
-            # (2) Q^2 < 1 photoproduction core where backward scattered e- does not enter central assignment.
             folded_upper = fold_pauli_q2_composition(frac_dict, excl_slices, energy)
             core_weights = {
                 "q2_lt_0p05": frac_dict["q2_lt_0p05"],
@@ -299,22 +471,49 @@ def _compute_q2_composition_and_pauli_audit(
                 "q2_gt_10p0": 0.0,
             }
             folded_core_q2_lt_1 = fold_pauli_q2_composition(core_weights, excl_slices, energy)
+            det_eval = None
+            if sub_det is not None:
+                det_eval = {
+                    "regime_key": rkey,
+                    "benchmark_overall_ratio": sub_det["overall_8_to_12_GeV"]["pauli_over_epic_ratio"],
+                    "benchmark_overall_ratio_mc_se": sub_det["overall_8_to_12_GeV"]["ratio_mc_se"],
+                    "benchmark_quantum_interference_only_ratio": sub_det["overall_8_to_12_GeV"][
+                        "quantum_interference_only_ratio"
+                    ],
+                    "reconstructed_sample_2d_reweighted_events": float(pauli_det_tot),
+                    "reconstructed_sample_effective_pauli_ratio": float(pauli_det_tot / w_tot),
+                    "by_w_reco_bin": sub_det["by_w_reco_bin"],
+                }
             out[energy][sel_short] = {
                 "luminosity_invfb": lumi,
                 "total_expected_8_12_GeV": float(w_tot),
                 "weighted_reco_q2_fractions": frac_dict,
                 "fraction_reco_q2_lt_1_GeV2": float(frac_dict["q2_lt_0p05"] + frac_dict["q2_0p05_to_1p0"]),
-                "fraction_scattered_electron_detected_when_reco_q2_ge_1": (
-                    float(scat_det_hi / tot_hi) if tot_hi > 0 else 0.0
-                ),
-                "pauli_folded_q2_lt_1_core": folded_core_q2_lt_1,
-                "pauli_folded_unordered_upper_bound_all_q2": folded_upper,
+                "high_q2_scattered_electron_topology": {
+                    "note": (
+                        "Every accepted candidate requires a scattered-electron assignment by construction "
+                        "(Scenario 1 low-Q2 tagger vs Scenario 2 third central electron); suppression of "
+                        "identical-electron exchange is therefore evaluated explicitly through MinUpsilonDiff "
+                        "pair assignment and detector acceptance as a function of (W_reco, m_reco)."
+                    ),
+                    "scenario1_tagger_fraction_when_reco_q2_ge_1": (
+                        float(tagger_scen1_hi / tot_hi) if tot_hi > 0 else 0.0
+                    ),
+                    "scenario2_central_fraction_when_reco_q2_ge_1": (
+                        float(central_scen2_hi / tot_hi) if tot_hi > 0 else 0.0
+                    ),
+                },
+                "pauli_truth_folded_q2_lt_1_diagnostic": folded_core_q2_lt_1,
+                "pauli_truth_folded_unordered_all_q2_diagnostic": folded_upper,
+                "detector_selected_pauli_w_and_mass_evaluation": det_eval,
                 "modeling_note": (
-                    "1.0x is kept as the working benchmark: 84%-88% of selected BH events have reco_Q2 < 1 GeV^2 "
-                    "(where Pauli antisymmetrization shifts the rate by only +1.6% to +2.1%), while the remaining "
-                    "12%-16% have reco_Q2 in [1, 10) GeV^2 with a detected backward scattered electron; "
-                    "unordered truth folding sets an upper bound on unmodeled t-channel exchange, which is "
-                    "partially suppressed by experimental electron assignment and absorbed by floating N_bkg in sideband mass fits."
+                    "Evaluated through actual central/tagger electron acceptance and MinUpsilonDiff pair assignment, "
+                    "identical-electron exchange vanishes for Q^2_true <= 1 GeV^2 (ratio 1.000 +- 0.001 across all W "
+                    "because pT > 1.8 GeV requires Q^2_true > 3.24 GeV^2 to mis-pair the scattered electron), and for "
+                    "0 < Q^2_true <= 10 GeV^2 shifts the integrated rate by +2.4% to +4.7% concentrated in the highest "
+                    "W_reco bin (+15.5% tagged / +11.2% inclusive in 65-100 GeV at 9x275; +22.3% in 50-70 GeV at 9x130). "
+                    "The 2D (W_reco, m_reco) distortion is propagated directly into the mass-fit shape uncertainty and "
+                    "W_gp / differential closure stress tests."
                 ),
             }
     return out
@@ -611,6 +810,19 @@ def _compact_coarse_unfolded(coarse: dict[str, Any], factors: np.ndarray | None 
     }
 
 
+def _max_abs_pull_from_closure(cc: dict[str, Any] | None) -> float | None:
+    if not cc:
+        return None
+    if cc.get("max_abs_pull") is not None:
+        return float(cc["max_abs_pull"])
+    pulls = [
+        abs(float(x))
+        for x in (cc.get("bias_over_nominal_sampling_sd") or [])
+        if x is not None and np.isfinite(x)
+    ]
+    return max(pulls) if pulls else None
+
+
 def _compact_differential_case(entry: dict[str, Any]) -> dict[str, Any]:
     """Extract compact, deterministic, publication-complete records from a differential case."""
     if "inference" not in entry:
@@ -619,7 +831,7 @@ def _compact_differential_case(entry: dict[str, Any]) -> dict[str, Any]:
     edges = entry["selected_edges"]
     bkg = entry["background_summary"]
     inf = entry["inference"]
-    phys = copy.deepcopy(entry["physics_summary"]) if "copy" in globals() else json.loads(json.dumps(entry["physics_summary"]))
+    phys = json.loads(json.dumps(entry["physics_summary"]))
     scaling = entry["cross_section_scaling"]
     factors = np.asarray(scaling.get("factors", []), dtype=float)
     coarse = inf.get("coarse", {})
@@ -628,6 +840,14 @@ def _compact_differential_case(entry: dict[str, Any]) -> dict[str, Any]:
         if coarse.get("reference_truth") is not None
         else coarse.get("truth_expected")
     )
+
+    bh_norm_stress = []
+    for item in entry.get("bh_normalization_stress", []):
+        rec = dict(item)
+        cc_b = rec.get("coarse_closure") or {}
+        rec["max_abs_pull"] = _max_abs_pull_from_closure(cc_b)
+        rec["bias_over_nominal_sampling_sd"] = cc_b.get("bias_over_nominal_sampling_sd")
+        bh_norm_stress.append(rec)
 
     out: dict[str, Any] = {
         "state": entry["state"],
@@ -643,11 +863,53 @@ def _compact_differential_case(entry: dict[str, Any]) -> dict[str, Any]:
         "background_summary": bkg,
         "cross_section_scaling": scaling,
         "physics_summary": phys,
-        "bh_normalization_stress": entry["bh_normalization_stress"],
+        "bh_normalization_stress": bh_norm_stress,
     }
+    if "pauli_detector_exchange_stress" in entry:
+        out["pauli_detector_exchange_stress"] = entry["pauli_detector_exchange_stress"]
+
     if obs in ("pt2", "abs_t_via_pt2"):
         sl = inf.get("slope", {})
-        cov = inf.get("coverage_summary", {})
+        slope_toys = inf.get("slope_toys") or []
+        ref_b = sl.get("b")
+        ref_toy: dict[str, Any] = {}
+        if slope_toys:
+            if ref_b is not None:
+                ref_toy = min(
+                    slope_toys,
+                    key=lambda t: abs(float(t.get("input_b", 0.0)) - float(ref_b)),
+                )
+            else:
+                ref_toy = slope_toys[0]
+        cov_summary: dict[str, Any] = {}
+        if slope_toys:
+            covs = [float(t["coverage"]) for t in slope_toys if t.get("coverage") is not None]
+            cov_summary = {
+                "n_injected_slopes": len(slope_toys),
+                "min_coverage": min(covs) if covs else None,
+                "max_coverage": max(covs) if covs else None,
+                "reference_input_b": ref_toy.get("input_b"),
+                "reference_coverage": ref_toy.get("coverage"),
+                "reference_coverage_mc_se": ref_toy.get("coverage_mc_se"),
+                "all_pass": all(t.get("status") == "PASS_CONDITIONAL" for t in slope_toys),
+                "per_injected_slope": [
+                    {
+                        "input_b": t.get("input_b"),
+                        "n_toys": t.get("n_toys"),
+                        "successful_toys": t.get("successful_toys"),
+                        "coverage": t.get("coverage"),
+                        "coverage_mc_se": t.get("coverage_mc_se"),
+                        "mean_b": t.get("mean_b"),
+                        "sampling_sd": t.get("sampling_sd"),
+                        "bias": t.get("bias"),
+                        "bias_over_sd": t.get("bias_over_sd"),
+                        "boundary_fraction": t.get("boundary_fraction"),
+                        "failed_fraction": t.get("failed_fraction"),
+                        "status": t.get("status"),
+                    }
+                    for t in slope_toys
+                ],
+            }
         amp_pb = phys.get("amplitude_pb_per_GeV2")
         b_val = phys.get("b_slope_GeVminus2")
         fit_bins = []
@@ -684,12 +946,26 @@ def _compact_differential_case(entry: dict[str, Any]) -> dict[str, Any]:
             "amplitude_counts": sl.get("amplitude"),
             "deviance": sl.get("deviance"),
             "ndof": sl.get("ndof"),
-            "toy_bias": sl.get("toy_bias"),
-            "toy_sd": sl.get("toy_sd"),
-            "standardized_bias": sl.get("standardized_bias"),
-            "boundary_fraction": sl.get("boundary_fraction"),
-            "failure_fraction": sl.get("failure_fraction"),
-            "coverage_summary": cov,
+            "toy_bias": sl.get("toy_bias") if sl.get("toy_bias") is not None else ref_toy.get("bias"),
+            "toy_sd": sl.get("toy_sd") if sl.get("toy_sd") is not None else ref_toy.get("sampling_sd"),
+            "standardized_bias": (
+                sl.get("standardized_bias")
+                if sl.get("standardized_bias") is not None
+                else ref_toy.get("bias_over_sd")
+            ),
+            "boundary_fraction": (
+                sl.get("boundary_fraction")
+                if sl.get("boundary_fraction") is not None
+                else ref_toy.get("boundary_fraction")
+            ),
+            "failure_fraction": (
+                sl.get("failure_fraction")
+                if sl.get("failure_fraction") is not None
+                else ref_toy.get("failed_fraction")
+            ),
+            "coverage_summary": cov_summary if cov_summary else (inf.get("coverage_summary") or {}),
+            "response_mc": inf.get("response_mc"),
+            "model_adequacy": inf.get("model_adequacy"),
             "coarse_unfolded": _compact_coarse_unfolded(coarse, factors),
             "fit_bins_pb_per_GeV2": fit_bins,
         }
@@ -716,7 +992,10 @@ def _compact_differential_case(entry: dict[str, Any]) -> dict[str, Any]:
                     if (st.get("fit", {}).get("b") is not None and sl.get("b") is not None)
                     else None
                 ),
-                "max_abs_pull": st.get("coarse_closure", {}).get("max_abs_pull"),
+                "max_abs_pull": _max_abs_pull_from_closure(st.get("coarse_closure")),
+                "bias_over_nominal_sampling_sd": (st.get("coarse_closure") or {}).get(
+                    "bias_over_nominal_sampling_sd"
+                ),
             }
             for st in entry.get("stress_tests", [])
         ]
@@ -741,11 +1020,37 @@ def _compact_differential_case(entry: dict[str, Any]) -> dict[str, Any]:
                 "applicability": st.get("applicability", "APPLICABLE"),
                 "stage_status": st.get("stage_status"),
                 "closure_passes": st.get("closure_passes"),
-                "max_abs_pull": st.get("coarse_closure", {}).get("max_abs_pull"),
+                "max_abs_pull": _max_abs_pull_from_closure(st.get("coarse_closure")),
+                "bias_over_nominal_sampling_sd": (st.get("coarse_closure") or {}).get(
+                    "bias_over_nominal_sampling_sd"
+                ),
             }
             for st in entry.get("stress_tests", [])
         ]
     return out
+
+
+def _diff_imported_code_sha256() -> dict[str, str]:
+    """Hash run_full_yee_with_bh.py, differential_bh.py, and all imported analysis/reoptimization modules."""
+    code_paths = [
+        Path(__file__).resolve(),
+        DIFF_CODE_PATH,
+        REPO / "analysis/scripts/background/project_bh.py",
+        REPO / "analysis/scripts/proton_selection.py",
+        REPO / "plotting/upsilon_esr/differential.py",
+        *sorted((REPO / "analysis/scripts/reoptimization").glob("*.py")),
+    ]
+    hashes: dict[str, str] = {}
+    for p in code_paths:
+        if p.is_file():
+            try:
+                key = str(p.resolve().relative_to(REPO.resolve()))
+            except ValueError:
+                key = p.name
+            hashes[key] = _sha256(p)
+    if QED_VALIDATION_PATH.is_file():
+        hashes["analysis/data/bh_pilot/qed_literature_validation.json"] = _sha256(QED_VALIDATION_PATH)
+    return hashes
 
 
 def _diff_cache_fingerprint(
@@ -761,12 +1066,12 @@ def _diff_cache_fingerprint(
     bh_npz_paths_e: dict[str, Path],
     rates_e: dict[str, Any],
 ) -> str | None:
-    """Compute strict SHA-256 fingerprint over inputs, config, code, seed, observables, and toy count."""
+    """Compute strict SHA-256 fingerprint over inputs, config, imported code, seed, observables, and toy count."""
     for p in [*sig_roots_e.values(), *bh_npz_paths_e.values()]:
         if not Path(p).is_file():
             return None
     manifest = {
-        "schema_version": 2,
+        "schema_version": 3,
         "run_key": str(run_key),
         "energy": str(energy),
         "target_lumi_invfb": float(lumi),
@@ -779,10 +1084,7 @@ def _diff_cache_fingerprint(
         "seed": base_cfg.get("seed"),
         "normalized_config": base_cfg,
         "rates": rates_e,
-        "code_sha256": {
-            "run_full_yee_with_bh.py": _sha256(Path(__file__).resolve()),
-            "differential_bh.py": _sha256(DIFF_CODE_PATH),
-        },
+        "code_sha256": _diff_imported_code_sha256(),
         "signal_inputs_sha256": {
             str(k): _sha256(Path(v)) for k, v in sorted(sig_roots_e.items())
         },
@@ -1129,6 +1431,40 @@ def run_all(
                 if mass_toys > 0
                 else None
             )
+            n_ms_splits = 10 if energy == "9x275" else 5
+            n_ms_toys = 50
+            random_splits = (
+                _independent_random_half_splits_50mev(
+                    tpl_paths,
+                    bh_npz_paths[energy],
+                    benchmark["samples"][energy],
+                    lumi,
+                    setting,
+                    selection,
+                    n_splits=n_ms_splits,
+                    seed=20261214 + int(round(10 * lumi)) + (100 if sel_short == "inclusive" else 0),
+                )
+                if (mass_toys >= 400 and results_dir.name == "bh_yee_fiducial")
+                else None
+            )
+            pauli_mass_rew = _pauli_detector_reweighted_50mev_bh(
+                bh_50_nom,
+                edges_50,
+                bh_npz_paths[energy],
+                benchmark["samples"][energy],
+                lumi,
+                energy,
+                setting,
+                selection,
+            )
+
+            dscb_frac_810_1200 = {}
+            for s in STATES:
+                sh_arr = np.array(
+                    [calibrations[s]["parameters"][n]["value"] for n in SHAPE_NAMES], dtype=float
+                )
+                p_full = mass_probabilities(edges_50, sh_arr)
+                dscb_frac_810_1200[s] = float(np.sum(p_full[2:]))
 
             sig_only = _signal_only_fit_and_intervals(edges_50, sig_means, calibrations, lumi)
 
@@ -1151,17 +1487,132 @@ def run_all(
                         bh_mc_variance=bh_var_scaled,
                         bh_mc_covariance=bh_cov_scaled,
                     )
+
+                # Edge-excised [8.10, 12.00] GeV fit removing EpIC M_truth >= 8.00 GeV cutoff depletion bins
+                fit_810 = fit_and_profile_mass_bh(
+                    edges_50[2:],
+                    {s: sig_means[s][2:] for s in STATES},
+                    calibrations,
+                    bh_scaled[2:],
+                    luminosity_invfb=lumi,
+                    background_model="exp_quadratic",
+                    float_common_shape=True,
+                    profile_intervals=False,
+                    bh_mc_variance=bh_var_scaled[2:],
+                    bh_mc_covariance=bh_cov_scaled[2:, 2:],
+                )
+                mapped_810_yields = {
+                    s: float(
+                        fit_810["fit_summary"]["states"][s]["fitted_yield"]
+                        / max(dscb_frac_810_1200[s], 1e-12)
+                    )
+                    for s in STATES
+                }
+
+                # Detector-selected Pauli (W_reco, m_reco) mass-shape reweighted fit
+                pauli_fit_yields = None
+                pauli_meta = None
+                if pauli_mass_rew is not None:
+                    bh_pauli_50, pauli_meta = pauli_mass_rew
+                    fit_pauli = fit_and_profile_mass_bh(
+                        edges_50,
+                        sig_means,
+                        calibrations,
+                        bh_pauli_50 * bh_scale,
+                        luminosity_invfb=lumi,
+                        background_model="exp_quadratic",
+                        float_common_shape=True,
+                        profile_intervals=False,
+                        bh_mc_variance=bh_var_scaled,
+                    )
+                    pauli_fit_yields = {
+                        s: float(fit_pauli["fit_summary"]["states"][s]["fitted_yield"])
+                        for s in STATES
+                    }
+
+                nom_yields = {
+                    s: float(models_out["exp_quadratic"]["fit_summary"]["states"][s]["fitted_yield"])
+                    for s in STATES
+                }
+                shape_shifts_by_state: dict[str, dict[str, float]] = {}
+                shape_sigma_by_state: dict[str, float] = {}
+                for s in STATES:
+                    shifts_s = {
+                        "edge_excised_8p10_12p00_exp_quadratic": mapped_810_yields[s] - nom_yields[s],
+                        "exp_cubic": float(
+                            models_out["exp_cubic"]["fit_summary"]["states"][s]["fitted_yield"]
+                        )
+                        - nom_yields[s],
+                        "mc_template": float(
+                            models_out["mc_template"]["fit_summary"]["states"][s]["fitted_yield"]
+                        )
+                        - nom_yields[s],
+                    }
+                    if pauli_fit_yields is not None:
+                        shifts_s["pauli_detector_mass_shape"] = pauli_fit_yields[s] - nom_yields[s]
+                    shape_shifts_by_state[s] = shifts_s
+                    shape_sigma_by_state[s] = float(max(abs(v) for v in shifts_s.values()))
+
+                intervals_with_shape = propagate_shape_uncertainty_to_intervals(
+                    models_out["exp_quadratic"]["intervals"],
+                    shape_sigma_by_state,
+                    shape_shifts_by_state,
+                )
+
+                b0 = float(bh_scaled[0])
+                b1 = float(bh_scaled[1])
+                e0 = float(np.sqrt(max(bh_var_scaled[0], 1e-30)))
+                e1 = float(np.sqrt(max(bh_var_scaled[1], 1e-30)))
+                shape_audit = {
+                    "lower_boundary_generator_cutoff_diagnostic": {
+                        "bin_8p00_8p05_bh_events": b0,
+                        "bin_8p00_8p05_mc_error": e0,
+                        "bin_8p05_8p10_bh_events": b1,
+                        "bin_8p05_8p10_mc_error": e1,
+                        "bin0_to_bin1_ratio": (b0 / b1) if b1 > 0 else None,
+                        "deviance_full_8p00_12p00": float(
+                            models_out["exp_quadratic"]["fit_summary"]["poisson_deviance"]
+                        ),
+                        "deviance_excised_8p10_12p00": float(
+                            fit_810["fit_summary"]["poisson_deviance"]
+                        ),
+                        "mapped_yields_from_8p10_12p00_fit": mapped_810_yields,
+                        "true_signal_yields_8p00_12p00": {
+                            s: float(sig_means[s].sum()) for s in STATES
+                        },
+                        "root_cause_note": (
+                            "EpIC v1.1.8 generates BH only for M_truth >= 8.00 GeV (Q'^2 >= 64 GeV^2); "
+                            "detector bremsstrahlung/resolution migrates events out of [8.00, 8.05) GeV "
+                            "below 8.00 GeV without upward feed-in from M_truth < 8.00 GeV, pulling "
+                            "quadratic curvature b2 negative on [8.00, 12.00] GeV. Excising [8.00, 8.10) GeV "
+                            "recovers the injected 1S yield within < 1%."
+                        ),
+                    },
+                    "pauli_detector_mass_shape_check": (
+                        {
+                            **pauli_meta,
+                            "fitted_yields_exp_quadratic_on_pauli_reweighted_bh": pauli_fit_yields,
+                        }
+                        if (pauli_meta is not None and pauli_fit_yields is not None)
+                        else None
+                    ),
+                    "background_shape_sigma_envelope_by_state": shape_sigma_by_state,
+                    "shape_shifts_vs_primary_by_state": shape_shifts_by_state,
+                }
+
                 run_toys_here = (bh_scale == 1.0) or (
                     scen_key in ("9x275_tagged_L2p5", "9x130_tagged_L1")
                 )
                 toys_out = None
                 alt_toys_out = None
+                multisplit_audit = None
                 if run_toys_here and mass_toys > 0:
                     bh_smooth_truth = np.asarray(
                         models_out["exp_quadratic"]["fitted_components"]["background"],
                         dtype=float,
                     )
                     base_seed = 20261211 + int(round(10 * lumi)) + (0 if bh_scale == 1.0 else 500)
+                    extra_sig = shape_sigma_by_state if bh_scale == 1.0 else None
                     toy_tasks: list[dict[str, Any]] = [
                         {
                             "key": "primary",
@@ -1176,6 +1627,7 @@ def run_all(
                                 "seed": base_seed,
                                 "bh_mc_variance": bh_var_scaled,
                                 "fit_mc_bh_template": bh_scaled,
+                                "extra_yield_sigma": extra_sig,
                             },
                         }
                     ]
@@ -1200,6 +1652,7 @@ def run_all(
                                         "seed": base_seed + 1000,
                                         "bh_mc_variance": bh_var_scaled,
                                         "fit_mc_bh_template": bh_scaled,
+                                        "extra_yield_sigma": extra_sig,
                                     },
                                 },
                                 {
@@ -1215,6 +1668,7 @@ def run_all(
                                         "seed": base_seed + 2000,
                                         "bh_mc_variance": bh_var_scaled,
                                         "fit_mc_bh_template": bh_scaled,
+                                        "extra_yield_sigma": extra_sig,
                                     },
                                 },
                             ]
@@ -1237,6 +1691,7 @@ def run_all(
                                             "seed": base_seed + 3000,
                                             "bh_mc_variance": var_odd * (bh_scale ** 2),
                                             "fit_mc_bh_template": bh_odd * bh_scale,
+                                            "extra_yield_sigma": extra_sig,
                                         },
                                     },
                                     {
@@ -1252,15 +1707,57 @@ def run_all(
                                             "seed": base_seed + 4000,
                                             "bh_mc_variance": var_even * (bh_scale ** 2),
                                             "fit_mc_bh_template": bh_even * bh_scale,
+                                            "extra_yield_sigma": extra_sig,
                                         },
                                     },
                                 ]
                             )
+                        if random_splits is not None:
+                            for sp_i, sp_pair in enumerate(random_splits):
+                                bh_a, var_a = sp_pair["A"]
+                                bh_b, var_b = sp_pair["B"]
+                                toy_tasks.extend(
+                                    [
+                                        {
+                                            "key": f"__ms_{sp_i}_A_gen_B_cal",
+                                            "kwargs": {
+                                                "edges": edges_50,
+                                                "signal_means": sig_means,
+                                                "calibrations": calibrations,
+                                                "bh_expected": bh_a,
+                                                "background_model": "exp_quadratic",
+                                                "float_common_shape": True,
+                                                "n_toys": n_ms_toys,
+                                                "seed": base_seed + 10000 + 20 * sp_i,
+                                                "bh_mc_variance": var_b,
+                                                "fit_mc_bh_template": bh_b,
+                                                "extra_yield_sigma": extra_sig,
+                                            },
+                                        },
+                                        {
+                                            "key": f"__ms_{sp_i}_B_gen_A_cal",
+                                            "kwargs": {
+                                                "edges": edges_50,
+                                                "signal_means": sig_means,
+                                                "calibrations": calibrations,
+                                                "bh_expected": bh_b,
+                                                "background_model": "exp_quadratic",
+                                                "float_common_shape": True,
+                                                "n_toys": n_ms_toys,
+                                                "seed": base_seed + 10001 + 20 * sp_i,
+                                                "bh_mc_variance": var_a,
+                                                "fit_mc_bh_template": bh_a,
+                                                "extra_yield_sigma": extra_sig,
+                                            },
+                                        },
+                                    ]
+                                )
 
-                    if diff_workers > 1 and len(toy_tasks) > 1:
+                    n_pool = max(int(diff_workers), min(os.cpu_count() or 2, 8))
+                    if n_pool > 1 and len(toy_tasks) > 1:
                         ctx = multiprocessing.get_context("fork" if sys.platform.startswith("linux") else "spawn")
                         with concurrent.futures.ProcessPoolExecutor(
-                            max_workers=min(int(diff_workers), len(toy_tasks)), mp_context=ctx
+                            max_workers=min(n_pool, len(toy_tasks)), mp_context=ctx
                         ) as ex:
                             toy_map = dict(ex.map(_run_mass_toy_job, toy_tasks))
                     else:
@@ -1268,7 +1765,69 @@ def run_all(
 
                     toys_out = toy_map["primary"]
                     if bh_scale == 1.0:
-                        alt_toys_out = {k: v for k, v in toy_map.items() if k != "primary"}
+                        alt_toys_out = {
+                            k: v for k, v in toy_map.items() if k != "primary" and not k.startswith("__ms_")
+                        }
+                        ms_items = sorted(
+                            ((k, v) for k, v in toy_map.items() if k.startswith("__ms_")),
+                            key=lambda kv: kv[0],
+                        )
+                        if ms_items:
+                            ms_states: dict[str, Any] = {}
+                            for s in STATES:
+                                stat_covs = [
+                                    float(v["states"][s]["profile_coverage"]) for _, v in ms_items
+                                ]
+                                prop_covs = [
+                                    float(v["states"][s]["shape_propagated_coverage"])
+                                    for _, v in ms_items
+                                ]
+                                biases = [
+                                    float(v["states"][s]["bias"])
+                                    for _, v in ms_items
+                                    if v["states"][s]["bias"] is not None
+                                ]
+                                means = [
+                                    float(v["states"][s]["toy_mean"])
+                                    for _, v in ms_items
+                                    if v["states"][s]["toy_mean"] is not None
+                                ]
+                                ms_states[s] = {
+                                    "true_yield": float(sig_means[s].sum()),
+                                    "mean_bias_across_directions": (
+                                        float(np.mean(biases)) if biases else None
+                                    ),
+                                    "sd_of_direction_means": (
+                                        float(np.std(means, ddof=1)) if len(means) > 1 else 0.0
+                                    ),
+                                    "unconditional_mean_stat_coverage": float(np.mean(stat_covs)),
+                                    "median_direction_stat_coverage": float(np.median(stat_covs)),
+                                    "min_direction_stat_coverage": float(np.min(stat_covs)),
+                                    "max_direction_stat_coverage": float(np.max(stat_covs)),
+                                    "per_direction_stat_coverages": [round(x, 4) for x in stat_covs],
+                                    "unconditional_mean_shape_propagated_coverage": float(
+                                        np.mean(prop_covs)
+                                    ),
+                                    "median_direction_shape_propagated_coverage": float(
+                                        np.median(prop_covs)
+                                    ),
+                                    "min_direction_shape_propagated_coverage": float(
+                                        np.min(prop_covs)
+                                    ),
+                                    "max_direction_shape_propagated_coverage": float(
+                                        np.max(prop_covs)
+                                    ),
+                                    "per_direction_shape_propagated_coverages": [
+                                        round(x, 4) for x in prop_covs
+                                    ],
+                                }
+                            multisplit_audit = {
+                                "n_independent_random_splits": len(ms_items) // 2,
+                                "n_directions": len(ms_items),
+                                "toys_per_direction": n_ms_toys,
+                                "total_toys": n_ms_toys * len(ms_items),
+                                "states": ms_states,
+                            }
 
                 scale_entry: dict[str, Any] = {
                     "bh_scale": bh_scale,
@@ -1276,10 +1835,14 @@ def run_all(
                     "bh_mc_error_50MeV": (bh_mc_err_50 * bh_scale).tolist(),
                     "bh_expected_total": float(bh_scaled.sum()),
                     "models": models_out,
+                    "intervals_with_background_shape_uncertainty": intervals_with_shape,
+                    "background_shape_and_cutoff_systematics": shape_audit,
                     "exp_quadratic_toys": toys_out,
                 }
                 if alt_toys_out is not None:
                     scale_entry["alternate_model_and_disjoint_template_toys"] = alt_toys_out
+                if multisplit_audit is not None:
+                    scale_entry["independent_multisplit_coverage_audit"] = multisplit_audit
                 by_scale[scale_tag] = scale_entry
 
             cal_shapes = {

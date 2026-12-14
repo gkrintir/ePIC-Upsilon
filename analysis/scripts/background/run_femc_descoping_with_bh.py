@@ -32,6 +32,7 @@ from __future__ import annotations
 import argparse
 import concurrent.futures
 import csv
+import hashlib
 import json
 import math
 import multiprocessing
@@ -80,9 +81,11 @@ from render_signal_bh_figures import _dense_mass_curves
 from run_full_yee_with_bh import (
     BENCHMARK_PATH,
     PAPER_DIFF_AUDIT,
+    QED_VALIDATION_PATH,
     REOPT_9X130_CFG,
     REOPT_9X275_CFG,
     _execute_one_diff_run,
+    _sha256,
     run_all as run_yee_stages,
 )
 from upsilon_esr.common import draw_intervals, set_style
@@ -974,9 +977,21 @@ def _extract_scenario_metrics(
                 "b_err_low": phys.get("b_err_low"),
                 "b_err_high": phys.get("b_err_high"),
                 "amplitude_pb_per_GeV2": phys.get("amplitude_pb_per_GeV2"),
-                "signal_reco_in_fit": bkg.get("signal_reco_in_fit"),
-                "bh_reco_in_fit": bkg.get("bh_reco_in_fit"),
-                "cross_state_reco_in_fit": bkg.get("cross_state_reco_in_fit"),
+                "signal_reco_in_fit": (
+                    bkg.get("signal_in_fit_total")
+                    if bkg.get("signal_in_fit_total") is not None
+                    else bkg.get("signal_reco_in_fit")
+                ),
+                "bh_reco_in_fit": (
+                    bkg.get("bh_in_fit_total")
+                    if bkg.get("bh_in_fit_total") is not None
+                    else bkg.get("bh_reco_in_fit")
+                ),
+                "cross_state_reco_in_fit": (
+                    bkg.get("cross_state_in_fit_total")
+                    if bkg.get("cross_state_in_fit_total") is not None
+                    else bkg.get("cross_state_reco_in_fit")
+                ),
                 "delta_b_bh_minus_5pct": stress_by_fac.get(0.95),
                 "delta_b_bh_plus_5pct": stress_by_fac.get(1.05),
                 "delta_b_bh_minus_10pct": stress_by_fac.get(0.90),
@@ -1447,6 +1462,100 @@ def render_femc_descoping_figure(
     return {"output": str(output_path)}
 
 
+def _femc_yee_stages_fingerprint(vdir: Path, stages: tuple[str, ...], mass_toys: int) -> str | None:
+    """Compute SHA-256 fingerprint over code, configs, BH templates/candidates, and workspace inputs."""
+    code_files = [
+        Path(__file__).resolve(),
+        REPO / "analysis/scripts/background/run_full_yee_with_bh.py",
+        REPO / "analysis/scripts/background/mass_fit_bh.py",
+        REPO / "analysis/scripts/background/two_energy_bh.py",
+        REPO / "analysis/scripts/background/project_bh.py",
+        REPO / "analysis/scripts/background/w_bh.py",
+        REPO / "analysis/scripts/background/verify_bh_qed_benchmark.py",
+        BENCHMARK_PATH,
+    ]
+    if QED_VALIDATION_PATH.is_file():
+        code_files.append(QED_VALIDATION_PATH)
+    code_hashes: dict[str, str] = {}
+    for p in code_files:
+        if not p.is_file():
+            return None
+        try:
+            rel = str(p.resolve().relative_to(REPO.resolve()))
+        except ValueError:
+            rel = p.name
+        code_hashes[rel] = _sha256(p)
+
+    tpl_dir = vdir / "bh_templates"
+    cand_dir = vdir / "bh_candidates"
+    ws_dir = vdir / "workspaces"
+    if not (tpl_dir.is_dir() and cand_dir.is_dir() and ws_dir.is_dir()):
+        return None
+    tpl_hashes = {p.name: _sha256(p) for p in sorted(tpl_dir.glob("*.json"))}
+    cand_hashes = {p.name: _sha256(p) for p in sorted(cand_dir.glob("*.npz"))}
+    ws_hashes: dict[str, str] = {}
+    for pat in ("**/mass_bins.csv", "**/mass_fit.json", "**/*_normalized.root"):
+        for p in sorted(ws_dir.glob(pat)):
+            if p.is_file():
+                ws_hashes[str(p.relative_to(ws_dir))] = _sha256(p)
+    if not tpl_hashes or not cand_hashes or not ws_hashes:
+        return None
+    manifest = {
+        "schema_version": 2,
+        "stages": list(stages),
+        "mass_toys": int(mass_toys),
+        "code_sha256": code_hashes,
+        "bh_templates_sha256": tpl_hashes,
+        "bh_candidates_sha256": cand_hashes,
+        "workspace_inputs_sha256": ws_hashes,
+    }
+    blob = json.dumps(manifest, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
+    return hashlib.sha256(blob).hexdigest()
+
+
+def _femc_yee_cache_valid(
+    vdir: Path,
+    rdir: Path,
+    stages: tuple[str, ...],
+    mass_toys: int,
+    *,
+    required_outputs: tuple[str, ...],
+) -> tuple[bool, str | None]:
+    fp = _femc_yee_stages_fingerprint(vdir, stages, mass_toys)
+    if fp is None:
+        return False, None
+    if not all((rdir / name).is_file() for name in required_outputs):
+        return False, fp
+    meta_p = rdir / ".yee_stages_fingerprint.json"
+    if not meta_p.is_file():
+        return False, fp
+    try:
+        saved = json.loads(meta_p.read_text())
+    except Exception:
+        return False, fp
+    return bool(saved.get("fingerprint") == fp), fp
+
+
+def _write_femc_yee_cache_fingerprint(
+    rdir: Path, fp: str | None, stages: tuple[str, ...], mass_toys: int
+) -> None:
+    if fp is None:
+        return
+    rdir.mkdir(parents=True, exist_ok=True)
+    (rdir / ".yee_stages_fingerprint.json").write_text(
+        json.dumps(
+            {
+                "fingerprint": fp,
+                "stages": list(stages),
+                "mass_toys": int(mass_toys),
+            },
+            indent=2,
+            allow_nan=False,
+        )
+        + "\n"
+    )
+
+
 def run_femc_study(
     *,
     offline_dir: Path,
@@ -1490,11 +1599,19 @@ def run_femc_study(
         vdir = offline_dir / vkey
         rdir = vdir / "yee_results"
         wdir = vdir / "yee_work"
-        if force_recompute or not (
-            (rdir / "bh_continuum_summary.json").is_file()
-            and (rdir / "mass_fits_with_bh.json").is_file()
-            and (rdir / "two_energy_inclusive_bh.json").is_file()
-        ):
+        fid_stages = ("projections", "mass", "two-energy")
+        cache_ok, fp_fid = _femc_yee_cache_valid(
+            vdir,
+            rdir,
+            fid_stages,
+            mass_toys,
+            required_outputs=(
+                "bh_continuum_summary.json",
+                "mass_fits_with_bh.json",
+                "two_energy_inclusive_bh.json",
+            ),
+        )
+        if force_recompute or not cache_ok:
             print(f"  - Running fiducial Signal+BH mass & two-energy for {vkey}...", flush=True)
             run_yee_stages(
                 tagged_ws=vdir / "workspaces/tagged",
@@ -1504,9 +1621,10 @@ def run_femc_study(
                 results_dir=rdir,
                 work_out_dir=wdir,
                 mass_toys=mass_toys,
-                stages=("projections", "mass", "two-energy"),
+                stages=fid_stages,
                 allow_modified_signal=True,
             )
+            _write_femc_yee_cache_fingerprint(rdir, fp_fid, fid_stages, mass_toys)
         print(f"  - Running fiducial Signal+BH primary differential runs for {vkey}...", flush=True)
         diff_payload = _run_primary_differential_subset(
             vdir, rdir, wdir, n_toys=diff_toys, workers=workers
@@ -1534,10 +1652,18 @@ def run_femc_study(
         vdir = offline_dir / vkey
         rdir = vdir / "yee_results"
         wdir = vdir / "yee_work"
-        if force_recompute or not (
-            (rdir / "bh_continuum_summary.json").is_file()
-            and (rdir / "mass_fits_with_bh.json").is_file()
-        ):
+        unf_stages = ("projections", "mass")
+        cache_ok_u, fp_unf = _femc_yee_cache_valid(
+            vdir,
+            rdir,
+            unf_stages,
+            0,
+            required_outputs=(
+                "bh_continuum_summary.json",
+                "mass_fits_with_bh.json",
+            ),
+        )
+        if force_recompute or not cache_ok_u:
             print(f"  - Running unfiltered Signal+BH mass fits for {vkey}...", flush=True)
             run_yee_stages(
                 tagged_ws=vdir / "workspaces/tagged",
@@ -1547,9 +1673,10 @@ def run_femc_study(
                 results_dir=rdir,
                 work_out_dir=wdir,
                 mass_toys=0,
-                stages=("projections", "mass"),
+                stages=unf_stages,
                 allow_modified_signal=True,
             )
+            _write_femc_yee_cache_fingerprint(rdir, fp_unf, unf_stages, 0)
         unfiltered_bh_by_scen[scen] = json.loads((rdir / "bh_continuum_summary.json").read_text())
         unfiltered_mass_by_scen[scen] = json.loads((rdir / "mass_fits_with_bh.json").read_text())
 
@@ -1600,11 +1727,13 @@ def run_femc_study(
                 "favors BH background over signal (R_{B/S} > 1): without offline daughter-fiducial "
                 "cuts, Remove outer has R_{B/S} = 1.05–1.08 across all working points (inflating "
                 "effective luminosity loss to 13%–17% vs 9%–11% signal loss); even with offline "
-                "daughter-fiducial cuts, forward rapidity y_Upsilon >= 0.8 and near-threshold "
-                "20 <= W_gp < 45 GeV exhibit R_{B/S} = 1.05–1.09 under Remove outer (19%–23% "
-                "effective luminosity loss) and R_{B/S} = 1.00–1.04 at y_Upsilon >= 1.4 under "
-                "Half-plane (54%–59% effective luminosity loss), whereas Remove inner wipes out "
-                "76%–100% of forward high-x_V signal and fails 9x275 +-3sigma p_T^2 slope validation."
+                "daughter-fiducial cuts, forward rapidity y_Upsilon >= 0.8 at both energies and "
+                "9x275 near-threshold 20 <= W_gp < 45 GeV exhibit R_{B/S} = 1.07–1.09 under Remove "
+                "outer (18.9%–21.9% effective luminosity loss, whereas 9x130 20 <= W_gp < 45 GeV "
+                "remains milder at 13.9% tagged / 13.2% inclusive) and R_{B/S} = 1.00–1.04 at "
+                "y_Upsilon >= 1.4 under Half-plane (55%–59% effective luminosity loss), whereas "
+                "Remove inner wipes out 76%–100% of forward high-x_V signal and fails 9x275 +-3sigma "
+                "p_T^2 slope validation."
             ),
         },
         "fiducial": {

@@ -141,3 +141,73 @@ def test_poisson_toys_execute_and_report_coverage():
     assert toys["successful_toys"] == 30
     assert toys["failed_fraction"] == 0.0
     assert 0.4 <= toys["states"]["1S"]["profile_coverage"] <= 0.95
+
+
+def test_exp_cubic_shape_propagation_and_strict_profile_failure_rejection(monkeypatch):
+    from analysis.scripts.background.mass_fit_bh import (
+        JointMassBHModel,
+        propagate_shape_uncertainty_to_intervals,
+    )
+
+    edges = np.linspace(8.0, 12.0, 81)
+    calibrations, raw_shapes = _synthetic_calibrations()
+    signal_means = {
+        s: y * mass_probabilities(edges, np.array(raw_shapes[s], dtype=float))
+        for s, y in (("1S", 95.0), ("2S", 22.0), ("3S", 16.0))
+    }
+    bh_cubic = 1500.0 * continuum_probabilities(edges, "exp_cubic", np.array([-0.80, -0.11, 0.09]))
+    res_cub = fit_and_profile_mass_bh(
+        edges,
+        signal_means,
+        calibrations,
+        bh_cubic,
+        luminosity_invfb=2.5,
+        background_model="exp_cubic",
+        profile_intervals=True,
+    )
+    assert res_cub["fit_summary"]["converged"]
+    assert res_cub["fit_summary"]["poisson_deviance"] < 1e-8
+    assert res_cub["fit_summary"]["states"]["1S"]["fitted_yield"] == pytest.approx(95.0, rel=1e-4)
+
+    prop = propagate_shape_uncertainty_to_intervals(
+        res_cub["intervals"], {"1S": 12.0, "2S": 4.0, "3S": 3.0}
+    )
+    assert prop is not None
+    s1 = prop["states"]["1S"]
+    assert s1["total_error_high"] == pytest.approx(
+        float(np.hypot(s1["stat_error_high"], 12.0)), rel=1e-10
+    )
+    assert s1["total_error_low"] == pytest.approx(
+        float(np.hypot(s1["stat_error_low"], 12.0)), rel=1e-10
+    )
+
+    # Verify strict profile failure rejection: if a fixed-yield profile solve fails (ok_t=False),
+    # run_mass_fit_toys MUST count the toy as failed rather than accepting it.
+    orig_solve = JointMassBHModel.solve
+
+    def _fail_on_fixed_index(self, fixed_index=None, fixed_value=None, extra_seeds=None, warm_fast=False):
+        dev, params, ok = orig_solve(
+            self,
+            fixed_index=fixed_index,
+            fixed_value=fixed_value,
+            extra_seeds=extra_seeds,
+            warm_fast=warm_fast,
+        )
+        if fixed_index == 1:
+            return dev, params, False
+        return dev, params, ok
+
+    monkeypatch.setattr(JointMassBHModel, "solve", _fail_on_fixed_index)
+    toys_fail = run_mass_fit_toys(
+        edges,
+        signal_means,
+        calibrations,
+        bh_cubic,
+        background_model="exp_quadratic",
+        n_toys=5,
+        seed=99,
+        extra_yield_sigma={"1S": 5.0, "2S": 2.0, "3S": 2.0},
+    )
+    assert toys_fail["successful_toys"] == 0
+    assert toys_fail["failed_fraction"] == 1.0
+

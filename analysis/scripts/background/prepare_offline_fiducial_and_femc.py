@@ -293,7 +293,8 @@ def prepare_bh_variant(
                     filtered[k] = v
                 elif k == "foam_weight" and femc_scenario == "half_plane":
                     filtered[k] = v[keep] * p_half[keep]
-                    filtered["foam_weight_sq"] = (v[keep] ** 2) * p_half[keep]
+                    filtered["foam_weight_sq"] = (v[keep] * p_half[keep]) ** 2
+                    filtered["foam_weight_cross_sq"] = (v[keep] ** 2) * p_half[keep]
                 else:
                     filtered[k] = v[keep]
 
@@ -339,9 +340,12 @@ def prepare_bh_variant(
                 sel = bins >= 0
                 counts = np.bincount(bins[sel], minlength=n_bins).astype(np.int64)
                 sumw = np.bincount(bins[sel], weights=fw[sel], minlength=n_bins).astype(float)
-                # Exact conditional E[(I_k w_k)^2] = p_half_k * w_k^2 under azimuthal isotropy
-                w2_eff = (fw_raw_keep[sel] ** 2) * ph_keep[sel]
-                sumw2 = np.bincount(bins[sel], weights=w2_eff, minlength=n_bins).astype(float)
+                # Deterministic fractional survival p in [0, 1] has numerator y_k = w_k * p_k and
+                # denominator w_k: diagonal sumw2_bins = sum(w_k^2 p_k^2), cross sumw2_cross_bins = sum(w_k^2 p_k).
+                w2_diag = (fw_raw_keep[sel] * ph_keep[sel]) ** 2
+                w2_cross = (fw_raw_keep[sel] ** 2) * ph_keep[sel]
+                sumw2 = np.bincount(bins[sel], weights=w2_diag, minlength=n_bins).astype(float)
+                sumw2_cross = np.bincount(bins[sel], weights=w2_cross, minlength=n_bins).astype(float)
 
                 # Sensitivity check with unshifted track_eta = 1.680
                 bins_alt = selection_bins(
@@ -361,6 +365,10 @@ def prepare_bh_variant(
                 new_tpl["counts"] = counts.tolist()
                 new_tpl["sumw_bins"] = sumw.tolist()
                 new_tpl["sumw2_bins"] = sumw2.tolist()
+                if femc_scenario == "half_plane":
+                    new_tpl["sumw2_cross_bins"] = sumw2_cross.tolist()
+                else:
+                    new_tpl.pop("sumw2_cross_bins", None)
                 dst_tpl_path = tpl_out_dir / f"{setting}_{sel_short}_{h}.json"
                 dst_tpl_path.write_text(json.dumps(new_tpl, allow_nan=False) + "\n")
 

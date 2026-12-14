@@ -60,11 +60,16 @@ from analysis.scripts.reoptimization.data import (
     observable_cross_section_scaling,
 )
 from analysis.scripts.validation.plot_latest_sample_performance import selection_masks
-from analysis.workflow.proton_selection import PROTON_BRANCHES, proton_tag_mask
+from analysis.workflow.proton_selection import (
+    PROTON_BRANCHES,
+    proton_selection_metadata,
+    proton_tag_mask,
+)
 from production.bh_template import selection_bins
 
 STATES = ("1S", "2S", "3S")
 MASS_EDGES_50 = MASS_EDGES[::2]
+QED_VALIDATION_PATH = REPO / "analysis/data/bh_pilot/qed_literature_validation.json"
 BRANCHES = (
     *TRUTH_BLOCK,
     "reco_W",
@@ -77,6 +82,15 @@ BRANCHES = (
     "reco_decay_eMinus_eta",
     *PROTON_BRANCHES,
 )
+
+
+def _require_tagged_proton_selection_env() -> None:
+    meta = proton_selection_metadata()
+    if meta["mode"] != "required":
+        raise ValueError(
+            f"w_fiducial_closure evaluates proton-tagged BH templates and rejects "
+            f"YPSILON_PROTON_SELECTION={meta['mode']!r} (must be 'required')"
+        )
 
 
 def _sha256(path: Path) -> str:
@@ -96,8 +110,10 @@ def build_disjoint_bh_w_mass_halves(
     luminosity_invfb: float,
     mass_center_1s: float,
     mass_halfwidth_1s: float,
+    *,
+    max_chunk_index: int | None = None,
 ) -> dict[str, Any]:
-    """Split filtered BH into disjoint even/odd 500-chunk halves with separate denominators."""
+    """Split filtered BH into disjoint even/odd chunk halves with separate denominators."""
     w_edges = np.asarray(w_edges, dtype=float)
     n_w = len(w_edges) - 1
     n_m = len(MASS_EDGES_50) - 1
@@ -116,7 +132,11 @@ def build_disjoint_bh_w_mass_halves(
         for h in ("hminus", "hplus"):
             tpl = json.loads(template_paths[h].read_text())
             by_id = inspect_template(tpl)
-            p_ids = sorted(i for i in by_id if (i % 2) == parity)
+            p_ids = sorted(
+                i
+                for i in by_id
+                if (i % 2) == parity and (max_chunk_index is None or i < int(max_chunk_index))
+            )
             if not p_ids:
                 raise ValueError(f"Empty chunk split for {setting} {h} parity {parity}")
             chunk_sets.setdefault(h, {})[parity] = set(p_ids)
@@ -142,6 +162,8 @@ def build_disjoint_bh_w_mass_halves(
                 "proton-tagged",
             )
             sel = (bins_25 >= 0) & fid_ok & ((cidx % 2) == parity)
+            if max_chunk_index is not None:
+                sel &= cidx < int(max_chunk_index)
 
             w_val = np.asarray(cands["reco_W"][sel], dtype=float)
             m_val = np.asarray(cands["reco_mass"][sel], dtype=float)
@@ -209,6 +231,7 @@ def build_filtered_signal_and_response(
     Returns ``(signal_forward, response_forward, swapped_pair)`` where ``swapped_pair``
     exchanges the ``train`` and ``heldout`` halves for full sample-swap closure.
     """
+    _require_tagged_proton_selection_env()
     cfg = json.loads(json.dumps(base_cfg))
     cfg["target_lumi_invfb"] = float(luminosity_invfb)
     cfg["reco_mass_window_sigma"] = float(reco_mass_window_sigma)
@@ -609,8 +632,56 @@ def _fit_per_w_bin_parametric_and_unfold(
     }
 
 
-def _distorted_bh_grids(bh_grid: np.ndarray, mass_edges: np.ndarray) -> dict[str, np.ndarray]:
-    """Construct independently distorted continuum shapes in mass and W."""
+def _pauli_detector_2d_multiplier(
+    energy: str,
+    w_edges: np.ndarray,
+    mass_edges: np.ndarray,
+) -> np.ndarray | None:
+    """Project the saved detector-selected 2D (W_reco, m_reco) Pauli/EpIC ratio onto (w_edges, mass_edges)."""
+    if not QED_VALIDATION_PATH.is_file():
+        return None
+    qed = json.loads(QED_VALIDATION_PATH.read_text())
+    det = (
+        qed.get("identical_electron_pauli_checks_fiducial", {})
+        .get("detector_selected_pauli_vs_w_and_mass", {})
+    )
+    if energy == "9x275":
+        rkey = (
+            "9x275_q2_lt_10_4bin"
+            if len(w_edges) == 5 and np.allclose(w_edges, [20.0, 45.0, 55.0, 70.0, 100.0])
+            else "9x275_q2_lt_10_5bin"
+        )
+    else:
+        rkey = "9x130_q2_lt_10_3bin"
+    reg = det.get(rkey)
+    if not reg or "proton_tagged" not in reg:
+        return None
+    src_we = np.asarray(reg["w_edges_GeV"], dtype=float)
+    src_me = np.asarray(reg["mass_edges_0p5GeV"], dtype=float)
+    r2d = np.asarray(reg["proton_tagged"]["ratio_2d_w_by_mass_0p5GeV"], dtype=float)
+
+    m_centers = 0.5 * (mass_edges[:-1] + mass_edges[1:])
+    mi = np.clip(np.searchsorted(src_me, m_centers, side="right") - 1, 0, len(src_me) - 2)
+    n_w = len(w_edges) - 1
+    out = np.ones((n_w, len(m_centers)), dtype=float)
+    for wb in range(n_w):
+        lo_w, hi_w = float(w_edges[wb]), float(w_edges[wb + 1])
+        overlaps = np.maximum(0.0, np.minimum(hi_w, src_we[1:]) - np.maximum(lo_w, src_we[:-1]))
+        if overlaps.sum() > 0:
+            w_weights = overlaps / overlaps.sum()
+            row_r = np.sum(r2d * w_weights[:, None], axis=0)
+            out[wb, :] = row_r[mi]
+    return out
+
+
+def _distorted_bh_grids(
+    bh_grid: np.ndarray,
+    mass_edges: np.ndarray,
+    *,
+    energy: str = "9x275",
+    w_edges: np.ndarray | None = None,
+) -> dict[str, np.ndarray]:
+    """Construct independently distorted continuum shapes in mass and W, including detector-selected Pauli."""
     m_centers = 0.5 * (mass_edges[:-1] + mass_edges[1:])
     center = 0.5 * (mass_edges[0] + mass_edges[-1])
     halfspan = 0.5 * (mass_edges[-1] - mass_edges[0])
@@ -624,13 +695,120 @@ def _distorted_bh_grids(bh_grid: np.ndarray, mass_edges: np.ndarray) -> dict[str
 
     n_w = bh_grid.shape[0]
     w_tilt = np.linspace(0.85, 1.15, n_w)[:, None]
-    return {
+    out = {
         "mass_slope_plus_0p25": _reweight_mass(np.exp(+0.25 * u)),
         "mass_slope_minus_0p25": _reweight_mass(np.exp(-0.25 * u)),
         "mass_curv_plus_0p20": _reweight_mass(np.exp(+0.20 * (u * u - 1.0 / 3.0))),
         "mass_curv_minus_0p20": _reweight_mass(np.exp(-0.20 * (u * u - 1.0 / 3.0))),
         "w_dependent_bh_norm_0p85_to_1p15": bh_grid * w_tilt,
     }
+    if w_edges is not None:
+        p_mult = _pauli_detector_2d_multiplier(energy, np.asarray(w_edges, dtype=float), mass_edges)
+        if p_mult is not None and p_mult.shape == bh_grid.shape:
+            out["pauli_detector_2d_w_mass"] = bh_grid * p_mult
+    return out
+
+
+def _run_toy_ensemble_direction(
+    *,
+    gen_mean_2d: np.ndarray,
+    design_cal: np.ndarray,
+    offset_cal: np.ndarray,
+    start_cal: np.ndarray,
+    sig_cal: dict[str, Any],
+    resp_cal: dict[str, Any],
+    truth_pb: np.ndarray,
+    n_toys: int,
+    seed: int,
+) -> tuple[list[np.ndarray], np.ndarray, int, list[np.ndarray], np.ndarray, int]:
+    """Run ``n_toys`` Poisson pseudo-experiments for both joint and two-step W extractors."""
+    n_true = len(truth_pb)
+    rng = np.random.default_rng(seed)
+    _, fit_gen_center = _fit_joint_w_spectrum(
+        gen_mean_2d, design_cal, offset_cal, start_cal, n_true, with_intervals=False
+    )
+
+    joint_draws: list[np.ndarray] = []
+    joint_cov_truth = np.zeros(n_true, dtype=int)
+    joint_failures = 0
+
+    twostep_draws: list[np.ndarray] = []
+    twostep_cov_truth = np.zeros(n_true, dtype=int)
+    twostep_failures = 0
+
+    R_mat = np.asarray(resp_cal["response_reco_by_truth"], dtype=float)
+    pb_fac = np.asarray(resp_cal["pb_per_truth_event"], dtype=float)
+    frac_win = np.asarray(resp_cal["train_window_fraction"], dtype=float)
+    feed_broad = np.asarray(resp_cal["feed_in_expected"], dtype=float) / np.maximum(frac_win, 1e-12)
+    M_mat = R_mat / (pb_fac[None, :] * np.maximum(frac_win[:, None], 1e-12))
+
+    for _ in range(n_toys):
+        counts_2d = rng.poisson(gen_mean_2d).astype(float)
+        flat_c = counts_2d.ravel()
+
+        try:
+            f_vec, d_min = fit_mixture(flat_c, design_cal, fit_gen_center, offset_cal)
+            ok_prof = True
+            cov_flags = np.zeros(n_true, dtype=bool)
+            for idx in range(n_true):
+                d_tr = profile_deviance(
+                    flat_c, design_cal, idx, float(truth_pb[idx]), f_vec, offset_cal
+                )
+                if not np.isfinite(d_tr) or (d_tr - d_min) < -1e-3:
+                    ok_prof = False
+                    break
+                cov_flags[idx] = max(0.0, d_tr - d_min) <= 1.0
+            if ok_prof:
+                joint_draws.append(f_vec[:n_true].copy())
+                joint_cov_truth += cov_flags.astype(int)
+            else:
+                joint_failures += 1
+        except RuntimeError:
+            joint_failures += 1
+
+        try:
+            ts_toy = _fit_per_w_bin_parametric_and_unfold(
+                counts_2d, sig_cal, resp_cal, with_intervals=False
+            )
+            s_hat = np.asarray(ts_toy["unfolded_1S_pb"], dtype=float)
+            v_1s = np.asarray(ts_toy["extracted_1S_broad_variances"], dtype=float)
+            y_1s = np.asarray(ts_toy["extracted_1S_broad_yields"], dtype=float)
+            inv_sd = 1.0 / np.sqrt(v_1s)
+            M_w = M_mat * inv_sd[:, None]
+            rhs_w = (y_1s - feed_broad) * inv_sd
+            c_min = float(ts_toy["chi2_min"])
+            upper_s = np.full(n_true, max(float(truth_pb.max()) * 20.0, 5000.0))
+
+            cov_ts = np.zeros(n_true, dtype=bool)
+            for idx in range(n_true):
+                keep = [k for k in range(n_true) if k != idx]
+                r_sub = rhs_w - M_w[:, idx] * float(truth_pb[idx])
+                if keep:
+                    sub_r = least_squares(
+                        lambda s_sub: M_w[:, keep] @ s_sub - r_sub,
+                        np.maximum(s_hat[keep], 1e-3),
+                        bounds=(np.zeros(len(keep)), upper_s[keep]),
+                        ftol=1e-9,
+                        xtol=1e-9,
+                        gtol=1e-9,
+                    )
+                    c_tr = float(np.sum((M_w[:, keep] @ sub_r.x - r_sub) ** 2))
+                else:
+                    c_tr = float(np.sum(r_sub ** 2))
+                cov_ts[idx] = max(0.0, c_tr - c_min) <= 1.0
+            twostep_draws.append(s_hat)
+            twostep_cov_truth += cov_ts.astype(int)
+        except Exception:
+            twostep_failures += 1
+
+    return (
+        joint_draws,
+        joint_cov_truth,
+        joint_failures,
+        twostep_draws,
+        twostep_cov_truth,
+        twostep_failures,
+    )
 
 
 def _run_one_w_grid_study(
@@ -648,6 +826,8 @@ def _run_one_w_grid_study(
     rates_e: dict[str, Any],
     n_toys: int,
     seed: int,
+    max_chunk_index: int | None = None,
+    run_reverse_toys: bool = True,
 ) -> dict[str, Any]:
     w_arr = np.asarray(w_edges, dtype=float)
     n_true = len(w_arr) - 1
@@ -669,6 +849,7 @@ def _run_one_w_grid_study(
         luminosity_invfb,
         resp_fwd["mass_center_GeV"],
         resp_fwd["mass_halfwidth_GeV"],
+        max_chunk_index=max_chunk_index,
     )
 
     bh_A = bh_halves["even_A"]["expected"]
@@ -698,17 +879,17 @@ def _run_one_w_grid_study(
     bh_A_sm = smooth_background(bh_A, MASS_EDGES_50, DEFAULT_BANDWIDTH_GEV)
     bh_B_sm = smooth_background(bh_B, MASS_EDGES_50, DEFAULT_BANDWIDTH_GEV)
 
-    joint_matched, fit_matched = _fit_joint_w_spectrum(
+    joint_matched, _ = _fit_joint_w_spectrum(
         heldout_sig + bh_A_sm, design_A, offset_A, start_A, n_true
     )
-    joint_A_to_B, fit_A_to_B = _fit_joint_w_spectrum(
+    joint_A_to_B, _ = _fit_joint_w_spectrum(
         heldout_sig + bh_B, design_A, offset_A, start_A, n_true
     )
     joint_A_to_B_sm, _ = _fit_joint_w_spectrum(
         heldout_sig + bh_B_sm, design_A, offset_A, start_A, n_true
     )
 
-    # Full sample swap: calibrate on (heldout signal, odd_B BH) -> fit (train signal, raw even_A BH)
+    # Full sample swap: calibrate on (heldout signal, odd_B BH) -> fit (train signal, raw/smoothed even_A BH)
     pdfs_B_swap = _build_joint_pdfs(swapped["signal"], bh_B, DEFAULT_BANDWIDTH_GEV)
     design_B_swap, offset_B_swap = fold_mass_shapes(pdfs_B_swap, swapped["response"])
     inj_broad_A = np.stack(
@@ -733,8 +914,10 @@ def _run_one_w_grid_study(
             heldout_sig + bh_B, d_bw, o_bw, start_A, n_true, with_intervals=False
         )[0]
 
-    # Independently distorted BH continuum shapes injected on Split B, fitted with undistorted Split A
-    distorted_inputs = _distorted_bh_grids(bh_B_sm, MASS_EDGES_50)
+    # Independently distorted BH continuum shapes (including detector-selected 2D Pauli W x mass)
+    distorted_inputs = _distorted_bh_grids(
+        bh_B_sm, MASS_EDGES_50, energy=energy, w_edges=w_arr
+    )
     joint_distorted = {}
     twostep_distorted = {}
     for dname, dgrid in distorted_inputs.items():
@@ -766,89 +949,82 @@ def _run_one_w_grid_study(
         train_sig + bh_A, swapped["signal"], swapped["response"], with_intervals=True
     )
 
-    # 3. 400-toy Poisson Monte Carlo drawn from disjoint (heldout_sig + smoothed Split-B BH)
-    # and evaluated with Split-A templates (joint) AND parametric sideband mass fits (two-step)
-    rng = np.random.default_rng(seed)
-    gen_mean_2d = heldout_sig + bh_B_sm
-    # Also compute exact matched-expectation center for coverage check AND true heldout_truth_pb bias
-    _, fit_gen_center = _fit_joint_w_spectrum(
-        gen_mean_2d, design_A, offset_A, start_A, n_true, with_intervals=False
+    # 3. Forward (train A -> generate smoothed B) and Reverse (train B -> generate smoothed A) toys
+    (
+        joint_draws,
+        joint_cov_truth,
+        joint_failures,
+        twostep_draws,
+        twostep_cov_truth,
+        twostep_failures,
+    ) = _run_toy_ensemble_direction(
+        gen_mean_2d=heldout_sig + bh_B_sm,
+        design_cal=design_A,
+        offset_cal=offset_A,
+        start_cal=start_A,
+        sig_cal=sig_fwd,
+        resp_cal=resp_fwd,
+        truth_pb=truth_fwd_pb,
+        n_toys=n_toys,
+        seed=seed,
     )
 
-    joint_draws = []
-    joint_cov_truth = np.zeros(n_true, dtype=int)
-    joint_failures = 0
-
-    twostep_draws = []
-    twostep_cov_truth = np.zeros(n_true, dtype=int)
-    twostep_failures = 0
-
-    R_mat = np.asarray(resp_fwd["response_reco_by_truth"], dtype=float)
-    pb_fac = np.asarray(resp_fwd["pb_per_truth_event"], dtype=float)
-    frac_win = np.asarray(resp_fwd["train_window_fraction"], dtype=float)
-    feed_broad = np.asarray(resp_fwd["feed_in_expected"], dtype=float) / np.maximum(frac_win, 1e-12)
-    M_mat = R_mat / (pb_fac[None, :] * np.maximum(frac_win[:, None], 1e-12))
-
-    for _ in range(n_toys):
-        counts_2d = rng.poisson(gen_mean_2d).astype(float)
-        flat_c = counts_2d.ravel()
-
-        # (a) Joint (W_reco, m_ee) fit
-        try:
-            f_vec, d_min = fit_mixture(flat_c, design_A, fit_gen_center, offset_A)
-            ok_prof = True
-            cov_flags = np.zeros(n_true, dtype=bool)
-            for idx in range(n_true):
-                d_tr = profile_deviance(
-                    flat_c, design_A, idx, float(truth_fwd_pb[idx]), f_vec, offset_A
-                )
-                if not np.isfinite(d_tr) or (d_tr - d_min) < -1e-3:
-                    ok_prof = False
-                    break
-                cov_flags[idx] = max(0.0, d_tr - d_min) <= 1.0
-            if ok_prof:
-                joint_draws.append(f_vec[:n_true].copy())
-                joint_cov_truth += cov_flags.astype(int)
+    rev_joint_summary = None
+    rev_twostep_summary = None
+    if run_reverse_toys and n_toys > 0:
+        (
+            rj_draws,
+            rj_cov,
+            rj_fail,
+            rt_draws,
+            rt_cov,
+            rt_fail,
+        ) = _run_toy_ensemble_direction(
+            gen_mean_2d=train_sig + bh_A_sm,
+            design_cal=design_B_swap,
+            offset_cal=offset_B_swap,
+            start_cal=start_B_swap,
+            sig_cal=swapped["signal"],
+            resp_cal=swapped["response"],
+            truth_pb=truth_rev_pb,
+            n_toys=n_toys,
+            seed=seed + 50000,
+        )
+        for tag_m, dr_l, cv_c, fl_c in (
+            ("joint", rj_draws, rj_cov, rj_fail),
+            ("twostep", rt_draws, rt_cov, rt_fail),
+        ):
+            nok_r = len(dr_l)
+            arr_r = np.asarray(dr_l, dtype=float) if nok_r else np.zeros((0, n_true))
+            m_r = arr_r.mean(axis=0) if nok_r else np.full(n_true, np.nan)
+            sd_r = arr_r.std(axis=0, ddof=1) if nok_r > 1 else np.ones(n_true)
+            cov_r = cv_c / max(nok_r, 1)
+            cov_se_r = np.sqrt(cov_r * (1.0 - cov_r) / max(nok_r, 1))
+            zf_r = np.mean(arr_r <= 1e-6, axis=0) if nok_r else np.ones(n_true)
+            rec_r = {
+                "direction": "train_B_generate_smoothed_A",
+                "n_toys": n_toys,
+                "successful_toys": nok_r,
+                "failure_fraction": float(fl_c / max(n_toys, 1)),
+                "per_w_bin": [
+                    {
+                        "w_low_GeV": float(w_arr[b]),
+                        "w_high_GeV": float(w_arr[b + 1]),
+                        "truth_pb": float(truth_rev_pb[b]),
+                        "toy_mean_pb": float(m_r[b]),
+                        "toy_sd_pb": float(sd_r[b]),
+                        "standardized_bias": float((m_r[b] - truth_rev_pb[b]) / max(sd_r[b], 1e-12)),
+                        "delta1_coverage": float(cov_r[b]),
+                        "coverage_mc_se": float(cov_se_r[b]),
+                        "zero_boundary_fraction": float(zf_r[b]),
+                    }
+                    for b in range(n_true)
+                ],
+            }
+            if tag_m == "joint":
+                rev_joint_summary = rec_r
             else:
-                joint_failures += 1
-        except RuntimeError:
-            joint_failures += 1
-
-        # (b) Two-step per-W-bin sideband mass fit -> covariance propagation
-        try:
-            ts_toy = _fit_per_w_bin_parametric_and_unfold(
-                counts_2d, sig_fwd, resp_fwd, with_intervals=False
-            )
-            s_hat = np.asarray(ts_toy["unfolded_1S_pb"], dtype=float)
-            v_1s = np.asarray(ts_toy["extracted_1S_broad_variances"], dtype=float)
-            y_1s = np.asarray(ts_toy["extracted_1S_broad_yields"], dtype=float)
-            inv_sd = 1.0 / np.sqrt(v_1s)
-            M_w = M_mat * inv_sd[:, None]
-            rhs_w = (y_1s - feed_broad) * inv_sd
-            c_min = float(ts_toy["chi2_min"])
-            upper_s = np.full(n_true, max(float(truth_fwd_pb.max()) * 20.0, 5000.0))
-
-            cov_ts = np.zeros(n_true, dtype=bool)
-            for idx in range(n_true):
-                keep = [k for k in range(n_true) if k != idx]
-                r_sub = rhs_w - M_w[:, idx] * float(truth_fwd_pb[idx])
-                if keep:
-                    sub_r = least_squares(
-                        lambda s_sub: M_w[:, keep] @ s_sub - r_sub,
-                        np.maximum(s_hat[keep], 1e-3),
-                        bounds=(np.zeros(len(keep)), upper_s[keep]),
-                        ftol=1e-9,
-                        xtol=1e-9,
-                        gtol=1e-9,
-                    )
-                    c_tr = float(np.sum((M_w[:, keep] @ sub_r.x - r_sub) ** 2))
-                else:
-                    c_tr = float(np.sum(r_sub ** 2))
-                cov_ts[idx] = max(0.0, c_tr - c_min) <= 1.0
-            twostep_draws.append(s_hat)
-            twostep_cov_truth += cov_ts.astype(int)
-        except Exception:
-            twostep_failures += 1
+                rev_twostep_summary = rec_r
 
     def _summarize_toys(
         draws_list: list[np.ndarray],
@@ -857,6 +1033,7 @@ def _run_one_w_grid_study(
         asimov_A_to_B: list[float],
         asimov_B_to_A: list[float],
         distorted_map: dict[str, Any],
+        rev_summary: dict[str, Any] | None,
     ) -> dict[str, Any]:
         n_ok = len(draws_list)
         arr = np.asarray(draws_list, dtype=float) if n_ok else np.zeros((0, n_true))
@@ -882,8 +1059,17 @@ def _run_one_w_grid_study(
             ],
             axis=0,
         )
+        pauli_pull = (
+            np.abs(
+                np.asarray(
+                    distorted_map["pauli_detector_2d_w_mass"]["shift_vs_truth_pb"], dtype=float
+                )
+            )
+            / np.maximum(sds, 1e-12)
+            if "pauli_detector_2d_w_mass" in distorted_map
+            else np.zeros(n_true, dtype=float)
+        )
 
-        # Conservative validation gates across all W bins:
         gates = {
             "all_toys_converged": bool(n_fail == 0 and n_ok >= 100),
             "toy_standardized_bias_le_0p30": bool(np.all(np.abs(std_biases) <= 0.30)),
@@ -899,28 +1085,34 @@ def _run_one_w_grid_study(
 
         per_bin = []
         for b in range(n_true):
-            per_bin.append(
-                {
-                    "w_low_GeV": float(w_arr[b]),
-                    "w_high_GeV": float(w_arr[b + 1]),
-                    "truth_pb": float(truth_fwd_pb[b]),
-                    "asimov_A_to_B_pb": float(asimov_A_to_B[b]),
-                    "asimov_B_to_A_swapped_truth_pb": float(truth_rev_pb[b]),
-                    "asimov_B_to_A_swapped_pb": float(asimov_B_to_A[b]),
-                    "toy_mean_pb": float(means[b]),
-                    "mean_bias_pb": float(biases[b]),
-                    "toy_sd_pb": float(sds[b]),
-                    "standardized_bias": float(std_biases[b]),
-                    "disjoint_A_to_B_pull_over_sd": float(swap_fwd_pull[b]),
-                    "disjoint_B_to_A_pull_over_sd": float(swap_rev_pull[b]),
-                    "max_distorted_shape_pull_over_sd": float(max_distort_pull[b]),
-                    "quantiles_16_50_84_pb": quants[b],
-                    "delta1_coverage": float(cov[b]),
-                    "coverage_mc_se": float(cov_se[b]),
-                    "zero_boundary_fraction": float(zero_frac[b]),
-                }
-            )
-        return {
+            rec_b: dict[str, Any] = {
+                "w_low_GeV": float(w_arr[b]),
+                "w_high_GeV": float(w_arr[b + 1]),
+                "truth_pb": float(truth_fwd_pb[b]),
+                "asimov_A_to_B_pb": float(asimov_A_to_B[b]),
+                "asimov_B_to_A_swapped_truth_pb": float(truth_rev_pb[b]),
+                "asimov_B_to_A_swapped_pb": float(asimov_B_to_A[b]),
+                "toy_mean_pb": float(means[b]),
+                "mean_bias_pb": float(biases[b]),
+                "toy_sd_pb": float(sds[b]),
+                "standardized_bias": float(std_biases[b]),
+                "disjoint_A_to_B_pull_over_sd": float(swap_fwd_pull[b]),
+                "disjoint_B_to_A_pull_over_sd": float(swap_rev_pull[b]),
+                "pauli_detector_2d_pull_over_sd": float(pauli_pull[b]),
+                "max_distorted_shape_pull_over_sd": float(max_distort_pull[b]),
+                "quantiles_16_50_84_pb": quants[b],
+                "delta1_coverage": float(cov[b]),
+                "coverage_mc_se": float(cov_se[b]),
+                "zero_boundary_fraction": float(zero_frac[b]),
+            }
+            if rev_summary is not None:
+                rb = rev_summary["per_w_bin"][b]
+                rec_b["reverse_B_to_A_delta1_coverage"] = rb["delta1_coverage"]
+                rec_b["reverse_B_to_A_coverage_mc_se"] = rb["coverage_mc_se"]
+                rec_b["reverse_B_to_A_standardized_bias"] = rb["standardized_bias"]
+                rec_b["reverse_B_to_A_zero_boundary_fraction"] = rb["zero_boundary_fraction"]
+            per_bin.append(rec_b)
+        out_s: dict[str, Any] = {
             "validation_status": status,
             "gates": gates,
             "failed_gates": failed_gates,
@@ -929,6 +1121,9 @@ def _run_one_w_grid_study(
             "failure_fraction": float(n_fail / max(n_toys, 1)),
             "per_w_bin": per_bin,
         }
+        if rev_summary is not None:
+            out_s["reverse_B_to_A_toy_summary"] = rev_summary
+        return out_s
 
     joint_summary = _summarize_toys(
         joint_draws,
@@ -937,6 +1132,7 @@ def _run_one_w_grid_study(
         joint_A_to_B["unfolded_1S_pb"],
         joint_B_to_A_swapped["unfolded_1S_pb"],
         joint_distorted,
+        rev_joint_summary,
     )
     twostep_summary = _summarize_toys(
         twostep_draws,
@@ -945,6 +1141,7 @@ def _run_one_w_grid_study(
         twostep_A_to_B["unfolded_1S_pb"],
         twostep_B_to_A_swapped["unfolded_1S_pb"],
         twostep_distorted,
+        rev_twostep_summary,
     )
 
     overall_valid = (
@@ -957,6 +1154,7 @@ def _run_one_w_grid_study(
         "setting": setting,
         "luminosity_invfb": float(luminosity_invfb),
         "narrow_response_window_sigma": float(reco_mass_window_sigma),
+        "max_chunk_index": max_chunk_index,
         "w_edges_GeV": w_arr.tolist(),
         "mass_edges_GeV": MASS_EDGES_50.tolist(),
         "overall_validation_status": (
@@ -999,6 +1197,7 @@ def run_filtered_w_closure_suite(
     n_toys: int = 400,
     seed: int = 20261213,
 ) -> dict[str, Any]:
+    _require_tagged_proton_selection_env()
     benchmark = json.loads(BENCHMARK.read_text())
     cfg_275 = json.loads((REPO / "analysis/config/reoptimization_9x275_wy.json").read_text())
     cfg_130 = json.loads(
@@ -1050,6 +1249,16 @@ def run_filtered_w_closure_suite(
             seed + 11,
         ),
         (
+            "9x275_reopt_5bin_win2sig_L2p5",
+            "9x275",
+            "9x275-hiacc",
+            cfg_275,
+            [20.0, 50.0, 55.0, 65.0, 70.0, 100.0],
+            2.5,
+            2.0,
+            seed + 17,
+        ),
+        (
             "9x275_reopt_4bin_win2sig_L2p5",
             "9x275",
             "9x275-hiacc",
@@ -1073,7 +1282,7 @@ def run_filtered_w_closure_suite(
 
     studies_out: dict[str, Any] = {}
     for skey, energy, setting, bcfg, wedges, lumi, wsig, s_i in studies_spec:
-        print(f"[w-fiducial-closure] Running {skey} ({n_toys} toys)...", flush=True)
+        print(f"[w-fiducial-closure] Running {skey} ({n_toys} fwd + {n_toys} rev toys)...", flush=True)
         res = _run_one_w_grid_study(
             label=skey,
             energy=energy,
@@ -1097,9 +1306,58 @@ def run_filtered_w_closure_suite(
         )
         studies_out[skey] = res
 
-    payload = {
+    # Equal-statistics 20-chunk (10 even vs 10 odd per helicity) diagnostic isolating daughter-fiducial cuts
+    pilot_iso_summary = None
+    tpl_275_hm = json.loads(tpl_paths["9x275"]["hminus"].read_text())
+    if len(tpl_275_hm.get("chunks", [])) >= 20:
+        print("[w-fiducial-closure] Running equal-statistics 20-chunk cut-isolation check...", flush=True)
+        iso_res = _run_one_w_grid_study(
+            label="9x275_equal_stat_20chunk_filtered_5bin_win3sig_L2p5",
+            energy="9x275",
+            setting="9x275-hiacc",
+            base_cfg=cfg_275,
+            w_edges=[20.0, 50.0, 55.0, 60.0, 65.0, 100.0],
+            luminosity_invfb=2.5,
+            reco_mass_window_sigma=3.0,
+            template_paths=tpl_paths["9x275"],
+            candidate_npz_paths=cand_paths["9x275"],
+            signal_norm_roots=sig_roots["9x275"],
+            rates_e=benchmark["samples"]["9x275"],
+            n_toys=min(int(n_toys), 200),
+            seed=seed + 99,
+            max_chunk_index=20,
+            run_reverse_toys=False,
+        )
+        b4_j = iso_res["joint_mass_and_w_response_extraction"]["toy_and_gate_summary"]["per_w_bin"][-1]
+        b4_t = iso_res["twostep_per_w_mass_fit_covariance_unfolding"]["toy_and_gate_summary"]["per_w_bin"][-1]
+        pilot_iso_summary = {
+            "description": (
+                "Equal-statistics 20-chunk (10 even vs 10 odd chunks per helicity, matching the 20-file "
+                "pilot sample size) daughter-fiducial W_gp test in [65, 100] GeV, separating the fiducial "
+                "cut effect from the 20 -> 1,000 file BH statistics expansion."
+            ),
+            "old_20file_unfiltered_pilot_reference": {
+                "matched_poisson_toy_zero_boundary_fraction_65_100": 0.031,
+                "chunk_resampling_zero_boundary_fraction_65_100": 0.443,
+                "source": "analysis/data/bh_pilot/w_closure_9x275.json",
+            },
+            "filtered_20chunk_disjoint_10v10_65_100_GeV": {
+                "truth_pb": b4_j["truth_pb"],
+                "joint_asimov_A_to_B_pb": b4_j["asimov_A_to_B_pb"],
+                "joint_asimov_B_to_A_pb": b4_j["asimov_B_to_A_swapped_pb"],
+                "joint_zero_boundary_fraction": b4_j["zero_boundary_fraction"],
+                "joint_delta1_coverage": b4_j["delta1_coverage"],
+                "twostep_asimov_A_to_B_pb": b4_t["asimov_A_to_B_pb"],
+                "twostep_asimov_B_to_A_pb": b4_t["asimov_B_to_A_swapped_pb"],
+                "twostep_zero_boundary_fraction": b4_t["zero_boundary_fraction"],
+                "twostep_delta1_coverage": b4_t["delta1_coverage"],
+            },
+        }
+
+    payload: dict[str, Any] = {
         "selection": {
             "proton_tagged": True,
+            "proton_selection_env_mode": proton_selection_metadata()["mode"],
             "min_daughter_pT_GeV": MIN_DAUGHTER_PT_GEV,
             "max_abs_deta_ee": MAX_ABS_DETA_EE,
             "bh_split": "500 even chunks vs 500 odd chunks within each helicity with separate generated_sumw/sumw2 denominators",
@@ -1110,6 +1368,8 @@ def run_filtered_w_closure_suite(
         "seed": int(seed),
         "studies": studies_out,
     }
+    if pilot_iso_summary is not None:
+        payload["equal_statistics_20chunk_pilot_cut_isolation"] = pilot_iso_summary
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(payload, indent=2, allow_nan=False) + "\n")
     return payload
