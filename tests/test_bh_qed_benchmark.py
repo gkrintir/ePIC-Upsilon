@@ -16,6 +16,7 @@ from analysis.scripts.background.verify_bh_qed_benchmark import (
     compute_exact_4body_bh,
     dirac_spinors_u,
     dirac_spinors_v,
+    evaluate_detector_pauli_vs_w_and_mass,
     fold_pauli_q2_composition,
     integrate_bdp_epa,
     integrate_exact_4body,
@@ -145,15 +146,30 @@ def test_saved_qed_literature_validation_consistency():
         assert 1.00 < folded["effective_pauli_over_labeled_ratio"] < 1.25
         assert folded["effective_pauli_mc_se"] > 0.0
 
-    # HERA H1 elastic data (including corrected 5.0-6.8 GeV elastic bin = 6.85 +- 0.40 +- 0.95 pb/GeV)
+    # Detector-selected Pauli exchange vs (W_reco, m_reco)
+    det_pauli = saved["identical_electron_pauli_checks_fiducial"]["detector_selected_pauli_vs_w_and_mass"]
+    q1_275 = det_pauli["9x275_q2_lt_1_5bin"]["proton_tagged"]
+    assert 0.99 < q1_275["overall_8_to_12_GeV"]["pauli_over_epic_ratio"] < 1.01
+    assert all(0.98 < b["pauli_over_epic_ratio"] < 1.02 for b in q1_275["by_w_reco_bin"])
+    q10_275 = det_pauli["9x275_q2_lt_10_5bin"]["proton_tagged"]
+    assert 1.005 < q10_275["overall_8_to_12_GeV"]["pauli_over_epic_ratio"] < 1.06
+    assert 0.99 < q10_275["by_w_reco_bin"][0]["pauli_over_epic_ratio"] < 1.01
+    assert 1.08 < q10_275["by_w_reco_bin"][-1]["pauli_over_epic_ratio"] < 1.35
+    assert len(q10_275["ratio_2d_w_by_mass_0p5GeV"]) == 5
+    assert len(q10_275["ratio_2d_w_by_mass_0p5GeV"][0]) == 8
+
+    # HERA H1 elastic data (including published Table 5 stat/syst errors across all 5 bins)
     h1 = saved["hera_experimental_benchmarks"]["h1_elastic_dimuon_plb583_2004_28"]
     qed_tot = h1["total_elastic_pb"]["independent_qed"]["value"]
     qed_4b_tot = h1["total_elastic_pb"]["exact_4body_qed_5_to_30GeV"]["value"]
     assert abs(qed_tot - h1["total_elastic_pb"]["grape_v1p1"]["value"]) < 1.0
     assert abs(qed_4b_tot - h1["total_elastic_pb"]["grape_v1p1"]["value"]) < 1.5
-    assert h1["table5_dsdM_pb_per_GeV"]["5.0_6.8"]["h1_data"] == 6.85
-    assert abs(h1["table5_dsdM_pb_per_GeV"]["5.0_6.8"]["h1_total_err"] - math.hypot(0.40, 0.95)) < 1e-3
-    qed_ups = h1["table5_dsdM_pb_per_GeV"]["8.7_10.6_upsilon_window"]["independent_qed"]["value"]
+    t5 = h1["table5_dsdM_pb_per_GeV"]
+    assert t5["5.0_6.8"]["h1_data"] == 6.85
+    assert (t5["10.6_12.8"]["h1_stat_err"], t5["10.6_12.8"]["h1_syst_err"]) == (0.13, 0.11)
+    assert (t5["12.8_15.9"]["h1_stat_err"], t5["12.8_15.9"]["h1_syst_err"]) == (0.065, 0.052)
+    assert abs(t5["5.0_6.8"]["h1_total_err"] - math.hypot(0.40, 0.95)) < 1e-3
+    qed_ups = t5["8.7_10.6_upsilon_window"]["independent_qed"]["value"]
     assert abs(qed_ups - 1.48) < 0.27
 
     # HERA 1.0x vs 0.5x statistical exclusion tests
@@ -163,7 +179,7 @@ def test_saved_qed_literature_validation_consistency():
     assert hyp["h1_zeus_ee_xsec_exclusion_0p5x_sigma"] > 6.0
     assert hyp["combined_hera_exclusion_0p5x_sigma"] > 8.5
 
-    # Fast deterministic replay check on BDP+EPA, 4-body integrators, and seed estimators
+    # Fast deterministic replay check on BDP+EPA, 4-body integrators, detector Pauli, and seed estimators
     bench = json.loads((DEFAULT_OUTPUT.parents[2] / "config/bh_generator_benchmark.json").read_text())
     est = compute_epic_seed_estimators(bench)
     assert abs(est["9x130"]["all_8_seeds_inverse_variance_pb"]["value"] - 14.288) < 0.01
@@ -171,3 +187,8 @@ def test_saved_qed_literature_validation_consistency():
     assert 13.0 < epa_quick["total_pb"][0] < 18.0
     q4_quick = integrate_exact_4body(9.0, 130.0, 64.0, 196.0, n_samples=6_000, batch_size=6_000, seed=101)
     assert 13.0 < q4_quick["bh_labeled_pb"][0] < 16.5
+    det_quick = evaluate_detector_pauli_vs_w_and_mass(
+        275.0, [20.0, 65.0, 100.0], q2_max_domain=1.0, n_seeds=3, n_per_seed=3_000, base_seed=901
+    )
+    assert 0.98 < det_quick["proton_tagged"]["overall_8_to_12_GeV"]["pauli_over_epic_ratio"] < 1.02
+

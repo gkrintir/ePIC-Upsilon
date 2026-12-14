@@ -73,3 +73,16 @@ class ProjectionTest(unittest.TestCase):
         self.write("hminus", t)
         with self.assertRaisesRegex(ValueError, "detector chunk"):
             bh.project(self.paths)
+
+    def test_deterministic_fractional_survival_ratio_variance(self):
+        t = template("hminus")
+        # Event 0 has w=2, p=0.5 (wp=1, w^2 p^2=1, w^2 p=2); Event 1 has w=2, p=0.25 (wp=0.5, w^2 p^2=0.25, w^2 p=1)
+        n = len(bh.MASS_EDGES) - 1
+        t["sumw_bins"] = [1.0, 0.5] + [0.0] * (n - 2)
+        t["sumw2_bins"] = [1.0, 0.25] + [0.0] * (n - 2)
+        t["sumw2_cross_bins"] = [2.0, 1.0] + [0.0] * (n - 2)
+        eff, var = bh.weighted_efficiency(t, rebin=2)
+        r = 1.5 / 1002.0
+        expected_var = (1.25 - 2.0 * r * 3.0 + (r**2) * 1006.0) / (1002.0**2)
+        self.assertAlmostEqual(eff[0], r)
+        self.assertAlmostEqual(var[0], expected_var, places=14)

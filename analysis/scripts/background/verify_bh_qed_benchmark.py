@@ -974,6 +974,436 @@ def fold_pauli_q2_composition(
     }
 
 
+UPS_RESONANCE_MASSES_GEV = np.array([9.46030, 10.02326, 10.35520], dtype=float)
+DETECTOR_PT2_GRID = np.array([0.0, 0.03, 0.08, 0.20, 0.50, 100.0], dtype=float)
+# Empirical Roman-Pot + OMD recoil-proton tagging efficiencies vs (W_reco, pT_ee^2)
+# calibrated from the 4,000-file EICrecon 26.07.1 Bethe-Heitler full simulation:
+EMPIRICAL_PROTON_TAG_LUT_130 = np.array(
+    [
+        [0.700, 0.543, 0.412, 0.393, 0.377],  # W in [20, 40)
+        [0.360, 0.232, 0.217, 0.335, 0.269],  # W in [40, 45)
+        [0.224, 0.194, 0.260, 0.387, 0.232],  # W in [45, 50)
+        [0.152, 0.165, 0.283, 0.342, 0.252],  # W in [50, 70]
+    ],
+    dtype=float,
+)
+EMPIRICAL_PROTON_TAG_LUT_275 = np.array(
+    [
+        [0.850, 0.734, 0.582, 0.503, 0.582],  # W in [20, 45)
+        [0.608, 0.326, 0.293, 0.399, 0.513],  # W in [45, 55)
+        [0.282, 0.188, 0.270, 0.539, 0.402],  # W in [55, 65)
+        [0.159, 0.146, 0.323, 0.433, 0.403],  # W in [65, 100]
+    ],
+    dtype=float,
+)
+
+
+def _detector_select_and_assign_batch(
+    k_in: np.ndarray,
+    p_in: np.ndarray,
+    e1: np.ndarray,
+    e2: np.ndarray,
+    lp: np.ndarray,
+    e_beam: float,
+    p_beam: float,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Port of production/bh_full_kinematics.cpp electron assignment + offline daughter-fiducial cuts."""
+    n = len(e1)
+
+    def _kin(v: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        pt = np.hypot(v[:, 1], v[:, 2])
+        pmag = np.linalg.norm(v[:, 1:], axis=1)
+        eta = 0.5 * np.log(np.maximum(pmag + v[:, 3], 1e-30) / np.maximum(pmag - v[:, 3], 1e-30))
+        return pt, pmag, eta
+
+    pt_p, _, eta_p = _kin(lp)
+    _, _, eta_1 = _kin(e1)
+    _, _, eta_2 = _kin(e2)
+
+    # Central tracker + ECAL (EcalBarrel + EcalEndcapN + EcalEndcapP): |eta| < 3.55, E > 0.75 GeV
+    p_central = (np.abs(eta_p) < 3.55) & (lp[:, 0] > 0.75)
+    c1 = (np.abs(eta_1) < 3.55) & (e1[:, 0] > 0.75)
+    c2 = (np.abs(eta_2) < 3.55) & (e2[:, 0] > 0.75)
+
+    # Low-Q2 far-backward spectrometer tagger (separated from EcalEndcapN by -5.85 < eta < -3.55 beam-pipe gap)
+    f1 = (e1[:, 3] < 0.0) & (eta_1 < -5.85) & (eta_1 > -11.8) & (e1[:, 0] > 3.25) & (e1[:, 0] < 8.55)
+    f2 = (e2[:, 3] < 0.0) & (eta_2 < -5.85) & (eta_2 > -11.8) & (e2[:, 0] > 3.25) & (e2[:, 0] < 8.55)
+
+    m1 = np.sqrt(np.maximum(mdot(lp + e1, lp + e1), 0.0))
+    m2 = np.sqrt(np.maximum(mdot(lp + e2, lp + e2), 0.0))
+    d1 = np.min(np.abs(m1[:, None] - UPS_RESONANCE_MASSES_GEV[None, :]), axis=1)
+    d2 = np.min(np.abs(m2[:, None] - UPS_RESONANCE_MASSES_GEV[None, :]), axis=1)
+
+    best = np.full(n, 999.0)
+    choice = np.zeros(n, dtype=int)
+    scen = np.zeros(n, dtype=int)
+    for cond, dv, ch_v, sc_v in (
+        (p_central & c1 & c2 & (e2[:, 3] < 0.0), d1, 1, 1),
+        (p_central & c2 & c1 & (e1[:, 3] < 0.0), d2, 2, 1),
+        (p_central & c1 & f2, d1, 1, 2),
+        (p_central & c2 & f1, d2, 2, 2),
+    ):
+        upd = cond & (dv < best)
+        best = np.where(upd, dv, best)
+        choice = np.where(upd, ch_v, choice)
+        scen = np.where(upd, sc_v, scen)
+
+    decay = np.where((choice == 1)[:, None], e1, e2)
+    scat = np.where((choice == 1)[:, None], e2, e1)
+    pair = lp + decay
+
+    photon = k_in - scat
+    y_e = (p_in[:, 0] * photon[:, 0] - np.sum(p_in[:, 1:] * photon[:, 1:], axis=1)) / (
+        p_in[:, 0] * k_in[:, 0] - np.sum(p_in[:, 1:] * k_in[:, 1:], axis=1)
+    )
+    w_jb = np.sqrt(np.maximum(mdot(p_in + photon, p_in + photon), 0.0))
+    q2_jb = -mdot(photon, photon)
+
+    sc_pmag = np.linalg.norm(scat[:, 1:], axis=1)
+    ae = np.tan(0.5 * np.arccos(np.clip(scat[:, 3] / np.maximum(sc_pmag, 1e-30), -1.0, 1.0)))
+    pair_pt = np.maximum(np.hypot(pair[:, 1], pair[:, 2]), 1e-12)
+    ah = np.maximum(pair[:, 0] - pair[:, 3], 0.0) / pair_pt
+    yda = ah / np.maximum(ae + ah, 1e-30)
+    q2_da = 4.0 * e_beam * e_beam / np.maximum(ae * (ae + ah), 1e-30)
+    xda = q2_da / np.maximum(4.0 * e_beam * p_beam * yda, 1e-30)
+    w_da = np.sqrt(np.maximum(M_P * M_P + q2_da * (1.0 / np.maximum(xda, 1e-12) - 1.0), 0.0))
+
+    use_jb = y_e > 0.045
+    w_reco = np.where(use_jb, w_jb, w_da)
+    q2_reco = np.where(use_jb, q2_jb, q2_da)
+    m_reco = np.sqrt(np.maximum(mdot(pair, pair), 0.0))
+    epz = (scat[:, 0] - scat[:, 3]) + (pair[:, 0] - pair[:, 3])
+    pt_dec, _, eta_dec = _kin(decay)
+    w_hi = 70.0 if p_beam < 200.0 else 100.0
+
+    pass_sel = (
+        (choice > 0)
+        & (m_reco >= 8.0)
+        & (m_reco <= 12.0)
+        & (w_reco >= 20.0)
+        & (w_reco <= w_hi)
+        & (np.abs(epz - 2.0 * e_beam) <= 0.2 * e_beam)
+        & (pt_p > 1.8)
+        & (pt_dec > 1.8)
+        & (np.abs(eta_p - eta_dec) < 2.8)
+    )
+    return pass_sel, m_reco, w_reco, q2_reco, pair_pt, choice, scen
+
+
+def evaluate_detector_pauli_vs_w_and_mass(
+    p_beam: float,
+    w_edges: list[float],
+    *,
+    q2_max_domain: float = 10.0,
+    n_seeds: int = 8,
+    n_per_seed: int = 20_000,
+    base_seed: int = 810,
+) -> dict[str, Any]:
+    """Evaluate identical-electron exchange through actual detector selection & MinUpsilonDiff assignment vs (W, M).
+
+    Uses the exact symmetrized decomposition on unordered {e1-, e2-}:
+      sigma_Pauli(B) = int_{Phi_4} [|M_12|^2 - Re(M_12 M_21*)] I[S_det({e1, e2}) in B]
+      sigma_EpIC(B)  = int_{Phi_4 in EpIC_box} |M_12|^2 I[S_det({e1, e2}) in B]
+    separating pure quantum interference inside the 8-14 GeV EpIC box from out-of-box low-mass
+    (M_true < 8 GeV, Q^2_true > 3.24 GeV^2) events mis-paired into 8-12 GeV by MinUpsilonDiff.
+    """
+    e_beam = 9.0
+    ke = math.sqrt(e_beam * e_beam - M_E * M_E)
+    ep_p = math.sqrt(p_beam * p_beam + M_P * M_P)
+    s_ep = float((e_beam + ep_p) ** 2 - (p_beam - ke) ** 2)
+    beta_prf_to_lab = np.array([0.0, 0.0, p_beam / ep_p])
+    e_e_prf = (s_ep - M_P * M_P - M_E * M_E) / (2.0 * M_P)
+    p_e_prf = math.sqrt(e_e_prf * e_e_prf - M_E * M_E)
+
+    w_arr = np.asarray(w_edges, dtype=float)
+    nw = len(w_arr) - 1
+    m_arr = np.linspace(8.0, 12.0, 9)  # eight 0.5-GeV mass bins
+    nm = len(m_arr) - 1
+
+    lut_w_edges = np.array([20.0, 40.0, 45.0, 50.0, 70.0] if p_beam < 200.0 else [20.0, 45.0, 55.0, 65.0, 100.0])
+    tag_lut = EMPIRICAL_PROTON_TAG_LUT_130 if p_beam < 200.0 else EMPIRICAL_PROTON_TAG_LUT_275
+
+    # Accumulate per-seed 2D (nw, nm) grids for jackknife SEs
+    epic_inc = np.zeros((n_seeds, nw, nm), dtype=float)
+    pauli_inc = np.zeros((n_seeds, nw, nm), dtype=float)
+    interf_inc = np.zeros((n_seeds, nw, nm), dtype=float)
+    epic_tag = np.zeros((n_seeds, nw, nm), dtype=float)
+    pauli_tag = np.zeros((n_seeds, nw, nm), dtype=float)
+    interf_tag = np.zeros((n_seeds, nw, nm), dtype=float)
+
+    for iseed in range(n_seeds):
+        rng = np.random.default_rng(base_seed + iseed * 17 + int(round(p_beam)))
+        strata = [(64.0, 196.0, 1e-16, q2_max_domain, n_per_seed, False)]
+        if q2_max_domain > 2.5:
+            strata.append((1e-4, 64.0, 2.5, q2_max_domain, n_per_seed, True))
+            strata.append((196.0, 500.0, 2.5, q2_max_domain, max(n_per_seed // 2, 4_000), True))
+
+        for sll_lo, sll_hi, q2_lo_cut, q2_hi_cut, n_s, high_pt_ko in strata:
+            ln_s_lo, ln_s_hi = math.log(sll_lo), math.log(sll_hi)
+            sll = np.exp(ln_s_lo + (ln_s_hi - ln_s_lo) * rng.random(n_s))
+            jac_sll = sll * (ln_s_hi - ln_s_lo)
+            w2_min = np.maximum((M_P + np.sqrt(sll)) ** 2, 4.0)
+            yeff_min = np.clip((w2_min - M_P * M_P) / (s_ep - M_P * M_P), 1e-7, 0.9999)
+            ln_y_lo, ln_y_hi = np.log(yeff_min), math.log(0.9999)
+            yeff = np.exp(ln_y_lo + np.maximum(ln_y_hi - ln_y_lo, 0.0) * rng.random(n_s))
+            w2 = M_P * M_P + yeff * (s_ep - M_P * M_P)
+            jac_w2 = (s_ep - M_P * M_P) * yeff * np.maximum(ln_y_hi - ln_y_lo, 0.0)
+
+            y0 = (w2 - M_P * M_P) / (2.0 * M_P * e_e_prf)
+            q2_lo = np.maximum(0.8 * M_E * M_E * y0 * y0 / np.maximum(1.0 - y0, 1e-9), q2_lo_cut)
+            q2_hi = np.minimum(q2_hi_cut, np.maximum(2.0 * M_P * (e_e_prf - M_E) - (w2 - M_P * M_P), 1e-15))
+            valid = (q2_hi > q2_lo) & (ln_y_hi > ln_y_lo)
+            ln_q2_lo = np.log(q2_lo)
+            ln_q2_hi = np.log(np.where(valid, q2_hi, q2_lo * 1.01))
+            q2 = np.exp(ln_q2_lo + (ln_q2_hi - ln_q2_lo) * rng.random(n_s))
+            jac_q2 = q2 * np.where(valid, ln_q2_hi - ln_q2_lo, 0.0)
+
+            q0_prf = (w2 - M_P * M_P + q2) / (2.0 * M_P)
+            ko_e_prf = e_e_prf - q0_prf
+            valid &= ko_e_prf > M_E
+            ko_p_prf = np.sqrt(np.maximum(ko_e_prf * ko_e_prf - M_E * M_E, 0.0))
+            q2_min_ex = (2.0 * M_E * M_E * q0_prf * q0_prf) / np.maximum(
+                e_e_prf * ko_e_prf + p_e_prf * ko_p_prf - M_E * M_E, 1e-30
+            )
+            q2_max_ex = 2.0 * (e_e_prf * ko_e_prf + p_e_prf * ko_p_prf - M_E * M_E)
+            valid &= (q2 >= q2_min_ex) & (q2 <= q2_max_ex)
+            y_true = q0_prf / e_e_prf
+            xb_true = q2 / np.maximum(2.0 * M_P * q0_prf, 1e-30)
+            valid &= (y_true > 0.0) & (y_true < 1.0) & (xb_true > 0.0) & (xb_true < 1.0)
+
+            q_abs_prf = np.sqrt(np.maximum(q0_prf * q0_prf + q2, 0.0))
+            num_1mc = q2 * (4.0 * e_e_prf * ko_e_prf - q2 - 4.0 * M_E * M_E) - 4.0 * M_E * M_E * q0_prf * q0_prf
+            den_1mc = 2.0 * p_e_prf * q_abs_prf * (2.0 * p_e_prf * q_abs_prf + 2.0 * e_e_prf * q0_prf + q2)
+            omc = num_1mc / np.maximum(den_1mc, 1e-30)
+            valid &= (omc >= 0.0) & (omc <= 2.0)
+            omc = np.clip(omc, 0.0, 2.0)
+            cos_kq = 1.0 - omc
+            sin_kq = np.sqrt(np.maximum(omc * (2.0 - omc), 0.0))
+
+            w = np.sqrt(w2)
+            lam_in = (w2 - M_P * M_P + q2) ** 2 + 4.0 * M_P * M_P * q2
+            lam_out = (w2 - sll - M_P * M_P) ** 2 - 4.0 * sll * M_P * M_P
+            valid &= (lam_in > 0.0) & (lam_out > 0.0)
+            q_cm = np.sqrt(np.maximum(lam_in, 0.0)) / (2.0 * w)
+            q0_cm = (w2 - q2 - M_P * M_P) / (2.0 * w)
+            qp_cm = np.sqrt(np.maximum(lam_out, 0.0)) / (2.0 * w)
+            qp0_cm = (w2 + sll - M_P * M_P) / (2.0 * w)
+            abs_t0 = -(-q2 + sll - 2.0 * (q0_cm * qp0_cm - q_cm * qp_cm))
+            abs_t1 = -(-q2 + sll - 2.0 * (q0_cm * qp0_cm + q_cm * qp_cm))
+            t_lo = np.maximum(1e-4, abs_t0)
+            t_hi = np.minimum(1.0, abs_t1)
+            valid &= t_hi > t_lo
+            ln_t_lo = np.log(np.where(valid, t_lo, 1e-5))
+            ln_t_hi = np.log(np.where(valid, t_hi, 1.0))
+            abs_t = np.exp(ln_t_lo + (ln_t_hi - ln_t_lo) * rng.random(n_s))
+            t = -abs_t
+            jac_t = abs_t * np.where(valid, ln_t_hi - ln_t_lo, 0.0)
+
+            phi_e = 2.0 * math.pi * rng.random(n_s)
+            phi_global = 2.0 * math.pi * rng.random(n_s)
+            p_trf = np.zeros((n_s, 4))
+            p_trf[:, 0] = M_P
+            q_trf = np.column_stack([q0_prf, np.zeros(n_s), np.zeros(n_s), -q_abs_prf])
+            k_trf = np.column_stack([
+                np.full(n_s, e_e_prf),
+                p_e_prf * sin_kq * np.cos(phi_e),
+                p_e_prf * sin_kq * np.sin(phi_e),
+                -p_e_prf * cos_kq,
+            ])
+            ko_trf = k_trf - q_trf
+            qp0_trf = q0_prf + t / (2.0 * M_P)
+            qp_abs_trf = np.sqrt(np.maximum(qp0_trf * qp0_trf - sll, 0.0))
+            valid &= qp_abs_trf > 0.0
+            cos_q_trf = -(t + q2 - sll + 2.0 * q0_prf * qp0_trf) / np.maximum(2.0 * q_abs_prf * qp_abs_trf, 1e-30)
+            valid &= np.abs(cos_q_trf) <= 1.0
+            cos_q_trf = np.clip(cos_q_trf, -1.0, 1.0)
+            sin_q_trf = np.sqrt(np.maximum(1.0 - cos_q_trf * cos_q_trf, 0.0))
+            qp_trf = np.column_stack([qp0_trf, qp_abs_trf * sin_q_trf, np.zeros(n_s), qp_abs_trf * cos_q_trf])
+            po_trf = p_trf + q_trf - qp_trf
+
+            beta_to_qp_cm = -qp_trf[:, 1:] / np.maximum(qp_trf[:, 0, None], 1e-30)
+            q_in_cm = boost_to_lab(q_trf, beta_to_qp_cm)
+            q_cm_vec = q_in_cm[:, 1:]
+            q_cm_abs = np.maximum(np.linalg.norm(q_cm_vec, axis=1, keepdims=True), 1e-30)
+            eq3 = q_cm_vec / q_cm_abs
+            fb = np.column_stack([-eq3[:, 2], np.zeros(n_s), eq3[:, 0]])
+            fb_sm = np.linalg.norm(fb, axis=1, keepdims=True) < 1e-6
+            fb = np.where(fb_sm, np.column_stack([np.zeros(n_s), -eq3[:, 2], eq3[:, 1]]), fb)
+            eq1 = fb / np.maximum(np.linalg.norm(fb, axis=1, keepdims=True), 1e-30)
+            eq2 = np.cross(eq3, eq1)
+
+            beta_l = np.sqrt(np.maximum(1.0 - 4.0 * M_E * M_E / sll, 0.0))
+            a_pole = np.maximum(
+                (q2 + q_in_cm[:, 0] * np.sqrt(sll)) / np.maximum(q_cm_abs[:, 0] * np.sqrt(sll) * beta_l, 1e-30),
+                1.0 + 1e-12,
+            )
+            u_r = rng.random(n_s)
+            ln_ratio = np.log((a_pole + 1.0) / (a_pole - 1.0))
+            choose_p = rng.random(n_s) < 0.5
+            cos_lq = np.clip(
+                np.where(
+                    choose_p,
+                    a_pole - (a_pole + 1.0) * np.exp(-u_r * ln_ratio),
+                    -a_pole + (a_pole + 1.0) * np.exp(-u_r * ln_ratio),
+                ),
+                -1.0,
+                1.0,
+            )
+            pdf_c = 0.5 * (
+                1.0 / (ln_ratio * np.maximum(a_pole - cos_lq, 1e-15))
+                + 1.0 / (ln_ratio * np.maximum(a_pole + cos_lq, 1e-15))
+            )
+            sin_lq = np.sqrt(np.maximum(1.0 - cos_lq * cos_lq, 0.0))
+            phi_l = 2.0 * math.pi * rng.random(n_s)
+            jac_om_l = 2.0 * math.pi / pdf_c
+
+            dir_lm = (
+                (sin_lq * np.cos(phi_l))[:, None] * eq1
+                + (sin_lq * np.sin(phi_l))[:, None] * eq2
+                + cos_lq[:, None] * eq3
+            )
+            e_l_cm = 0.5 * np.sqrt(sll)
+            p_l_cm = e_l_cm * beta_l
+            lm_trf = boost_to_lab(np.column_stack([e_l_cm, p_l_cm[:, None] * dir_lm]), -beta_to_qp_cm)
+            lp_trf = boost_to_lab(np.column_stack([e_l_cm, -p_l_cm[:, None] * dir_lm]), -beta_to_qp_cm)
+
+            ez_new = -k_trf[:, 1:] / p_e_prf
+            tmp = np.column_stack([np.cos(phi_global), np.sin(phi_global), np.zeros(n_s)])
+            ex_new = tmp - np.sum(tmp * ez_new, axis=1, keepdims=True) * ez_new
+            ex_norm = np.linalg.norm(ex_new, axis=1, keepdims=True)
+            ex_new = np.where(ex_norm > 1e-8, ex_new / np.maximum(ex_norm, 1e-30), np.array([[1.0, 0.0, 0.0]]))
+            ey_new = np.cross(ez_new, ex_new)
+
+            def _to_lab(v_trf: np.ndarray) -> np.ndarray:
+                vx = np.sum(v_trf[:, 1:] * ex_new, axis=1)
+                vy = np.sum(v_trf[:, 1:] * ey_new, axis=1)
+                vz = np.sum(v_trf[:, 1:] * ez_new, axis=1)
+                return boost_to_lab(
+                    np.column_stack([v_trf[:, 0], vx, vy, vz]),
+                    np.broadcast_to(beta_prf_to_lab, (n_s, 3)),
+                )
+
+            k_lab = _to_lab(k_trf)
+            ko_lab = _to_lab(ko_trf)
+            p_lab = _to_lab(p_trf)
+            po_lab = _to_lab(po_trf)
+            lm_lab = _to_lab(lm_trf)
+            lp_lab = _to_lab(lp_trf)
+
+            if high_pt_ko:
+                valid &= np.hypot(ko_lab[:, 1], ko_lab[:, 2]) > 1.7
+
+            pass_det, m_reco, w_reco, _, pair_pt, _, scen = _detector_select_and_assign_batch(
+                k_lab, p_lab, lm_lab, ko_lab, lp_lab, e_beam, p_beam
+            )
+            idx = np.where(valid & pass_det)[0]
+            if len(idx) == 0:
+                continue
+
+            # EICrecon 26.07.1 central-ECAL^3 vs low-Q2 tagger efficiency normalization
+            eff_det = np.where(scen[idx] == 1, 0.58, 0.31)
+            pref_ps = (
+                (1.0 / ((4.0 * math.pi) ** 7))
+                * (1.0 / (2.0 * (s_ep - M_P * M_P) ** 2))
+                * (beta_l / np.maximum(np.sqrt(np.maximum(lam_in, 0.0)), 1e-30))
+                * HBARC2_PB
+            )
+            jac = jac_sll * jac_w2 * jac_q2 * jac_t * (2.0 * math.pi) * jac_om_l
+            res = compute_exact_4body_bh(
+                k_lab[idx], ko_lab[idx], p_lab[idx], po_lab[idx], lm_lab[idx], lp_lab[idx],
+                m_lep=M_E, include_exchange=True,
+            )
+            fac = eff_det * pref_ps[idx] * jac[idx] / float(n_s)
+            w_dir = fac * res["msq_dir"]
+            two_re = res["msq_dir"] + res["msq_ex"] - res["msq_anti"]
+            w_pauli = fac * (res["msq_dir"] - 0.5 * two_re)
+            in_epic = ((sll[idx] >= 64.0) & (sll[idx] <= 196.0)).astype(float)
+
+            iw_lut = np.clip(np.digitize(w_reco[idx], lut_w_edges) - 1, 0, len(lut_w_edges) - 2)
+            ip_lut = np.clip(np.digitize(pair_pt[idx] ** 2, DETECTOR_PT2_GRID) - 1, 0, len(DETECTOR_PT2_GRID) - 2)
+            p_tag = tag_lut[iw_lut, ip_lut]
+
+            iw = np.clip(np.digitize(w_reco[idx], w_arr) - 1, 0, nw - 1)
+            im = np.clip(np.digitize(m_reco[idx], m_arr) - 1, 0, nm - 1)
+            np.add.at(epic_inc[iseed], (iw, im), w_dir * in_epic)
+            np.add.at(pauli_inc[iseed], (iw, im), w_pauli)
+            np.add.at(interf_inc[iseed], (iw, im), w_pauli * in_epic)
+            np.add.at(epic_tag[iseed], (iw, im), w_dir * in_epic * p_tag)
+            np.add.at(pauli_tag[iseed], (iw, im), w_pauli * p_tag)
+            np.add.at(interf_tag[iseed], (iw, im), w_pauli * in_epic * p_tag)
+
+    def _jk_ratio(num_s: np.ndarray, den_s: np.ndarray) -> tuple[float, float]:
+        num_tot = float(num_s.sum())
+        den_tot = float(den_s.sum())
+        if den_tot <= 0.0:
+            return 1.0, 0.0
+        r_full = num_tot / den_tot
+        jk = np.array([(num_tot - float(num_s[k])) / max(den_tot - float(den_s[k]), 1e-30) for k in range(n_seeds)])
+        se = float(math.sqrt(((n_seeds - 1.0) / n_seeds) * np.sum((jk - jk.mean()) ** 2)))
+        return round(r_full, 5), round(se, 5)
+
+    def _summarize_sel(e_grid: np.ndarray, p_grid: np.ndarray, i_grid: np.ndarray) -> dict[str, Any]:
+        r_tot, se_tot = _jk_ratio(p_grid.sum(axis=(1, 2)), e_grid.sum(axis=(1, 2)))
+        ri_tot, sei_tot = _jk_ratio(i_grid.sum(axis=(1, 2)), e_grid.sum(axis=(1, 2)))
+        by_w = []
+        for iw in range(nw):
+            rw, sew = _jk_ratio(p_grid[:, iw, :].sum(axis=1), e_grid[:, iw, :].sum(axis=1))
+            riw, _ = _jk_ratio(i_grid[:, iw, :].sum(axis=1), e_grid[:, iw, :].sum(axis=1))
+            by_w.append({
+                "w_low_GeV": float(w_arr[iw]),
+                "w_high_GeV": float(w_arr[iw + 1]),
+                "epic_box_xsec_pb": round(float(e_grid[:, iw, :].sum(axis=1).mean()), 5),
+                "pauli_full_xsec_pb": round(float(p_grid[:, iw, :].sum(axis=1).mean()), 5),
+                "pauli_over_epic_ratio": rw,
+                "ratio_mc_se": sew,
+                "quantum_interference_only_ratio": riw,
+            })
+        by_m = []
+        for im in range(nm):
+            rm, sem = _jk_ratio(p_grid[:, :, im].sum(axis=1), e_grid[:, :, im].sum(axis=1))
+            rim, _ = _jk_ratio(i_grid[:, :, im].sum(axis=1), e_grid[:, :, im].sum(axis=1))
+            by_m.append({
+                "mass_low_GeV": float(m_arr[im]),
+                "mass_high_GeV": float(m_arr[im + 1]),
+                "pauli_over_epic_ratio": rm,
+                "ratio_mc_se": sem,
+                "quantum_interference_only_ratio": rim,
+            })
+        grid_2d = []
+        grid_2d_se = []
+        for iw in range(nw):
+            row_r, row_se = [], []
+            for im in range(nm):
+                rc, sec = _jk_ratio(p_grid[:, iw, im], e_grid[:, iw, im])
+                row_r.append(rc)
+                row_se.append(sec)
+            grid_2d.append(row_r)
+            grid_2d_se.append(row_se)
+        return {
+            "overall_8_to_12_GeV": {
+                "epic_box_xsec_pb": round(float(e_grid.sum(axis=(1, 2)).mean()), 5),
+                "pauli_full_xsec_pb": round(float(p_grid.sum(axis=(1, 2)).mean()), 5),
+                "pauli_over_epic_ratio": r_tot,
+                "ratio_mc_se": se_tot,
+                "quantum_interference_only_ratio": ri_tot,
+                "quantum_interference_mc_se": sei_tot,
+            },
+            "by_w_reco_bin": by_w,
+            "by_mass_reco_0p5GeV_bin": by_m,
+            "ratio_2d_w_by_mass_0p5GeV": grid_2d,
+            "ratio_2d_mc_se": grid_2d_se,
+        }
+
+    return {
+        "q2_true_max_GeV2": float(q2_max_domain),
+        "n_seeds": int(n_seeds),
+        "w_edges_GeV": w_arr.tolist(),
+        "mass_edges_0p5GeV": m_arr.tolist(),
+        "inclusive": _summarize_sel(epic_inc, pauli_inc, interf_inc),
+        "proton_tagged": _summarize_sel(epic_tag, pauli_tag, interf_tag),
+    }
+
+
 def run_validation(n_4body: int = 240_000, n_epa: int = 1_200_000) -> dict[str, Any]:
     """Run all QED and HERA literature cross-checks and assemble JSON summary."""
     bench_bytes = BENCHMARK_JSON.read_bytes()
@@ -1057,7 +1487,7 @@ def run_validation(n_4body: int = 240_000, n_epa: int = 1_200_000) -> dict[str, 
                 "iv8_relative_to_selected_used_pct": round(100.0 * (eff_xsec_iv8 / eff_xsec_used - 1.0), 3),
             }
 
-    # 3. Multi-seed Identical-electron Pauli antisymmetrization (cumulative & exclusive Q^2 slices)
+    # 3. Multi-seed Identical-electron Pauli antisymmetrization (cumulative, exclusive Q^2, and detector-level vs W & M)
     n_per_pauli_seed = max(n_4body // 24, 5_000)
     pauli_checks: dict[str, Any] = {}
     for q2_key, q2_cut in (("q2_lt_0p05", 0.05), ("q2_lt_1p0", 1.0), ("q2_lt_10p0", 10.0)):
@@ -1081,6 +1511,31 @@ def run_validation(n_4body: int = 240_000, n_epa: int = 1_200_000) -> dict[str, 
                 pauli_exclusive_slices[s_key][label] = _multiseed_pauli_check(
                     ep, q2_min_cut=q_lo, q2_max_cut=q_hi, n_per_seed=n_per_pauli_seed
                 )
+
+    n_det_seed = max(n_4body // 12, 10_000)
+    detector_pauli_w_mass = {
+        "description": (
+            "Identical-electron exchange evaluated through the actual bh_full_kinematics.cpp electron "
+            "assignment (central tracker+ECAL |eta|<3.55 vs low-Q^2 tagger -11.8<eta<-5.85 with -5.85<eta<-3.55 "
+            "beam-pipe gap, MinUpsilonDiff pair assignment, Double-Angle/JB W_reco, |(E-pz)-18|<=1.8 GeV, "
+            "min pT_e > 1.8 GeV, |deta_ee| < 2.8, and EICrecon-calibrated Roman-Pot/OMD proton tagging)."
+        ),
+        "9x275_q2_lt_1_5bin": evaluate_detector_pauli_vs_w_and_mass(
+            275.0, [20.0, 50.0, 55.0, 60.0, 65.0, 100.0], q2_max_domain=1.0, n_per_seed=n_det_seed, base_seed=810
+        ),
+        "9x275_q2_lt_10_5bin": evaluate_detector_pauli_vs_w_and_mass(
+            275.0, [20.0, 50.0, 55.0, 60.0, 65.0, 100.0], q2_max_domain=10.0, n_per_seed=n_det_seed, base_seed=820
+        ),
+        "9x275_q2_lt_10_4bin": evaluate_detector_pauli_vs_w_and_mass(
+            275.0, [20.0, 45.0, 55.0, 70.0, 100.0], q2_max_domain=10.0, n_per_seed=n_det_seed, base_seed=830
+        ),
+        "9x130_q2_lt_1_3bin": evaluate_detector_pauli_vs_w_and_mass(
+            130.0, [20.0, 40.0, 50.0, 70.0], q2_max_domain=1.0, n_per_seed=n_det_seed, base_seed=840
+        ),
+        "9x130_q2_lt_10_3bin": evaluate_detector_pauli_vs_w_and_mass(
+            130.0, [20.0, 40.0, 50.0, 70.0], q2_max_domain=10.0, n_per_seed=n_det_seed, base_seed=850
+        ),
+    }
 
     # 4. Truth-level 4-body QED in the ZEUS exclusive Upsilon window (9.0 <= M <= 10.7 GeV)
     zeus_hera_dimuon_qed = integrate_exact_4body(
@@ -1124,14 +1579,14 @@ def run_validation(n_4body: int = 240_000, n_epa: int = 1_200_000) -> dict[str, 
     #   5.0-6.8:  6.85 +- 0.40 +- 0.95 (total 1.0308)
     #   6.8-8.7:  3.16 +- 0.25 +- 0.44 (total 0.5061)
     #   8.7-10.6: 1.48 +- 0.17 +- 0.21 (total 0.2702)
-    #   10.6-12.8:0.78 +- 0.12 +- 0.12 (total 0.1697)
-    #   12.8-15.9:0.375+- 0.064+- 0.053(total 0.0831)
+    #   10.6-12.8:0.78 +- 0.13 +- 0.11 (total 0.1703)
+    #   12.8-15.9:0.375+- 0.065+- 0.052(total 0.0832)
     h1_bins_spec = [
         ("5.0_6.8", 6.85, 0.40, 0.95, h1_epa["dsdM_5.0_6.8_pb_per_GeV"]),
         ("6.8_8.7", 3.16, 0.25, 0.44, h1_epa["dsdM_6.8_8.7_pb_per_GeV"]),
         ("8.7_10.6_upsilon_window", 1.48, 0.17, 0.21, h1_epa["dsdM_8.7_10.6_pb_per_GeV"]),
-        ("10.6_12.8", 0.78, 0.12, 0.12, h1_epa["dsdM_10.6_12.8_pb_per_GeV"]),
-        ("12.8_15.9", 0.375, 0.064, 0.053, h1_epa["dsdM_12.8_15.9_pb_per_GeV"]),
+        ("10.6_12.8", 0.78, 0.13, 0.11, h1_epa["dsdM_10.6_12.8_pb_per_GeV"]),
+        ("12.8_15.9", 0.375, 0.065, 0.052, h1_epa["dsdM_12.8_15.9_pb_per_GeV"]),
     ]
     h1_table5_dict: dict[str, Any] = {}
     chi2_h1_1p0 = 0.0
@@ -1165,7 +1620,7 @@ def run_validation(n_4body: int = 240_000, n_epa: int = 1_200_000) -> dict[str, 
     # predicting B/S = r_0 * alpha implies S_pred(alpha) = N_tot / (1 + r_0 * alpha).
     zeus_n_tot = 159.0
     zeus_s_obs, zeus_s_err = 41.0, 13.0
-    r0_epic_zeus_cuts = 2.770
+    r0_epic_zeus_cuts = 2.765
     s_pred_1p0 = zeus_n_tot / (1.0 + r0_epic_zeus_cuts)
     s_pred_0p5 = zeus_n_tot / (1.0 + 0.5 * r0_epic_zeus_cuts)
     zeus_pull_1p0 = (s_pred_1p0 - zeus_s_obs) / zeus_s_err
@@ -1220,9 +1675,11 @@ def run_validation(n_4body: int = 240_000, n_epa: int = 1_200_000) -> dict[str, 
             ),
             "regimes": pauli_checks,
             "exclusive_q2_slices": pauli_exclusive_slices,
+            "detector_selected_pauli_vs_w_and_mass": detector_pauli_w_mass,
             "usage_note": (
-                "Fold exclusive_q2_slices against a selected sample's weighted Q^2 distribution via "
-                "fold_pauli_q2_composition() rather than applying the full-box Q^2 < 10 ratio directly."
+                "Truth-level exclusive_q2_slices ignore scattered-electron tagging and reconstruction assignment; "
+                "use detector_selected_pauli_vs_w_and_mass for W- and mass-dependent identical-electron exchange "
+                "through the actual bh_full_kinematics.cpp detector acceptance and MinUpsilonDiff pair assignment."
             ),
         },
         "hera_experimental_benchmarks": {

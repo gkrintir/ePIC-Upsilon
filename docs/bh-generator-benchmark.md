@@ -108,10 +108,10 @@ differential bins in H1 Table 5 (`5.0–6.8 GeV`: $6.16 \pm 0.02$ vs
 $6.85 \pm 0.40 \pm 0.95\text{ pb/GeV}$; `6.8–8.7 GeV`: $3.07 \pm 0.02$ vs
 $3.16 \pm 0.25 \pm 0.44$; `8.7–10.6 GeV` $\Upsilon$ window: $1.55 \pm 0.01$ vs
 $1.48 \pm 0.17 \pm 0.21$; `10.6–12.8 GeV`: $0.80 \pm 0.01$ vs
-$0.78 \pm 0.12 \pm 0.12$; `12.8–15.9 GeV`: $0.392 \pm 0.004$ vs
-$0.375 \pm 0.064 \pm 0.053\text{ pb/GeV}$), the `1.0×` QED prediction achieves
+$0.78 \pm 0.13 \pm 0.11$; `12.8–15.9 GeV`: $0.392 \pm 0.004$ vs
+$0.375 \pm 0.065 \pm 0.052\text{ pb/GeV}$), the `1.0×` QED prediction achieves
 $\chi^2/\text{ndf} = 0.61 / 5$, whereas a `0.5×` scaling yields
-$\chi^2/\text{ndf} = 40.10 / 5$ ($\Delta\chi^2 = 39.50$, **`6.28σ` exclusion**).
+$\chi^2/\text{ndf} = 40.05 / 5$ ($\Delta\chi^2 = 39.44$, **`6.28σ` exclusion**).
 
 Applying the exact four-body QED integrator (dipole proton form factors) to the
 `EpIC` high-mass steering box ($64 < Q'^2 < 196\text{ GeV}^2$,
@@ -131,14 +131,19 @@ section (`BH_TL` contributes `0.0065 ± 0.0006 pb` at `9×130` and
 unweighted arithmetic means in [`bh_generator_benchmark.json`](../analysis/config/bh_generator_benchmark.json)
 (`15.0584` and `14.8170 pb` at `9×130`; `25.5884` and `28.9489 pb` at `9×275`,
 where `hplus` seed `63721` at `33.99 ± 7.65 pb` pulls the unweighted mean above
-the straight eight-seed inverse-variance mean of `25.319 ± 0.278 pb`). Generator
-integration uncertainties, detector-template MC variances, and QED normalization
-differences (`−2.9%` at `9×130`, `−10.6%` at `9×275` relative to the conditional
-benchmark used) are kept strictly distinct, and [`bh_generator_benchmark.json`](../analysis/config/bh_generator_benchmark.json)
+the straight eight-seed inverse-variance mean of `25.319 ± 0.278 pb`). Holding
+the proton-tagged detector acceptances fixed, replacing the per-helicity
+conditional `EpIC` rates with the common labeled 4-body QED rate moves the
+daughter-fiducial `9×275` expectation at $2.5\text{ fb}^{-1}$ from `844.4` to
+`755.9` events, isolating the rate choice prior to identical-electron exchange
+or kinematic shape changes. Generator integration uncertainties, detector-template
+MC variances, and QED normalization differences (`−2.95%` at `9×130`, `−10.58%` at
+`9×275` relative to the conditional benchmark used) are kept strictly distinct,
+and [`bh_generator_benchmark.json`](../analysis/config/bh_generator_benchmark.json)
 is retained unchanged as the conditional working normalization until the
 pre-afterburner production logs are archived.
 
-### Identical-electron Pauli antisymmetrization (`1.0×` vs `0.5×`) and $Q^2$ matching
+### Identical-electron Pauli antisymmetrization (`1.0×` vs `0.5×`) and detector-level $W$ / mass scan
 
 For $e^-p \to e^-p\,e^-e^+$, there is no physical basis for applying a universal
 factor of $\frac{1}{2}$ to a labeled-assignment sample over disjoint spectator
@@ -147,11 +152,11 @@ $\frac{1}{2!}|\mathcal{M}_{\text{dir}}(k', l_-) - \mathcal{M}_{\text{ex}}(l_-, k
 over the unordered experimental acceptance $\mathcal{B}_1 \cup \mathcal{B}_2$
 gives $\frac{1}{2!} \times 2 = \mathbf{1.000}$ across
 $\mathcal{B}_1 \triangle \mathcal{B}_2$. Across eight independent common-random-number
-seeds (`8 × 10,000` points per regime) inside the central dielectron fiducial
+seeds (`8 × 10,000` points per regime) inside the truth-level central dielectron fiducial
 region ($8 \le M_{ee} \le 12\text{ GeV}$, $\min(p_{T,e^+}, p_{T,e^-}) > 1.8\text{ GeV}$,
 $|\Delta\eta_{ee}| < 2.8$, $|\eta_{e^\pm}| < 3.5$), the kinematic overlap
 $\mathcal{B}_1^{\text{fid}} \cap \mathcal{B}_2^{\text{fid}}$ is below `0.01%`,
-and the correlated jackknife ratio $\sigma_{\text{Pauli}} / \sigma_{\text{labeled}}$ is:
+and the truth-level correlated jackknife ratio $\sigma_{\text{Pauli}} / \sigma_{\text{labeled}}$ is:
 
 - **$Q^2 < 0.05\text{ GeV}^2$ (low-$Q^2$ tagger regime):**
   **`1.0026 ± 0.0007`** (`9×130`) and **`1.0018 ± 0.0005`** (`9×275`).
@@ -159,17 +164,59 @@ and the correlated jackknife ratio $\sigma_{\text{Pauli}} / \sigma_{\text{labele
   **`1.0276 ± 0.0043`** (`9×130`) and **`1.0216 ± 0.0030`** (`9×275`).
 - **$Q^2 < 10.0\text{ GeV}^2$ (full generated $Q^2$ range):**
   **`1.178 ± 0.025`** (`9×130`) and **`1.122 ± 0.017`** (`9×275`), driven by the
-  $1 \le Q^2 < 10\text{ GeV}^2$ radiative-$ep$ exchange tail where a hard
-  scattered beam electron enters the central acceptance while the soft spectator
-  stays backward. Because detector selections accept `~73%–79%` of weighted BH
-  events at $Q^2 < 0.05\text{ GeV}^2$ (`~84%–90%` at $Q^2 < 1\text{ GeV}^2$),
-  exclusive $Q^2$ slices in `qed_literature_validation.json` must be folded
-  against the selected sample's actual weighted $Q^2$ composition via
-  `fold_pauli_q2_composition()` rather than applying the full-box $Q^2 < 10$
-  ratio directly to detector yields.
+  $1 \le Q^2 < 10\text{ GeV}^2$ radiative-$ep$ exchange tail. Because truth-only
+  cuts with $Q^2_1 < 1\text{ GeV}^2$ leave the swapped virtuality $Q^2_2$
+  unconstrained and omit tracking boundaries, electron assignment, and recoil
+  tagging, truth-level ratios alone overstate low-$Q^2$ exchange at high $W$.
+
+To evaluate identical-electron exchange through the actual reconstruction
+(`evaluate_detector_pauli_vs_w_and_mass()`), eight common-random-number four-body
+seeds (`8 × 50,000` evaluations per regime, unrestricted pair mass down to
+$M_{ee,\text{true}} \ge 1\text{ GeV}$) pass unordered final-state electrons
+$\{e_1^-, e_2^-\}$ and $e^+$ through the ePIC
+central tracker+ECAL ($|\eta| < 3.55$, $E > 0.75\text{ GeV}$) and low-$Q^2$ tagger
+($-11.8 < \eta < -5.85$, $3.25 < E < 8.55\text{ GeV}$, separated by the
+$-5.85 < \eta < -3.55$ beam-pipe gap) acceptances, `MinUpsilonDiff` pair assignment
+across Scenario 1 (two central leptons + tagger electron) and Scenario 2 (three
+central leptons), Double-Angle / Jacquet–Blondel $(W_{\text{reco}}, Q^2_{\text{reco}})$,
+$|(E - p_z)_{\text{tot}} - 18| \le 1.8\text{ GeV}$, daughter-fiducial cuts
+($\min p_T > 1.8\text{ GeV}$, $|\Delta\eta| < 2.8$, $8 \le m_{\text{reco}} \le 12\text{ GeV}$),
+and EICrecon-calibrated central/tagger and Roman-Pot/OMD efficiencies:
+
+| Regime & $W_{\text{reco}}$ bin (GeV) | Tagged $\sigma_{\text{Pauli}}^{\text{det}} / \sigma_{\text{EpIC}}^{\text{det}}$ | Inclusive $\sigma_{\text{Pauli}}^{\text{det}} / \sigma_{\text{EpIC}}^{\text{det}}$ | Tagged pure quantum interference |
+|---|---:|---:|---:|
+| **`9×275`, $Q^2_{\text{true}} \le 1\text{ GeV}^2$, all $W$ (`20–100`)** | **`1.0000 ± 0.0008`** | **`0.9995 ± 0.0014`** | `1.0000 ± 0.0008` |
+| `9×275`, $Q^2_{\text{true}} \le 1\text{ GeV}^2$, `65–100` | `0.9984 ± 0.0062` | `0.9950 ± 0.0110` | `0.9984 ± 0.0062` |
+| **`9×275`, $Q^2_{\text{true}} \le 10\text{ GeV}^2$, all $W$ (`20–100`)** | **`1.0235 ± 0.0039`** | **`1.0286 ± 0.0050`** | `0.9977 ± 0.0019` |
+| `9×275`, $Q^2_{\text{true}} \le 10\text{ GeV}^2$, `20–50` | `1.0000 ± 0.0003` | `1.0000 ± 0.0003` | `1.0000 ± 0.0003` |
+| `9×275`, $Q^2_{\text{true}} \le 10\text{ GeV}^2$, `50–55` / `55–60` / `60–65` | `1.0009` / `1.0038` / `0.9944` | `1.0004` / `1.0033` / `0.9952` | `1.0009` / `1.0038` / `0.9944` |
+| `9×275`, $Q^2_{\text{true}} \le 10\text{ GeV}^2$, **`65–100`** (`70–100`) | **`1.1546 ± 0.0238`** (`1.2067 ± 0.0342`) | **`1.1122 ± 0.0188`** (`1.1554 ± 0.0252`) | `0.9848` (`0.9617`) |
+| **`9×130`, $Q^2_{\text{true}} \le 1\text{ GeV}^2$, all $W$ (`20–70`)** | **`1.0008 ± 0.0005`** | **`1.0018 ± 0.0011`** | `1.0008 ± 0.0005` |
+| **`9×130`, $Q^2_{\text{true}} \le 10\text{ GeV}^2$, all $W$ (`20–70`)** | **`1.0308 ± 0.0049`** | **`1.0468 ± 0.0080`** | `0.9991 ± 0.0014` |
+| `9×130`, $Q^2_{\text{true}} \le 10\text{ GeV}^2$, `20–40` / `40–50` / **`50–70`** | `0.9999` / `1.0043` / **`1.2235 ± 0.0405`** | `0.9999` / `1.0048` / **`1.2117 ± 0.0416`** | `0.9999` / `1.0042` / `0.9882` |
+
+Two structural physics features emerge through the detector selection:
+
+1. **Exact low-$Q^2$ protection ($Q^2_{\text{true}} \le 1\text{ GeV}^2$):** mis-assigning
+   the scattered beam electron as an $\Upsilon$ daughter passing $p_T > 1.8\text{ GeV}$
+   kinematically requires $Q^2_{\text{true}} \ge p_T^2 / (1 - y) > 3.24\text{ GeV}^2$,
+   so mis-pairing is identically zero for $Q^2_{\text{true}} \le 1\text{ GeV}^2$ across
+   all $W_{\text{reco}}$ (`1.0000 ± 0.0008` at `9×275`, `0.9984 ± 0.0062` in `65–100 GeV`).
+2. **Localized high-$W_{\text{reco}}$ mis-pairing for $3.24 < Q^2_{\text{true}} \le 10\text{ GeV}^2$:**
+   pure quantum Fermi–Dirac interference $1 - \text{Re}(\mathcal{M}_{\text{dir}}\mathcal{M}_{\text{ex}}^*)/|\mathcal{M}_{\text{dir}}|^2$
+   is `< 0.7%` integrated (`−1.5%` to `−3.8%` in the highest $W$ bin), whereas
+   low-mass pair production ($M_{ee,\text{true}} < 8\text{ GeV}$, outside the `EpIC`
+   $Q'^2 \ge 64\text{ GeV}^2$ box) with a hard scattered electron ($p_T > 1.8\text{ GeV}$)
+   and a soft backward pair electron reconstructs at high $y_{\text{reco}}$ and adds
+   `+15.5% ± 2.4%` tagged (`+11.2% ± 1.9%` inclusive) in `65–100 GeV` at `9×275`
+   (`+22.3% ± 4.1%` in `50–70 GeV` at `9×130`), while leaving $W_{\text{reco}} < 65\text{ GeV}$
+   (`9×275`) and $W_{\text{reco}} < 50\text{ GeV}$ (`9×130`) unchanged within `0.6%`.
+   The full 2D $(W_{\text{reco}}, m_{\text{reco}})$ ratio matrices are stored in
+   [`qed_literature_validation.json`](../analysis/data/bh_pilot/qed_literature_validation.json)
+   for downstream mass- and $W$-shape systematic propagation.
 
 Independent HERA data confirm the `1.0×` QED normalization and exclude a `0.5×`
-factor at **`9.30σ` combined** ($\Delta\chi^2 = 86.51$):
+factor at **`9.30σ` combined** ($\Delta\chi^2 = 86.48$):
 
 1. **H1 elastic $ep \to e\mu^+\mu^-p$ ([*Phys. Lett. B* 583 (2004) 28](https://arxiv.org/abs/hep-ex/0311015), Table 5):**
    excludes `0.5×` at **`6.28σ`** across the five high-mass differential bins
@@ -186,9 +233,9 @@ factor at **`9.30σ` combined** ($\Delta\chi^2 = 86.51$):
    proton-dissociation subtraction, which enters untagged quasi-elastic BH and
    exclusive $\Upsilon$ at comparable `~25%` fractional levels while `lAger`
    $\sigma(\gamma p \to \Upsilon p)$ is anchored directly to HERA), our `1.0×`
-   ePIC `9×275` ratio under ZEUS kinematic cuts ($B/S = 2.77$) predicts
-   $S = 159 / (1 + 2.77) = 42.2$ (`+0.09σ`), whereas `0.5×` ($B/S = 1.385$)
-   requires $S = 66.7$ (**`+1.97σ` tension** when accounting for the exact
+   ePIC `9×275` ratio under ZEUS kinematic cuts ($B/S = 2.765 \pm 0.071$) predicts
+   $S = 159 / (1 + 2.765) = 42.2$ (`+0.10σ`), whereas `0.5×` ($B/S = 1.383$)
+   requires $S = 66.7$ (**`+1.98σ` tension** when accounting for the exact
    $B = 159 - S$ anti-correlation).
 
 Replay the saved [machine-readable validation](../analysis/data/bh_pilot/qed_literature_validation.json)

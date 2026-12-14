@@ -85,6 +85,19 @@ def weighted_efficiency(template, rebin=1, bins=slice(None)):
             or generated**2 > template["n_generated"] * generated_w2 * (1 + 1e-10)):
         raise ValueError("weighted histogram is inconsistent with the event counts")
     efficiency = selected / generated
+    cross_w2 = template.get("sumw2_cross_bins")
+    if cross_w2 is not None:
+        cross_w2 = np.asarray(cross_w2, dtype=float)[bins]
+        if rebin != 1:
+            cross_w2 = cross_w2.reshape(-1, rebin).sum(axis=1)
+        if (cross_w2.shape != counts.shape or not np.all(np.isfinite(cross_w2))
+                or np.any(cross_w2 < selected_w2 * (1 - 1e-10))
+                or cross_w2.sum() > generated_w2 * (1 + 1e-10)):
+            raise ValueError("invalid cross sum of TFoam weights")
+        variance = np.maximum(
+            0.0, selected_w2 - 2.0 * efficiency * cross_w2 + efficiency**2 * generated_w2
+        ) / generated**2
+        return efficiency, variance
     # The numerator events also occur in the denominator of this ratio.
     variance = ((1 - efficiency)**2 * selected_w2
                 + efficiency**2 * np.maximum(0, generated_w2 - selected_w2)) / generated**2

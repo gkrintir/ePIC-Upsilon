@@ -9,16 +9,19 @@ from .project_bh import BENCHMARK, MASS_EDGES, inspect_template
 W_EDGES = np.array([20., 50., 55., 60., 65., 100.])
 
 
-def ratio_covariance(sumw, sumw2, total, total_w2):
+def ratio_covariance(sumw, sumw2, total, total_w2, cross_sumw2=None):
     """Covariance of disjoint weighted-bin fractions with a common generated denominator.
 
-    Each event contributes w*(I_bin - p_bin) / total to the influence vector.
-    Unselected events contribute -w*p_bin/total. Flattening is W-major.
+    Each event contributes w*(p_surv*I_bin - r_bin) / total to the influence vector.
+    Unselected events contribute -w*r_bin/total. Flattening is W-major.
     """
     p = np.asarray(sumw, dtype=float).ravel() / total
     q = np.asarray(sumw2, dtype=float).ravel()
-    cross = np.outer(q, p)
-    return (np.diag(q) - cross - cross.T + total_w2 * np.outer(p, p)) / total**2
+    qc = q if cross_sumw2 is None else np.asarray(cross_sumw2, dtype=float).ravel()
+    cross = np.outer(qc, p)
+    cov = (np.diag(q) - cross - cross.T + total_w2 * np.outer(p, p)) / total**2
+    np.fill_diagonal(cov, np.maximum(0.0, np.diag(cov)))
+    return cov
 
 
 def moments(chunks, shape, window=False):
