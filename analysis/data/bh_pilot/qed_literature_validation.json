@@ -1,0 +1,2923 @@
+{
+  "benchmark_file": "analysis/config/bh_generator_benchmark.json",
+  "benchmark_sha256": "6f90a751afe0e8a6fa97b4a322fe448435753c0f41609fba6a25ed7f2140ffe6",
+  "epic_seed_averaging_prescriptions": {
+    "9x130": {
+      "equal_luminosity_unweighted_used_pb": {
+        "value": 14.937716,
+        "mc_se": 0.352635
+      },
+      "equal_luminosity_propagated_foam_se_pb": 0.280674,
+      "hminus_used_pb": {
+        "value": 15.058443,
+        "mc_se": 0.515557
+      },
+      "hplus_used_pb": {
+        "value": 14.816989,
+        "mc_se": 0.481257
+      },
+      "all_8_seeds_inverse_variance_pb": {
+        "value": 14.288048,
+        "mc_se": 0.148433
+      },
+      "helicity_grouped_inverse_variance_pb": {
+        "value": 14.313932,
+        "mc_se": 0.15344
+      },
+      "hminus_4_seeds_inverse_variance_pb": {
+        "value": 14.21177,
+        "mc_se": 0.187503
+      },
+      "hplus_4_seeds_inverse_variance_pb": {
+        "value": 14.416094,
+        "mc_se": 0.242937
+      },
+      "prescription_note": "Projections use 0.5*(sigma_hminus + sigma_hplus) from unweighted 4-seed arithmetic means with max(propagated FOAM SE, empirical between-seed SE) per helicity. all_8_seeds_inverse_variance_pb weights all 8 runs by 1/sigma_i^2; helicity_grouped_inverse_variance_pb averages the two 4-seed inverse-variance helicity means."
+    },
+    "9x275": {
+      "equal_luminosity_unweighted_used_pb": {
+        "value": 27.268641,
+        "mc_se": 1.213854
+      },
+      "equal_luminosity_propagated_foam_se_pb": 1.174685,
+      "hminus_used_pb": {
+        "value": 25.588372,
+        "mc_se": 0.74309
+      },
+      "hplus_used_pb": {
+        "value": 28.948909,
+        "mc_se": 2.311186
+      },
+      "all_8_seeds_inverse_variance_pb": {
+        "value": 25.319284,
+        "mc_se": 0.277533
+      },
+      "helicity_grouped_inverse_variance_pb": {
+        "value": 25.653889,
+        "mc_se": 0.331187
+      },
+      "hminus_4_seeds_inverse_variance_pb": {
+        "value": 25.040697,
+        "mc_se": 0.315697
+      },
+      "hplus_4_seeds_inverse_variance_pb": {
+        "value": 26.267082,
+        "mc_se": 0.582302
+      },
+      "prescription_note": "Projections use 0.5*(sigma_hminus + sigma_hplus) from unweighted 4-seed arithmetic means with max(propagated FOAM SE, empirical between-seed SE) per helicity. all_8_seeds_inverse_variance_pb weights all 8 runs by 1/sigma_i^2; helicity_grouped_inverse_variance_pb averages the two 4-seed inverse-variance helicity means."
+    }
+  },
+  "pilot_selected_yield_sensitivity": {
+    "9x130": {
+      "pilot_acceptance_hminus": 0.03313,
+      "pilot_acceptance_hplus": 0.038517,
+      "accepted_cross_section_used_pb": 0.534797,
+      "accepted_cross_section_qed_pb": 0.519345,
+      "accepted_cross_section_iv8_pb": 0.511849,
+      "qed_relative_to_selected_used_pct": -2.889,
+      "iv8_relative_to_selected_used_pct": -4.291
+    },
+    "9x275": {
+      "pilot_acceptance_hminus": 0.040246,
+      "pilot_acceptance_hplus": 0.040483,
+      "accepted_cross_section_used_pb": 1.10088,
+      "accepted_cross_section_qed_pb": 0.984207,
+      "accepted_cross_section_iv8_pb": 1.021996,
+      "qed_relative_to_selected_used_pct": -10.598,
+      "iv8_relative_to_selected_used_pct": -7.166
+    }
+  },
+  "epic_box_checks": {
+    "9x130_low_mass_control_2_to_18_GeV2": {
+      "epic_log_pb": {
+        "value": 3342.259816,
+        "mc_se": 116.820105
+      },
+      "exact_4body_qed": {
+        "bh_sl_pb": {
+          "value": 2892.949467,
+          "mc_se": 9.642165
+        },
+        "bh_tl_pb": {
+          "value": 3.094997,
+          "mc_se": 0.763622
+        },
+        "bh_labeled_pb": {
+          "value": 2895.992713,
+          "mc_se": 9.666242
+        }
+      },
+      "bdp_epa_pb": {
+        "value": 3865.649269,
+        "mc_se": 235.206789
+      }
+    },
+    "9x130_high_mass_64_to_196_GeV2": {
+      "epic_benchmark_pb": {
+        "value": 14.937716,
+        "mc_se": 0.352635
+      },
+      "epic_all_8_seeds_iv_pb": {
+        "value": 14.288048,
+        "mc_se": 0.148433
+      },
+      "epic_helicity_grouped_iv_pb": {
+        "value": 14.313932,
+        "mc_se": 0.15344
+      },
+      "exact_4body_qed": {
+        "bh_sl_pb": {
+          "value": 14.492579,
+          "mc_se": 0.045724
+        },
+        "bh_tl_pb": {
+          "value": 0.006454,
+          "mc_se": 0.000633
+        },
+        "bh_labeled_pb": {
+          "value": 14.497305,
+          "mc_se": 0.045742
+        }
+      },
+      "bdp_epa_pb": {
+        "value": 15.397147,
+        "mc_se": 0.44711
+      },
+      "qed_relative_to_rate_used_pct": -2.948,
+      "qed_relative_to_all_8_seeds_iv_pct": 1.465
+    },
+    "9x275_high_mass_64_to_196_GeV2": {
+      "epic_benchmark_pb": {
+        "value": 27.268641,
+        "mc_se": 1.213854
+      },
+      "epic_all_8_seeds_iv_pb": {
+        "value": 25.319284,
+        "mc_se": 0.277533
+      },
+      "epic_helicity_grouped_iv_pb": {
+        "value": 25.653889,
+        "mc_se": 0.331187
+      },
+      "exact_4body_qed": {
+        "bh_sl_pb": {
+          "value": 24.370343,
+          "mc_se": 0.075254
+        },
+        "bh_tl_pb": {
+          "value": 0.010361,
+          "mc_se": 0.002162
+        },
+        "bh_labeled_pb": {
+          "value": 24.383087,
+          "mc_se": 0.075307
+        }
+      },
+      "bdp_epa_pb": {
+        "value": 26.917521,
+        "mc_se": 1.172649
+      },
+      "qed_relative_to_rate_used_pct": -10.582,
+      "qed_relative_to_all_8_seeds_iv_pct": -3.698
+    }
+  },
+  "identical_electron_pauli_checks_fiducial": {
+    "fiducial_definition": "8 <= M_ee <= 12 GeV, min(pT_e+, pT_e-) > 1.8 GeV, |eta_e+ - eta_e-| < 2.8, |eta_e+-| < 3.5, W in [20, 70 or 100] GeV",
+    "regimes": {
+      "q2_lt_0p05": {
+        "q2_max_GeV2": 0.05,
+        "9x130": {
+          "n_seeds": 8,
+          "samples_per_seed": 10000,
+          "labeled_pb": {
+            "value": 1.344141,
+            "mc_se": 0.006737
+          },
+          "pauli_antisym_pb": {
+            "value": 1.347569,
+            "mc_se": 0.007239
+          },
+          "exchange_pb": {
+            "value": 0.00386,
+            "mc_se": 0.000869
+          },
+          "kinematic_overlap_pb": {
+            "value": 0.0,
+            "mc_se": 0.0
+          },
+          "pauli_over_labeled_ratio": 1.00255,
+          "pauli_over_labeled_ratio_mc_se": 0.00066,
+          "per_seed_ratios": [
+            1.00138,
+            1.00324,
+            1.00679,
+            1.00267,
+            1.00158,
+            1.00199,
+            1.00161,
+            1.00105
+          ]
+        },
+        "9x275": {
+          "n_seeds": 8,
+          "samples_per_seed": 10000,
+          "labeled_pb": {
+            "value": 2.439886,
+            "mc_se": 0.011372
+          },
+          "pauli_antisym_pb": {
+            "value": 2.444339,
+            "mc_se": 0.012063
+          },
+          "exchange_pb": {
+            "value": 0.004916,
+            "mc_se": 0.001202
+          },
+          "kinematic_overlap_pb": {
+            "value": 0.0,
+            "mc_se": 0.0
+          },
+          "pauli_over_labeled_ratio": 1.00183,
+          "pauli_over_labeled_ratio_mc_se": 0.00051,
+          "per_seed_ratios": [
+            1.0009,
+            1.00227,
+            1.00512,
+            1.00202,
+            1.00113,
+            1.00123,
+            1.00115,
+            1.00072
+          ]
+        }
+      },
+      "q2_lt_1p0": {
+        "q2_max_GeV2": 1.0,
+        "9x130": {
+          "n_seeds": 8,
+          "samples_per_seed": 10000,
+          "labeled_pb": {
+            "value": 1.659103,
+            "mc_se": 0.008917
+          },
+          "pauli_antisym_pb": {
+            "value": 1.704956,
+            "mc_se": 0.014442
+          },
+          "exchange_pb": {
+            "value": 0.051656,
+            "mc_se": 0.00782
+          },
+          "kinematic_overlap_pb": {
+            "value": 0.0,
+            "mc_se": 0.0
+          },
+          "pauli_over_labeled_ratio": 1.02764,
+          "pauli_over_labeled_ratio_mc_se": 0.00429,
+          "per_seed_ratios": [
+            1.02303,
+            1.02766,
+            1.03748,
+            1.02895,
+            1.05145,
+            1.01981,
+            1.01882,
+            1.01315
+          ]
+        },
+        "9x275": {
+          "n_seeds": 8,
+          "samples_per_seed": 10000,
+          "labeled_pb": {
+            "value": 2.982839,
+            "mc_se": 0.01629
+          },
+          "pauli_antisym_pb": {
+            "value": 3.047368,
+            "mc_se": 0.021511
+          },
+          "exchange_pb": {
+            "value": 0.071867,
+            "mc_se": 0.009438
+          },
+          "kinematic_overlap_pb": {
+            "value": 0.0,
+            "mc_se": 0.0
+          },
+          "pauli_over_labeled_ratio": 1.02163,
+          "pauli_over_labeled_ratio_mc_se": 0.00304,
+          "per_seed_ratios": [
+            1.01536,
+            1.01921,
+            1.0277,
+            1.021,
+            1.03861,
+            1.01392,
+            1.01279,
+            1.02415
+          ]
+        }
+      },
+      "q2_lt_10p0": {
+        "q2_max_GeV2": 10.0,
+        "9x130": {
+          "n_seeds": 8,
+          "samples_per_seed": 10000,
+          "labeled_pb": {
+            "value": 1.870404,
+            "mc_se": 0.010708
+          },
+          "pauli_antisym_pb": {
+            "value": 2.20348,
+            "mc_se": 0.052297
+          },
+          "exchange_pb": {
+            "value": 0.367616,
+            "mc_se": 0.05088
+          },
+          "kinematic_overlap_pb": {
+            "value": 0.0,
+            "mc_se": 0.0
+          },
+          "pauli_over_labeled_ratio": 1.17808,
+          "pauli_over_labeled_ratio_mc_se": 0.0248,
+          "per_seed_ratios": [
+            1.19142,
+            1.12692,
+            1.24484,
+            1.20105,
+            1.19478,
+            1.28051,
+            1.12079,
+            1.06148
+          ]
+        },
+        "9x275": {
+          "n_seeds": 8,
+          "samples_per_seed": 10000,
+          "labeled_pb": {
+            "value": 3.348419,
+            "mc_se": 0.01908
+          },
+          "pauli_antisym_pb": {
+            "value": 3.756982,
+            "mc_se": 0.066247
+          },
+          "exchange_pb": {
+            "value": 0.452409,
+            "mc_se": 0.06147
+          },
+          "kinematic_overlap_pb": {
+            "value": 0.0,
+            "mc_se": 0.0
+          },
+          "pauli_over_labeled_ratio": 1.12202,
+          "pauli_over_labeled_ratio_mc_se": 0.01729,
+          "per_seed_ratios": [
+            1.10847,
+            1.11914,
+            1.18133,
+            1.12528,
+            1.1257,
+            1.19432,
+            1.07775,
+            1.04289
+          ]
+        }
+      }
+    },
+    "exclusive_q2_slices": {
+      "q2_0_to_0p05": {
+        "q2_min_GeV2": 0.0,
+        "q2_max_GeV2": 0.05,
+        "9x130": {
+          "n_seeds": 8,
+          "samples_per_seed": 10000,
+          "labeled_pb": {
+            "value": 1.344141,
+            "mc_se": 0.006737
+          },
+          "pauli_antisym_pb": {
+            "value": 1.347569,
+            "mc_se": 0.007239
+          },
+          "exchange_pb": {
+            "value": 0.00386,
+            "mc_se": 0.000869
+          },
+          "kinematic_overlap_pb": {
+            "value": 0.0,
+            "mc_se": 0.0
+          },
+          "pauli_over_labeled_ratio": 1.00255,
+          "pauli_over_labeled_ratio_mc_se": 0.00066,
+          "per_seed_ratios": [
+            1.00138,
+            1.00324,
+            1.00679,
+            1.00267,
+            1.00158,
+            1.00199,
+            1.00161,
+            1.00105
+          ]
+        },
+        "9x275": {
+          "n_seeds": 8,
+          "samples_per_seed": 10000,
+          "labeled_pb": {
+            "value": 2.439886,
+            "mc_se": 0.011372
+          },
+          "pauli_antisym_pb": {
+            "value": 2.444339,
+            "mc_se": 0.012063
+          },
+          "exchange_pb": {
+            "value": 0.004916,
+            "mc_se": 0.001202
+          },
+          "kinematic_overlap_pb": {
+            "value": 0.0,
+            "mc_se": 0.0
+          },
+          "pauli_over_labeled_ratio": 1.00183,
+          "pauli_over_labeled_ratio_mc_se": 0.00051,
+          "per_seed_ratios": [
+            1.0009,
+            1.00227,
+            1.00512,
+            1.00202,
+            1.00113,
+            1.00123,
+            1.00115,
+            1.00072
+          ]
+        }
+      },
+      "q2_0p05_to_1p0": {
+        "q2_min_GeV2": 0.05,
+        "q2_max_GeV2": 1.0,
+        "9x130": {
+          "n_seeds": 8,
+          "samples_per_seed": 10000,
+          "labeled_pb": {
+            "value": 0.315395,
+            "mc_se": 0.002047
+          },
+          "pauli_antisym_pb": {
+            "value": 0.365889,
+            "mc_se": 0.008457
+          },
+          "exchange_pb": {
+            "value": 0.055117,
+            "mc_se": 0.008013
+          },
+          "kinematic_overlap_pb": {
+            "value": 0.0,
+            "mc_se": 0.0
+          },
+          "pauli_over_labeled_ratio": 1.1601,
+          "pauli_over_labeled_ratio_mc_se": 0.02153,
+          "per_seed_ratios": [
+            1.28294,
+            1.17956,
+            1.15095,
+            1.11798,
+            1.16337,
+            1.18203,
+            1.10746,
+            1.09169
+          ]
+        },
+        "9x275": {
+          "n_seeds": 8,
+          "samples_per_seed": 10000,
+          "labeled_pb": {
+            "value": 0.544264,
+            "mc_se": 0.003221
+          },
+          "pauli_antisym_pb": {
+            "value": 0.604631,
+            "mc_se": 0.007879
+          },
+          "exchange_pb": {
+            "value": 0.066106,
+            "mc_se": 0.006991
+          },
+          "kinematic_overlap_pb": {
+            "value": 0.0,
+            "mc_se": 0.0
+          },
+          "pauli_over_labeled_ratio": 1.11092,
+          "pauli_over_labeled_ratio_mc_se": 0.0102,
+          "per_seed_ratios": [
+            1.16047,
+            1.13146,
+            1.11042,
+            1.0807,
+            1.12274,
+            1.11724,
+            1.07985,
+            1.08289
+          ]
+        }
+      },
+      "q2_1p0_to_10p0": {
+        "q2_min_GeV2": 1.0,
+        "q2_max_GeV2": 10.0,
+        "9x130": {
+          "n_seeds": 8,
+          "samples_per_seed": 10000,
+          "labeled_pb": {
+            "value": 0.211516,
+            "mc_se": 0.001237
+          },
+          "pauli_antisym_pb": {
+            "value": 0.491444,
+            "mc_se": 0.037521
+          },
+          "exchange_pb": {
+            "value": 0.308466,
+            "mc_se": 0.040825
+          },
+          "kinematic_overlap_pb": {
+            "value": 1.9e-05,
+            "mc_se": 1.2e-05
+          },
+          "pauli_over_labeled_ratio": 2.32343,
+          "pauli_over_labeled_ratio_mc_se": 0.17113,
+          "per_seed_ratios": [
+            2.85736,
+            2.56702,
+            2.41936,
+            1.82659,
+            1.97503,
+            3.08784,
+            1.93985,
+            1.8905
+          ]
+        },
+        "9x275": {
+          "n_seeds": 8,
+          "samples_per_seed": 10000,
+          "labeled_pb": {
+            "value": 0.366464,
+            "mc_se": 0.002498
+          },
+          "pauli_antisym_pb": {
+            "value": 0.744466,
+            "mc_se": 0.056085
+          },
+          "exchange_pb": {
+            "value": 0.41652,
+            "mc_se": 0.060424
+          },
+          "kinematic_overlap_pb": {
+            "value": 0.000122,
+            "mc_se": 5.9e-05
+          },
+          "pauli_over_labeled_ratio": 2.03148,
+          "pauli_over_labeled_ratio_mc_se": 0.1444,
+          "per_seed_ratios": [
+            2.68939,
+            2.28175,
+            2.13682,
+            1.64024,
+            1.79704,
+            2.39449,
+            1.66145,
+            1.61789
+          ]
+        }
+      }
+    },
+    "detector_selected_pauli_vs_w_and_mass": {
+      "description": "Identical-electron exchange evaluated with the full antisymmetrized amplitude |M_12 - M_21|^2 and exact swapped-assignment multiplicity (0.5 on D_1 cap D_2, 1.0 on D_1 \\ D_2) through the actual bh_full_kinematics.cpp electron assignment (central tracker+ECAL |eta|<3.55 vs low-Q^2 tagger -11.8<eta<-5.85 with -5.85<eta<-3.55 beam-pipe gap, MinUpsilonDiff pair assignment, Double-Angle/JB W_reco, |(E-pz)-18|<=1.8 GeV, min pT_e > 1.8 GeV, |deta_ee| < 2.8, and EICrecon-calibrated Roman-Pot/OMD proton tagging).",
+      "9x275_q2_lt_1_5bin": {
+        "q2_true_max_GeV2": 1.0,
+        "n_seeds": 8,
+        "n_per_seed": 100000,
+        "w_edges_GeV": [
+          20.0,
+          50.0,
+          55.0,
+          60.0,
+          65.0,
+          100.0
+        ],
+        "mass_edges_0p5GeV": [
+          8.0,
+          8.5,
+          9.0,
+          9.5,
+          10.0,
+          10.5,
+          11.0,
+          11.5,
+          12.0
+        ],
+        "inclusive": {
+          "overall_8_to_12_GeV": {
+            "epic_box_xsec_pb": 0.63494,
+            "pauli_full_xsec_pb": 0.64261,
+            "pauli_over_epic_ratio": 1.01208,
+            "ratio_mc_se": 0.00151,
+            "in_box_pauli_over_epic_ratio": 1.01208,
+            "in_box_pauli_mc_se": 0.00151,
+            "quantum_interference_only_ratio": 0.99905,
+            "quantum_interference_mc_se": 0.00046
+          },
+          "by_w_reco_bin": [
+            {
+              "w_low_GeV": 20.0,
+              "w_high_GeV": 50.0,
+              "epic_box_xsec_pb": 0.33079,
+              "pauli_full_xsec_pb": 0.33089,
+              "pauli_over_epic_ratio": 1.0003,
+              "ratio_mc_se": 0.00012,
+              "in_box_pauli_over_epic_ratio": 1.0003,
+              "quantum_interference_only_ratio": 1.00015
+            },
+            {
+              "w_low_GeV": 50.0,
+              "w_high_GeV": 55.0,
+              "epic_box_xsec_pb": 0.05578,
+              "pauli_full_xsec_pb": 0.05588,
+              "pauli_over_epic_ratio": 1.00177,
+              "ratio_mc_se": 0.00096,
+              "in_box_pauli_over_epic_ratio": 1.00177,
+              "quantum_interference_only_ratio": 1.00101
+            },
+            {
+              "w_low_GeV": 55.0,
+              "w_high_GeV": 60.0,
+              "epic_box_xsec_pb": 0.05133,
+              "pauli_full_xsec_pb": 0.05137,
+              "pauli_over_epic_ratio": 1.00078,
+              "ratio_mc_se": 0.00067,
+              "in_box_pauli_over_epic_ratio": 1.00078,
+              "quantum_interference_only_ratio": 0.99986
+            },
+            {
+              "w_low_GeV": 60.0,
+              "w_high_GeV": 65.0,
+              "epic_box_xsec_pb": 0.04367,
+              "pauli_full_xsec_pb": 0.04376,
+              "pauli_over_epic_ratio": 1.002,
+              "ratio_mc_se": 0.00142,
+              "in_box_pauli_over_epic_ratio": 1.002,
+              "quantum_interference_only_ratio": 1.00073
+            },
+            {
+              "w_low_GeV": 65.0,
+              "w_high_GeV": 100.0,
+              "epic_box_xsec_pb": 0.15337,
+              "pauli_full_xsec_pb": 0.16071,
+              "pauli_over_epic_ratio": 1.04787,
+              "ratio_mc_se": 0.00683,
+              "in_box_pauli_over_epic_ratio": 1.04787,
+              "quantum_interference_only_ratio": 0.99521
+            }
+          ],
+          "by_mass_reco_0p5GeV_bin": [
+            {
+              "mass_low_GeV": 8.0,
+              "mass_high_GeV": 8.5,
+              "pauli_over_epic_ratio": 1.02087,
+              "ratio_mc_se": 0.0074,
+              "in_box_pauli_over_epic_ratio": 1.02087,
+              "quantum_interference_only_ratio": 0.99956
+            },
+            {
+              "mass_low_GeV": 8.5,
+              "mass_high_GeV": 9.0,
+              "pauli_over_epic_ratio": 1.01061,
+              "ratio_mc_se": 0.00247,
+              "in_box_pauli_over_epic_ratio": 1.01061,
+              "quantum_interference_only_ratio": 1.00013
+            },
+            {
+              "mass_low_GeV": 9.0,
+              "mass_high_GeV": 9.5,
+              "pauli_over_epic_ratio": 1.00923,
+              "ratio_mc_se": 0.0017,
+              "in_box_pauli_over_epic_ratio": 1.00923,
+              "quantum_interference_only_ratio": 0.99785
+            },
+            {
+              "mass_low_GeV": 9.5,
+              "mass_high_GeV": 10.0,
+              "pauli_over_epic_ratio": 1.00889,
+              "ratio_mc_se": 0.00255,
+              "in_box_pauli_over_epic_ratio": 1.00889,
+              "quantum_interference_only_ratio": 0.99874
+            },
+            {
+              "mass_low_GeV": 10.0,
+              "mass_high_GeV": 10.5,
+              "pauli_over_epic_ratio": 1.00963,
+              "ratio_mc_se": 0.00309,
+              "in_box_pauli_over_epic_ratio": 1.00963,
+              "quantum_interference_only_ratio": 0.99813
+            },
+            {
+              "mass_low_GeV": 10.5,
+              "mass_high_GeV": 11.0,
+              "pauli_over_epic_ratio": 1.00702,
+              "ratio_mc_se": 0.00136,
+              "in_box_pauli_over_epic_ratio": 1.00702,
+              "quantum_interference_only_ratio": 0.99795
+            },
+            {
+              "mass_low_GeV": 11.0,
+              "mass_high_GeV": 11.5,
+              "pauli_over_epic_ratio": 1.00935,
+              "ratio_mc_se": 0.00244,
+              "in_box_pauli_over_epic_ratio": 1.00935,
+              "quantum_interference_only_ratio": 1.00076
+            },
+            {
+              "mass_low_GeV": 11.5,
+              "mass_high_GeV": 12.0,
+              "pauli_over_epic_ratio": 1.00684,
+              "ratio_mc_se": 0.00172,
+              "in_box_pauli_over_epic_ratio": 1.00684,
+              "quantum_interference_only_ratio": 0.99828
+            }
+          ],
+          "ratio_2d_w_by_mass_0p5GeV": [
+            [
+              1.00109,
+              1.00036,
+              1.00021,
+              0.99959,
+              1.00005,
+              0.99949,
+              1.00008,
+              0.99986
+            ],
+            [
+              0.99987,
+              1.00314,
+              1.00513,
+              1.0016,
+              1.00077,
+              1.00264,
+              0.99887,
+              0.99912
+            ],
+            [
+              1.00002,
+              0.99906,
+              1.0019,
+              0.99767,
+              1.00307,
+              1.00263,
+              1.00225,
+              1.00457
+            ],
+            [
+              1.00166,
+              1.00158,
+              1.00379,
+              1.00182,
+              1.00237,
+              0.99916,
+              1.00071,
+              1.0056
+            ],
+            [
+              1.08786,
+              1.04424,
+              1.03571,
+              1.03598,
+              1.03761,
+              1.02541,
+              1.03409,
+              1.0224
+            ]
+          ],
+          "ratio_2d_mc_se": [
+            [
+              0.00032,
+              0.00045,
+              0.00035,
+              0.0004,
+              0.00019,
+              0.0004,
+              0.00034,
+              0.00019
+            ],
+            [
+              0.00319,
+              0.00203,
+              0.00123,
+              0.00121,
+              0.00143,
+              0.00112,
+              0.00124,
+              0.00118
+            ],
+            [
+              0.00146,
+              0.00209,
+              0.00342,
+              0.00355,
+              0.00251,
+              0.00276,
+              0.00245,
+              0.00325
+            ],
+            [
+              0.00294,
+              0.00195,
+              0.00296,
+              0.00319,
+              0.00278,
+              0.00237,
+              0.00439,
+              0.00329
+            ],
+            [
+              0.03301,
+              0.01118,
+              0.00725,
+              0.01015,
+              0.01225,
+              0.0053,
+              0.00835,
+              0.00607
+            ]
+          ]
+        },
+        "proton_tagged": {
+          "overall_8_to_12_GeV": {
+            "epic_box_xsec_pb": 0.30736,
+            "pauli_full_xsec_pb": 0.30951,
+            "pauli_over_epic_ratio": 1.00697,
+            "ratio_mc_se": 0.00114,
+            "in_box_pauli_over_epic_ratio": 1.00697,
+            "in_box_pauli_mc_se": 0.00114,
+            "quantum_interference_only_ratio": 0.99933,
+            "quantum_interference_mc_se": 0.00025
+          },
+          "by_w_reco_bin": [
+            {
+              "w_low_GeV": 20.0,
+              "w_high_GeV": 50.0,
+              "epic_box_xsec_pb": 0.21403,
+              "pauli_full_xsec_pb": 0.21409,
+              "pauli_over_epic_ratio": 1.00027,
+              "ratio_mc_se": 0.0001,
+              "in_box_pauli_over_epic_ratio": 1.00027,
+              "quantum_interference_only_ratio": 1.00015
+            },
+            {
+              "w_low_GeV": 50.0,
+              "w_high_GeV": 55.0,
+              "epic_box_xsec_pb": 0.02647,
+              "pauli_full_xsec_pb": 0.02652,
+              "pauli_over_epic_ratio": 1.00172,
+              "ratio_mc_se": 0.0009,
+              "in_box_pauli_over_epic_ratio": 1.00172,
+              "quantum_interference_only_ratio": 1.00101
+            },
+            {
+              "w_low_GeV": 55.0,
+              "w_high_GeV": 60.0,
+              "epic_box_xsec_pb": 0.01642,
+              "pauli_full_xsec_pb": 0.01643,
+              "pauli_over_epic_ratio": 1.00102,
+              "ratio_mc_se": 0.00097,
+              "in_box_pauli_over_epic_ratio": 1.00102,
+              "quantum_interference_only_ratio": 0.99973
+            },
+            {
+              "w_low_GeV": 60.0,
+              "w_high_GeV": 65.0,
+              "epic_box_xsec_pb": 0.01352,
+              "pauli_full_xsec_pb": 0.01354,
+              "pauli_over_epic_ratio": 1.00198,
+              "ratio_mc_se": 0.00194,
+              "in_box_pauli_over_epic_ratio": 1.00198,
+              "quantum_interference_only_ratio": 1.00024
+            },
+            {
+              "w_low_GeV": 65.0,
+              "w_high_GeV": 100.0,
+              "epic_box_xsec_pb": 0.03693,
+              "pauli_full_xsec_pb": 0.03892,
+              "pauli_over_epic_ratio": 1.05403,
+              "ratio_mc_se": 0.0104,
+              "in_box_pauli_over_epic_ratio": 1.05403,
+              "quantum_interference_only_ratio": 0.99285
+            }
+          ],
+          "by_mass_reco_0p5GeV_bin": [
+            {
+              "mass_low_GeV": 8.0,
+              "mass_high_GeV": 8.5,
+              "pauli_over_epic_ratio": 1.01201,
+              "ratio_mc_se": 0.00502,
+              "in_box_pauli_over_epic_ratio": 1.01201,
+              "quantum_interference_only_ratio": 0.99987
+            },
+            {
+              "mass_low_GeV": 8.5,
+              "mass_high_GeV": 9.0,
+              "pauli_over_epic_ratio": 1.00593,
+              "ratio_mc_se": 0.00165,
+              "in_box_pauli_over_epic_ratio": 1.00593,
+              "quantum_interference_only_ratio": 1.00001
+            },
+            {
+              "mass_low_GeV": 9.0,
+              "mass_high_GeV": 9.5,
+              "pauli_over_epic_ratio": 1.00482,
+              "ratio_mc_se": 0.00075,
+              "in_box_pauli_over_epic_ratio": 1.00482,
+              "quantum_interference_only_ratio": 0.99863
+            },
+            {
+              "mass_low_GeV": 9.5,
+              "mass_high_GeV": 10.0,
+              "pauli_over_epic_ratio": 1.00524,
+              "ratio_mc_se": 0.00182,
+              "in_box_pauli_over_epic_ratio": 1.00524,
+              "quantum_interference_only_ratio": 0.99883
+            },
+            {
+              "mass_low_GeV": 10.0,
+              "mass_high_GeV": 10.5,
+              "pauli_over_epic_ratio": 1.00482,
+              "ratio_mc_se": 0.0018,
+              "in_box_pauli_over_epic_ratio": 1.00482,
+              "quantum_interference_only_ratio": 0.99792
+            },
+            {
+              "mass_low_GeV": 10.5,
+              "mass_high_GeV": 11.0,
+              "pauli_over_epic_ratio": 1.00467,
+              "ratio_mc_se": 0.00102,
+              "in_box_pauli_over_epic_ratio": 1.00467,
+              "quantum_interference_only_ratio": 0.99886
+            },
+            {
+              "mass_low_GeV": 11.0,
+              "mass_high_GeV": 11.5,
+              "pauli_over_epic_ratio": 1.00601,
+              "ratio_mc_se": 0.00155,
+              "in_box_pauli_over_epic_ratio": 1.00601,
+              "quantum_interference_only_ratio": 1.00088
+            },
+            {
+              "mass_low_GeV": 11.5,
+              "mass_high_GeV": 12.0,
+              "pauli_over_epic_ratio": 1.00463,
+              "ratio_mc_se": 0.00114,
+              "in_box_pauli_over_epic_ratio": 1.00463,
+              "quantum_interference_only_ratio": 0.99886
+            }
+          ],
+          "ratio_2d_w_by_mass_0p5GeV": [
+            [
+              1.00086,
+              1.00026,
+              1.00025,
+              0.99978,
+              1.00012,
+              0.99958,
+              1.00009,
+              0.9999
+            ],
+            [
+              1.00013,
+              1.00302,
+              1.00448,
+              1.00178,
+              1.00085,
+              1.0021,
+              0.99864,
+              0.99975
+            ],
+            [
+              0.99943,
+              0.99923,
+              1.00284,
+              0.99628,
+              1.00518,
+              1.00297,
+              1.00276,
+              1.00606
+            ],
+            [
+              1.00138,
+              1.00237,
+              1.00373,
+              1.00111,
+              1.00262,
+              0.99647,
+              1.0023,
+              1.00706
+            ],
+            [
+              1.10279,
+              1.04896,
+              1.0347,
+              1.04302,
+              1.03453,
+              1.03356,
+              1.04046,
+              1.02707
+            ]
+          ],
+          "ratio_2d_mc_se": [
+            [
+              0.00026,
+              0.00036,
+              0.00027,
+              0.00027,
+              0.00015,
+              0.00035,
+              0.00028,
+              0.00014
+            ],
+            [
+              0.00284,
+              0.00184,
+              0.00115,
+              0.00129,
+              0.00114,
+              0.00116,
+              0.00117,
+              0.00106
+            ],
+            [
+              0.0022,
+              0.0031,
+              0.00469,
+              0.00475,
+              0.00369,
+              0.00389,
+              0.004,
+              0.00435
+            ],
+            [
+              0.00356,
+              0.00313,
+              0.00372,
+              0.00485,
+              0.00432,
+              0.00365,
+              0.00548,
+              0.00338
+            ],
+            [
+              0.04736,
+              0.01561,
+              0.00686,
+              0.01307,
+              0.01425,
+              0.00704,
+              0.00979,
+              0.00759
+            ]
+          ]
+        }
+      },
+      "9x275_q2_lt_10_5bin": {
+        "q2_true_max_GeV2": 10.0,
+        "n_seeds": 8,
+        "n_per_seed": 100000,
+        "w_edges_GeV": [
+          20.0,
+          50.0,
+          55.0,
+          60.0,
+          65.0,
+          100.0
+        ],
+        "mass_edges_0p5GeV": [
+          8.0,
+          8.5,
+          9.0,
+          9.5,
+          10.0,
+          10.5,
+          11.0,
+          11.5,
+          12.0
+        ],
+        "inclusive": {
+          "overall_8_to_12_GeV": {
+            "epic_box_xsec_pb": 0.81993,
+            "pauli_full_xsec_pb": 0.91496,
+            "pauli_over_epic_ratio": 1.11591,
+            "ratio_mc_se": 0.00773,
+            "in_box_pauli_over_epic_ratio": 1.09983,
+            "in_box_pauli_mc_se": 0.00908,
+            "quantum_interference_only_ratio": 0.9953,
+            "quantum_interference_mc_se": 0.00179
+          },
+          "by_w_reco_bin": [
+            {
+              "w_low_GeV": 20.0,
+              "w_high_GeV": 50.0,
+              "epic_box_xsec_pb": 0.4117,
+              "pauli_full_xsec_pb": 0.41221,
+              "pauli_over_epic_ratio": 1.00124,
+              "ratio_mc_se": 0.00022,
+              "in_box_pauli_over_epic_ratio": 1.00124,
+              "quantum_interference_only_ratio": 1.00019
+            },
+            {
+              "w_low_GeV": 50.0,
+              "w_high_GeV": 55.0,
+              "epic_box_xsec_pb": 0.06872,
+              "pauli_full_xsec_pb": 0.0692,
+              "pauli_over_epic_ratio": 1.0069,
+              "ratio_mc_se": 0.00282,
+              "in_box_pauli_over_epic_ratio": 1.0069,
+              "quantum_interference_only_ratio": 1.00228
+            },
+            {
+              "w_low_GeV": 55.0,
+              "w_high_GeV": 60.0,
+              "epic_box_xsec_pb": 0.06484,
+              "pauli_full_xsec_pb": 0.06534,
+              "pauli_over_epic_ratio": 1.00772,
+              "ratio_mc_se": 0.00225,
+              "in_box_pauli_over_epic_ratio": 1.00772,
+              "quantum_interference_only_ratio": 1.00048
+            },
+            {
+              "w_low_GeV": 60.0,
+              "w_high_GeV": 65.0,
+              "epic_box_xsec_pb": 0.05647,
+              "pauli_full_xsec_pb": 0.05674,
+              "pauli_over_epic_ratio": 1.0048,
+              "ratio_mc_se": 0.0033,
+              "in_box_pauli_over_epic_ratio": 1.00469,
+              "quantum_interference_only_ratio": 0.99552
+            },
+            {
+              "w_low_GeV": 65.0,
+              "w_high_GeV": 100.0,
+              "epic_box_xsec_pb": 0.2182,
+              "pauli_full_xsec_pb": 0.31148,
+              "pauli_over_epic_ratio": 1.4275,
+              "ratio_mc_se": 0.02844,
+              "in_box_pauli_over_epic_ratio": 1.3671,
+              "quantum_interference_only_ratio": 0.98225
+            }
+          ],
+          "by_mass_reco_0p5GeV_bin": [
+            {
+              "mass_low_GeV": 8.0,
+              "mass_high_GeV": 8.5,
+              "pauli_over_epic_ratio": 1.14333,
+              "ratio_mc_se": 0.03214,
+              "in_box_pauli_over_epic_ratio": 1.12399,
+              "quantum_interference_only_ratio": 0.99387
+            },
+            {
+              "mass_low_GeV": 8.5,
+              "mass_high_GeV": 9.0,
+              "pauli_over_epic_ratio": 1.08859,
+              "ratio_mc_se": 0.00841,
+              "in_box_pauli_over_epic_ratio": 1.07853,
+              "quantum_interference_only_ratio": 0.99629
+            },
+            {
+              "mass_low_GeV": 9.0,
+              "mass_high_GeV": 9.5,
+              "pauli_over_epic_ratio": 1.12833,
+              "ratio_mc_se": 0.02272,
+              "in_box_pauli_over_epic_ratio": 1.10998,
+              "quantum_interference_only_ratio": 0.99605
+            },
+            {
+              "mass_low_GeV": 9.5,
+              "mass_high_GeV": 10.0,
+              "pauli_over_epic_ratio": 1.15386,
+              "ratio_mc_se": 0.03206,
+              "in_box_pauli_over_epic_ratio": 1.12664,
+              "quantum_interference_only_ratio": 1.00223
+            },
+            {
+              "mass_low_GeV": 10.0,
+              "mass_high_GeV": 10.5,
+              "pauli_over_epic_ratio": 1.1102,
+              "ratio_mc_se": 0.01528,
+              "in_box_pauli_over_epic_ratio": 1.10493,
+              "quantum_interference_only_ratio": 0.9937
+            },
+            {
+              "mass_low_GeV": 10.5,
+              "mass_high_GeV": 11.0,
+              "pauli_over_epic_ratio": 1.08764,
+              "ratio_mc_se": 0.01444,
+              "in_box_pauli_over_epic_ratio": 1.06845,
+              "quantum_interference_only_ratio": 0.99284
+            },
+            {
+              "mass_low_GeV": 11.0,
+              "mass_high_GeV": 11.5,
+              "pauli_over_epic_ratio": 1.07616,
+              "ratio_mc_se": 0.00755,
+              "in_box_pauli_over_epic_ratio": 1.06373,
+              "quantum_interference_only_ratio": 0.98871
+            },
+            {
+              "mass_low_GeV": 11.5,
+              "mass_high_GeV": 12.0,
+              "pauli_over_epic_ratio": 1.06884,
+              "ratio_mc_se": 0.00883,
+              "in_box_pauli_over_epic_ratio": 1.05815,
+              "quantum_interference_only_ratio": 0.99452
+            }
+          ],
+          "ratio_2d_w_by_mass_0p5GeV": [
+            [
+              1.00038,
+              1.00142,
+              1.00178,
+              1.00171,
+              1.00187,
+              1.00066,
+              1.00089,
+              1.00217
+            ],
+            [
+              1.00781,
+              1.0043,
+              1.01227,
+              1.00718,
+              1.00075,
+              1.01132,
+              1.00606,
+              1.00437
+            ],
+            [
+              0.99893,
+              1.00462,
+              1.01327,
+              1.01634,
+              1.0091,
+              1.00894,
+              1.00623,
+              1.01086
+            ],
+            [
+              0.99845,
+              0.99649,
+              1.01996,
+              1.00971,
+              1.00443,
+              0.99822,
+              1.00916,
+              1.00497
+            ],
+            [
+              1.57032,
+              1.33732,
+              1.44075,
+              1.57839,
+              1.39166,
+              1.30118,
+              1.26382,
+              1.24552
+            ]
+          ],
+          "ratio_2d_mc_se": [
+            [
+              0.0006,
+              0.00068,
+              0.00094,
+              0.00061,
+              0.00079,
+              0.00073,
+              0.0006,
+              0.00054
+            ],
+            [
+              0.00556,
+              0.00244,
+              0.00608,
+              0.00394,
+              0.00531,
+              0.00552,
+              0.00598,
+              0.0036
+            ],
+            [
+              0.00421,
+              0.00545,
+              0.00587,
+              0.00301,
+              0.00572,
+              0.00719,
+              0.00431,
+              0.00816
+            ],
+            [
+              0.00577,
+              0.00359,
+              0.01224,
+              0.00661,
+              0.00522,
+              0.01169,
+              0.00687,
+              0.00675
+            ],
+            [
+              0.13497,
+              0.02881,
+              0.07218,
+              0.12539,
+              0.06174,
+              0.04996,
+              0.02725,
+              0.02916
+            ]
+          ]
+        },
+        "proton_tagged": {
+          "overall_8_to_12_GeV": {
+            "epic_box_xsec_pb": 0.39629,
+            "pauli_full_xsec_pb": 0.43376,
+            "pauli_over_epic_ratio": 1.09454,
+            "ratio_mc_se": 0.00579,
+            "in_box_pauli_over_epic_ratio": 1.08138,
+            "in_box_pauli_mc_se": 0.00735,
+            "quantum_interference_only_ratio": 0.99614,
+            "quantum_interference_mc_se": 0.00126
+          },
+          "by_w_reco_bin": [
+            {
+              "w_low_GeV": 20.0,
+              "w_high_GeV": 50.0,
+              "epic_box_xsec_pb": 0.25968,
+              "pauli_full_xsec_pb": 0.25996,
+              "pauli_over_epic_ratio": 1.00108,
+              "ratio_mc_se": 0.00017,
+              "in_box_pauli_over_epic_ratio": 1.00108,
+              "quantum_interference_only_ratio": 1.00018
+            },
+            {
+              "w_low_GeV": 50.0,
+              "w_high_GeV": 55.0,
+              "epic_box_xsec_pb": 0.03327,
+              "pauli_full_xsec_pb": 0.03351,
+              "pauli_over_epic_ratio": 1.00717,
+              "ratio_mc_se": 0.00289,
+              "in_box_pauli_over_epic_ratio": 1.00717,
+              "quantum_interference_only_ratio": 1.00236
+            },
+            {
+              "w_low_GeV": 55.0,
+              "w_high_GeV": 60.0,
+              "epic_box_xsec_pb": 0.02173,
+              "pauli_full_xsec_pb": 0.02193,
+              "pauli_over_epic_ratio": 1.00932,
+              "ratio_mc_se": 0.00279,
+              "in_box_pauli_over_epic_ratio": 1.00932,
+              "quantum_interference_only_ratio": 1.00055
+            },
+            {
+              "w_low_GeV": 60.0,
+              "w_high_GeV": 65.0,
+              "epic_box_xsec_pb": 0.01867,
+              "pauli_full_xsec_pb": 0.01878,
+              "pauli_over_epic_ratio": 1.0061,
+              "ratio_mc_se": 0.00397,
+              "in_box_pauli_over_epic_ratio": 1.00596,
+              "quantum_interference_only_ratio": 0.99428
+            },
+            {
+              "w_low_GeV": 65.0,
+              "w_high_GeV": 100.0,
+              "epic_box_xsec_pb": 0.06294,
+              "pauli_full_xsec_pb": 0.09957,
+              "pauli_over_epic_ratio": 1.58197,
+              "ratio_mc_se": 0.03729,
+              "in_box_pauli_over_epic_ratio": 1.49913,
+              "quantum_interference_only_ratio": 0.97524
+            }
+          ],
+          "by_mass_reco_0p5GeV_bin": [
+            {
+              "mass_low_GeV": 8.0,
+              "mass_high_GeV": 8.5,
+              "pauli_over_epic_ratio": 1.11403,
+              "ratio_mc_se": 0.02445,
+              "in_box_pauli_over_epic_ratio": 1.0971,
+              "quantum_interference_only_ratio": 0.99539
+            },
+            {
+              "mass_low_GeV": 8.5,
+              "mass_high_GeV": 9.0,
+              "pauli_over_epic_ratio": 1.07272,
+              "ratio_mc_se": 0.00678,
+              "in_box_pauli_over_epic_ratio": 1.06294,
+              "quantum_interference_only_ratio": 0.99767
+            },
+            {
+              "mass_low_GeV": 9.0,
+              "mass_high_GeV": 9.5,
+              "pauli_over_epic_ratio": 1.10384,
+              "ratio_mc_se": 0.01888,
+              "in_box_pauli_over_epic_ratio": 1.08993,
+              "quantum_interference_only_ratio": 0.99651
+            },
+            {
+              "mass_low_GeV": 9.5,
+              "mass_high_GeV": 10.0,
+              "pauli_over_epic_ratio": 1.12188,
+              "ratio_mc_se": 0.02257,
+              "in_box_pauli_over_epic_ratio": 1.10563,
+              "quantum_interference_only_ratio": 0.99982
+            },
+            {
+              "mass_low_GeV": 10.0,
+              "mass_high_GeV": 10.5,
+              "pauli_over_epic_ratio": 1.0925,
+              "ratio_mc_se": 0.01267,
+              "in_box_pauli_over_epic_ratio": 1.08701,
+              "quantum_interference_only_ratio": 0.99571
+            },
+            {
+              "mass_low_GeV": 10.5,
+              "mass_high_GeV": 11.0,
+              "pauli_over_epic_ratio": 1.07387,
+              "ratio_mc_se": 0.01245,
+              "in_box_pauli_over_epic_ratio": 1.05685,
+              "quantum_interference_only_ratio": 0.99386
+            },
+            {
+              "mass_low_GeV": 11.0,
+              "mass_high_GeV": 11.5,
+              "pauli_over_epic_ratio": 1.06601,
+              "ratio_mc_se": 0.00688,
+              "in_box_pauli_over_epic_ratio": 1.05446,
+              "quantum_interference_only_ratio": 0.99018
+            },
+            {
+              "mass_low_GeV": 11.5,
+              "mass_high_GeV": 12.0,
+              "pauli_over_epic_ratio": 1.05991,
+              "ratio_mc_se": 0.008,
+              "in_box_pauli_over_epic_ratio": 1.05058,
+              "quantum_interference_only_ratio": 0.99557
+            }
+          ],
+          "ratio_2d_w_by_mass_0p5GeV": [
+            [
+              1.00029,
+              1.00116,
+              1.00155,
+              1.0016,
+              1.0017,
+              1.00053,
+              1.00095,
+              1.00196
+            ],
+            [
+              1.00818,
+              1.00471,
+              1.01291,
+              1.0072,
+              1.00048,
+              1.01133,
+              1.00631,
+              1.00473
+            ],
+            [
+              0.99876,
+              1.00554,
+              1.01518,
+              1.02,
+              1.01111,
+              1.01132,
+              1.00731,
+              1.01271
+            ],
+            [
+              0.99968,
+              0.99401,
+              1.02468,
+              1.01278,
+              1.00423,
+              0.99838,
+              1.01073,
+              1.00459
+            ],
+            [
+              1.78341,
+              1.4849,
+              1.59126,
+              1.74493,
+              1.53354,
+              1.40378,
+              1.35984,
+              1.3415
+            ]
+          ],
+          "ratio_2d_mc_se": [
+            [
+              0.00052,
+              0.00057,
+              0.00082,
+              0.00053,
+              0.00068,
+              0.00064,
+              0.00051,
+              0.00043
+            ],
+            [
+              0.00577,
+              0.00255,
+              0.00621,
+              0.00396,
+              0.00553,
+              0.00583,
+              0.00629,
+              0.00395
+            ],
+            [
+              0.00516,
+              0.00696,
+              0.00695,
+              0.00413,
+              0.00702,
+              0.00868,
+              0.00501,
+              0.00922
+            ],
+            [
+              0.00672,
+              0.00442,
+              0.01439,
+              0.00827,
+              0.0063,
+              0.01392,
+              0.00817,
+              0.00786
+            ],
+            [
+              0.18002,
+              0.04097,
+              0.09531,
+              0.13498,
+              0.08438,
+              0.0693,
+              0.03736,
+              0.03975
+            ]
+          ]
+        }
+      },
+      "9x275_q2_lt_10_4bin": {
+        "q2_true_max_GeV2": 10.0,
+        "n_seeds": 8,
+        "n_per_seed": 100000,
+        "w_edges_GeV": [
+          20.0,
+          45.0,
+          55.0,
+          70.0,
+          100.0
+        ],
+        "mass_edges_0p5GeV": [
+          8.0,
+          8.5,
+          9.0,
+          9.5,
+          10.0,
+          10.5,
+          11.0,
+          11.5,
+          12.0
+        ],
+        "inclusive": {
+          "overall_8_to_12_GeV": {
+            "epic_box_xsec_pb": 0.81993,
+            "pauli_full_xsec_pb": 0.91496,
+            "pauli_over_epic_ratio": 1.11591,
+            "ratio_mc_se": 0.00773,
+            "in_box_pauli_over_epic_ratio": 1.09983,
+            "in_box_pauli_mc_se": 0.00908,
+            "quantum_interference_only_ratio": 0.9953,
+            "quantum_interference_mc_se": 0.00179
+          },
+          "by_w_reco_bin": [
+            {
+              "w_low_GeV": 20.0,
+              "w_high_GeV": 45.0,
+              "epic_box_xsec_pb": 0.33591,
+              "pauli_full_xsec_pb": 0.3362,
+              "pauli_over_epic_ratio": 1.00085,
+              "ratio_mc_se": 0.00013,
+              "in_box_pauli_over_epic_ratio": 1.00085,
+              "quantum_interference_only_ratio": 1.00016
+            },
+            {
+              "w_low_GeV": 45.0,
+              "w_high_GeV": 55.0,
+              "epic_box_xsec_pb": 0.14451,
+              "pauli_full_xsec_pb": 0.14521,
+              "pauli_over_epic_ratio": 1.00484,
+              "ratio_mc_se": 0.00154,
+              "in_box_pauli_over_epic_ratio": 1.00484,
+              "quantum_interference_only_ratio": 1.00128
+            },
+            {
+              "w_low_GeV": 55.0,
+              "w_high_GeV": 70.0,
+              "epic_box_xsec_pb": 0.16987,
+              "pauli_full_xsec_pb": 0.17144,
+              "pauli_over_epic_ratio": 1.00927,
+              "ratio_mc_se": 0.00178,
+              "in_box_pauli_over_epic_ratio": 1.00917,
+              "quantum_interference_only_ratio": 0.9997
+            },
+            {
+              "w_low_GeV": 70.0,
+              "w_high_GeV": 100.0,
+              "epic_box_xsec_pb": 0.16964,
+              "pauli_full_xsec_pb": 0.26211,
+              "pauli_over_epic_ratio": 1.54513,
+              "ratio_mc_se": 0.03712,
+              "in_box_pauli_over_epic_ratio": 1.4675,
+              "quantum_interference_only_ratio": 0.97616
+            }
+          ],
+          "by_mass_reco_0p5GeV_bin": [
+            {
+              "mass_low_GeV": 8.0,
+              "mass_high_GeV": 8.5,
+              "pauli_over_epic_ratio": 1.14333,
+              "ratio_mc_se": 0.03214,
+              "in_box_pauli_over_epic_ratio": 1.12399,
+              "quantum_interference_only_ratio": 0.99387
+            },
+            {
+              "mass_low_GeV": 8.5,
+              "mass_high_GeV": 9.0,
+              "pauli_over_epic_ratio": 1.08859,
+              "ratio_mc_se": 0.00841,
+              "in_box_pauli_over_epic_ratio": 1.07853,
+              "quantum_interference_only_ratio": 0.99629
+            },
+            {
+              "mass_low_GeV": 9.0,
+              "mass_high_GeV": 9.5,
+              "pauli_over_epic_ratio": 1.12833,
+              "ratio_mc_se": 0.02272,
+              "in_box_pauli_over_epic_ratio": 1.10998,
+              "quantum_interference_only_ratio": 0.99605
+            },
+            {
+              "mass_low_GeV": 9.5,
+              "mass_high_GeV": 10.0,
+              "pauli_over_epic_ratio": 1.15386,
+              "ratio_mc_se": 0.03206,
+              "in_box_pauli_over_epic_ratio": 1.12664,
+              "quantum_interference_only_ratio": 1.00223
+            },
+            {
+              "mass_low_GeV": 10.0,
+              "mass_high_GeV": 10.5,
+              "pauli_over_epic_ratio": 1.1102,
+              "ratio_mc_se": 0.01528,
+              "in_box_pauli_over_epic_ratio": 1.10493,
+              "quantum_interference_only_ratio": 0.9937
+            },
+            {
+              "mass_low_GeV": 10.5,
+              "mass_high_GeV": 11.0,
+              "pauli_over_epic_ratio": 1.08764,
+              "ratio_mc_se": 0.01444,
+              "in_box_pauli_over_epic_ratio": 1.06845,
+              "quantum_interference_only_ratio": 0.99284
+            },
+            {
+              "mass_low_GeV": 11.0,
+              "mass_high_GeV": 11.5,
+              "pauli_over_epic_ratio": 1.07616,
+              "ratio_mc_se": 0.00755,
+              "in_box_pauli_over_epic_ratio": 1.06373,
+              "quantum_interference_only_ratio": 0.98871
+            },
+            {
+              "mass_low_GeV": 11.5,
+              "mass_high_GeV": 12.0,
+              "pauli_over_epic_ratio": 1.06884,
+              "ratio_mc_se": 0.00883,
+              "in_box_pauli_over_epic_ratio": 1.05815,
+              "quantum_interference_only_ratio": 0.99452
+            }
+          ],
+          "ratio_2d_w_by_mass_0p5GeV": [
+            [
+              0.99977,
+              1.00086,
+              1.00148,
+              1.0016,
+              1.0017,
+              1.00011,
+              1.00135,
+              1.00158
+            ],
+            [
+              1.00553,
+              1.00424,
+              1.00725,
+              1.00461,
+              1.00167,
+              1.00705,
+              1.0024,
+              1.00433
+            ],
+            [
+              1.00283,
+              1.00498,
+              1.01798,
+              1.01327,
+              1.01529,
+              1.0035,
+              1.01162,
+              1.00836
+            ],
+            [
+              1.73176,
+              1.42239,
+              1.56674,
+              1.72199,
+              1.484,
+              1.39238,
+              1.3453,
+              1.32683
+            ]
+          ],
+          "ratio_2d_mc_se": [
+            [
+              0.00053,
+              0.00072,
+              0.00078,
+              0.00067,
+              0.00062,
+              0.00048,
+              0.0006,
+              0.00031
+            ],
+            [
+              0.00289,
+              0.00123,
+              0.0033,
+              0.00244,
+              0.00349,
+              0.00363,
+              0.0024,
+              0.00225
+            ],
+            [
+              0.00243,
+              0.0048,
+              0.00706,
+              0.0038,
+              0.0065,
+              0.00461,
+              0.0054,
+              0.00446
+            ],
+            [
+              0.1722,
+              0.03619,
+              0.09039,
+              0.16119,
+              0.07657,
+              0.06471,
+              0.03563,
+              0.03272
+            ]
+          ]
+        },
+        "proton_tagged": {
+          "overall_8_to_12_GeV": {
+            "epic_box_xsec_pb": 0.39629,
+            "pauli_full_xsec_pb": 0.43376,
+            "pauli_over_epic_ratio": 1.09454,
+            "ratio_mc_se": 0.00579,
+            "in_box_pauli_over_epic_ratio": 1.08138,
+            "in_box_pauli_mc_se": 0.00735,
+            "quantum_interference_only_ratio": 0.99614,
+            "quantum_interference_mc_se": 0.00126
+          },
+          "by_w_reco_bin": [
+            {
+              "w_low_GeV": 20.0,
+              "w_high_GeV": 45.0,
+              "epic_box_xsec_pb": 0.22332,
+              "pauli_full_xsec_pb": 0.22348,
+              "pauli_over_epic_ratio": 1.00075,
+              "ratio_mc_se": 0.00011,
+              "in_box_pauli_over_epic_ratio": 1.00075,
+              "quantum_interference_only_ratio": 1.00014
+            },
+            {
+              "w_low_GeV": 45.0,
+              "w_high_GeV": 55.0,
+              "epic_box_xsec_pb": 0.06963,
+              "pauli_full_xsec_pb": 0.06999,
+              "pauli_over_epic_ratio": 1.00507,
+              "ratio_mc_se": 0.00156,
+              "in_box_pauli_over_epic_ratio": 1.00507,
+              "quantum_interference_only_ratio": 1.00134
+            },
+            {
+              "w_low_GeV": 55.0,
+              "w_high_GeV": 70.0,
+              "epic_box_xsec_pb": 0.05331,
+              "pauli_full_xsec_pb": 0.05402,
+              "pauli_over_epic_ratio": 1.01325,
+              "ratio_mc_se": 0.00223,
+              "in_box_pauli_over_epic_ratio": 1.01312,
+              "quantum_interference_only_ratio": 0.9995
+            },
+            {
+              "w_low_GeV": 70.0,
+              "w_high_GeV": 100.0,
+              "epic_box_xsec_pb": 0.05003,
+              "pauli_full_xsec_pb": 0.08627,
+              "pauli_over_epic_ratio": 1.72438,
+              "ratio_mc_se": 0.04774,
+              "in_box_pauli_over_epic_ratio": 1.62024,
+              "quantum_interference_only_ratio": 0.96748
+            }
+          ],
+          "by_mass_reco_0p5GeV_bin": [
+            {
+              "mass_low_GeV": 8.0,
+              "mass_high_GeV": 8.5,
+              "pauli_over_epic_ratio": 1.11403,
+              "ratio_mc_se": 0.02445,
+              "in_box_pauli_over_epic_ratio": 1.0971,
+              "quantum_interference_only_ratio": 0.99539
+            },
+            {
+              "mass_low_GeV": 8.5,
+              "mass_high_GeV": 9.0,
+              "pauli_over_epic_ratio": 1.07272,
+              "ratio_mc_se": 0.00678,
+              "in_box_pauli_over_epic_ratio": 1.06294,
+              "quantum_interference_only_ratio": 0.99767
+            },
+            {
+              "mass_low_GeV": 9.0,
+              "mass_high_GeV": 9.5,
+              "pauli_over_epic_ratio": 1.10384,
+              "ratio_mc_se": 0.01888,
+              "in_box_pauli_over_epic_ratio": 1.08993,
+              "quantum_interference_only_ratio": 0.99651
+            },
+            {
+              "mass_low_GeV": 9.5,
+              "mass_high_GeV": 10.0,
+              "pauli_over_epic_ratio": 1.12188,
+              "ratio_mc_se": 0.02257,
+              "in_box_pauli_over_epic_ratio": 1.10563,
+              "quantum_interference_only_ratio": 0.99982
+            },
+            {
+              "mass_low_GeV": 10.0,
+              "mass_high_GeV": 10.5,
+              "pauli_over_epic_ratio": 1.0925,
+              "ratio_mc_se": 0.01267,
+              "in_box_pauli_over_epic_ratio": 1.08701,
+              "quantum_interference_only_ratio": 0.99571
+            },
+            {
+              "mass_low_GeV": 10.5,
+              "mass_high_GeV": 11.0,
+              "pauli_over_epic_ratio": 1.07387,
+              "ratio_mc_se": 0.01245,
+              "in_box_pauli_over_epic_ratio": 1.05685,
+              "quantum_interference_only_ratio": 0.99386
+            },
+            {
+              "mass_low_GeV": 11.0,
+              "mass_high_GeV": 11.5,
+              "pauli_over_epic_ratio": 1.06601,
+              "ratio_mc_se": 0.00688,
+              "in_box_pauli_over_epic_ratio": 1.05446,
+              "quantum_interference_only_ratio": 0.99018
+            },
+            {
+              "mass_low_GeV": 11.5,
+              "mass_high_GeV": 12.0,
+              "pauli_over_epic_ratio": 1.05991,
+              "ratio_mc_se": 0.008,
+              "in_box_pauli_over_epic_ratio": 1.05058,
+              "quantum_interference_only_ratio": 0.99557
+            }
+          ],
+          "ratio_2d_w_by_mass_0p5GeV": [
+            [
+              0.9998,
+              1.00075,
+              1.00126,
+              1.00143,
+              1.00151,
+              1.0001,
+              1.00122,
+              1.00142
+            ],
+            [
+              1.00584,
+              1.00438,
+              1.0076,
+              1.00482,
+              1.00164,
+              1.00719,
+              1.00267,
+              1.00468
+            ],
+            [
+              1.00872,
+              1.00836,
+              1.02252,
+              1.01716,
+              1.01892,
+              1.00501,
+              1.01463,
+              1.00983
+            ],
+            [
+              1.97044,
+              1.58513,
+              1.7485,
+              1.91363,
+              1.64978,
+              1.51564,
+              1.46365,
+              1.45057
+            ]
+          ],
+          "ratio_2d_mc_se": [
+            [
+              0.00046,
+              0.0006,
+              0.00068,
+              0.00061,
+              0.00053,
+              0.00043,
+              0.00054,
+              0.00028
+            ],
+            [
+              0.00305,
+              0.00133,
+              0.00341,
+              0.00245,
+              0.00366,
+              0.00385,
+              0.00251,
+              0.00242
+            ],
+            [
+              0.00261,
+              0.00624,
+              0.00854,
+              0.00481,
+              0.00822,
+              0.00576,
+              0.00674,
+              0.00534
+            ],
+            [
+              0.22324,
+              0.05209,
+              0.12106,
+              0.17214,
+              0.10421,
+              0.08843,
+              0.04956,
+              0.04413
+            ]
+          ]
+        }
+      },
+      "9x130_q2_lt_1_3bin": {
+        "q2_true_max_GeV2": 1.0,
+        "n_seeds": 8,
+        "n_per_seed": 100000,
+        "w_edges_GeV": [
+          20.0,
+          40.0,
+          50.0,
+          70.0
+        ],
+        "mass_edges_0p5GeV": [
+          8.0,
+          8.5,
+          9.0,
+          9.5,
+          10.0,
+          10.5,
+          11.0,
+          11.5,
+          12.0
+        ],
+        "inclusive": {
+          "overall_8_to_12_GeV": {
+            "epic_box_xsec_pb": 0.34783,
+            "pauli_full_xsec_pb": 0.35368,
+            "pauli_over_epic_ratio": 1.01683,
+            "ratio_mc_se": 0.00102,
+            "in_box_pauli_over_epic_ratio": 1.01683,
+            "in_box_pauli_mc_se": 0.00102,
+            "quantum_interference_only_ratio": 1.00002,
+            "quantum_interference_mc_se": 0.00075
+          },
+          "by_w_reco_bin": [
+            {
+              "w_low_GeV": 20.0,
+              "w_high_GeV": 40.0,
+              "epic_box_xsec_pb": 0.1916,
+              "pauli_full_xsec_pb": 0.19164,
+              "pauli_over_epic_ratio": 1.00018,
+              "ratio_mc_se": 0.0002,
+              "in_box_pauli_over_epic_ratio": 1.00018,
+              "quantum_interference_only_ratio": 0.99981
+            },
+            {
+              "w_low_GeV": 40.0,
+              "w_high_GeV": 50.0,
+              "epic_box_xsec_pb": 0.08685,
+              "pauli_full_xsec_pb": 0.0872,
+              "pauli_over_epic_ratio": 1.00409,
+              "ratio_mc_se": 0.00103,
+              "in_box_pauli_over_epic_ratio": 1.00409,
+              "quantum_interference_only_ratio": 1.00197
+            },
+            {
+              "w_low_GeV": 50.0,
+              "w_high_GeV": 70.0,
+              "epic_box_xsec_pb": 0.06938,
+              "pauli_full_xsec_pb": 0.07484,
+              "pauli_over_epic_ratio": 1.07876,
+              "ratio_mc_se": 0.0049,
+              "in_box_pauli_over_epic_ratio": 1.07876,
+              "quantum_interference_only_ratio": 0.99816
+            }
+          ],
+          "by_mass_reco_0p5GeV_bin": [
+            {
+              "mass_low_GeV": 8.0,
+              "mass_high_GeV": 8.5,
+              "pauli_over_epic_ratio": 1.02005,
+              "ratio_mc_se": 0.00215,
+              "in_box_pauli_over_epic_ratio": 1.02005,
+              "quantum_interference_only_ratio": 1.00206
+            },
+            {
+              "mass_low_GeV": 8.5,
+              "mass_high_GeV": 9.0,
+              "pauli_over_epic_ratio": 1.01386,
+              "ratio_mc_se": 0.0029,
+              "in_box_pauli_over_epic_ratio": 1.01386,
+              "quantum_interference_only_ratio": 0.99525
+            },
+            {
+              "mass_low_GeV": 9.0,
+              "mass_high_GeV": 9.5,
+              "pauli_over_epic_ratio": 1.01724,
+              "ratio_mc_se": 0.00203,
+              "in_box_pauli_over_epic_ratio": 1.01724,
+              "quantum_interference_only_ratio": 1.00009
+            },
+            {
+              "mass_low_GeV": 9.5,
+              "mass_high_GeV": 10.0,
+              "pauli_over_epic_ratio": 1.01549,
+              "ratio_mc_se": 0.00303,
+              "in_box_pauli_over_epic_ratio": 1.01549,
+              "quantum_interference_only_ratio": 0.99896
+            },
+            {
+              "mass_low_GeV": 10.0,
+              "mass_high_GeV": 10.5,
+              "pauli_over_epic_ratio": 1.01905,
+              "ratio_mc_se": 0.00449,
+              "in_box_pauli_over_epic_ratio": 1.01905,
+              "quantum_interference_only_ratio": 1.00445
+            },
+            {
+              "mass_low_GeV": 10.5,
+              "mass_high_GeV": 11.0,
+              "pauli_over_epic_ratio": 1.0182,
+              "ratio_mc_se": 0.00283,
+              "in_box_pauli_over_epic_ratio": 1.0182,
+              "quantum_interference_only_ratio": 1.00112
+            },
+            {
+              "mass_low_GeV": 11.0,
+              "mass_high_GeV": 11.5,
+              "pauli_over_epic_ratio": 1.01046,
+              "ratio_mc_se": 0.00179,
+              "in_box_pauli_over_epic_ratio": 1.01046,
+              "quantum_interference_only_ratio": 0.99826
+            },
+            {
+              "mass_low_GeV": 11.5,
+              "mass_high_GeV": 12.0,
+              "pauli_over_epic_ratio": 1.01578,
+              "ratio_mc_se": 0.0037,
+              "in_box_pauli_over_epic_ratio": 1.01578,
+              "quantum_interference_only_ratio": 1.00249
+            }
+          ],
+          "ratio_2d_w_by_mass_0p5GeV": [
+            [
+              1.00035,
+              0.99902,
+              1.0004,
+              1.00079,
+              0.99999,
+              1.00035,
+              1.00125,
+              1.00061
+            ],
+            [
+              1.00456,
+              1.00541,
+              1.00576,
+              1.00428,
+              1.00287,
+              1.00093,
+              1.00157,
+              1.00237
+            ],
+            [
+              1.09519,
+              1.06683,
+              1.08916,
+              1.06955,
+              1.08151,
+              1.08253,
+              1.04407,
+              1.0717
+            ]
+          ],
+          "ratio_2d_mc_se": [
+            [
+              0.00055,
+              0.0003,
+              0.00046,
+              0.0006,
+              0.00045,
+              0.00027,
+              0.00076,
+              0.00032
+            ],
+            [
+              0.00234,
+              0.00218,
+              0.00128,
+              0.00139,
+              0.00183,
+              0.00139,
+              0.00133,
+              0.00114
+            ],
+            [
+              0.01266,
+              0.01334,
+              0.0095,
+              0.01531,
+              0.0187,
+              0.01494,
+              0.00728,
+              0.01504
+            ]
+          ]
+        },
+        "proton_tagged": {
+          "overall_8_to_12_GeV": {
+            "epic_box_xsec_pb": 0.13766,
+            "pauli_full_xsec_pb": 0.13913,
+            "pauli_over_epic_ratio": 1.01061,
+            "ratio_mc_se": 0.00069,
+            "in_box_pauli_over_epic_ratio": 1.01061,
+            "in_box_pauli_mc_se": 0.00069,
+            "quantum_interference_only_ratio": 0.99988,
+            "quantum_interference_mc_se": 0.00048
+          },
+          "by_w_reco_bin": [
+            {
+              "w_low_GeV": 20.0,
+              "w_high_GeV": 40.0,
+              "epic_box_xsec_pb": 0.09808,
+              "pauli_full_xsec_pb": 0.09809,
+              "pauli_over_epic_ratio": 1.00011,
+              "ratio_mc_se": 0.00016,
+              "in_box_pauli_over_epic_ratio": 1.00011,
+              "quantum_interference_only_ratio": 0.99982
+            },
+            {
+              "w_low_GeV": 40.0,
+              "w_high_GeV": 50.0,
+              "epic_box_xsec_pb": 0.02403,
+              "pauli_full_xsec_pb": 0.02413,
+              "pauli_over_epic_ratio": 1.00418,
+              "ratio_mc_se": 0.00108,
+              "in_box_pauli_over_epic_ratio": 1.00418,
+              "quantum_interference_only_ratio": 1.00186
+            },
+            {
+              "w_low_GeV": 50.0,
+              "w_high_GeV": 70.0,
+              "epic_box_xsec_pb": 0.01556,
+              "pauli_full_xsec_pb": 0.01691,
+              "pauli_over_epic_ratio": 1.08677,
+              "ratio_mc_se": 0.00558,
+              "in_box_pauli_over_epic_ratio": 1.08677,
+              "quantum_interference_only_ratio": 0.99721
+            }
+          ],
+          "by_mass_reco_0p5GeV_bin": [
+            {
+              "mass_low_GeV": 8.0,
+              "mass_high_GeV": 8.5,
+              "pauli_over_epic_ratio": 1.01229,
+              "ratio_mc_se": 0.00119,
+              "in_box_pauli_over_epic_ratio": 1.01229,
+              "quantum_interference_only_ratio": 1.001
+            },
+            {
+              "mass_low_GeV": 8.5,
+              "mass_high_GeV": 9.0,
+              "pauli_over_epic_ratio": 1.00786,
+              "ratio_mc_se": 0.00186,
+              "in_box_pauli_over_epic_ratio": 1.00786,
+              "quantum_interference_only_ratio": 0.99686
+            },
+            {
+              "mass_low_GeV": 9.0,
+              "mass_high_GeV": 9.5,
+              "pauli_over_epic_ratio": 1.01091,
+              "ratio_mc_se": 0.00144,
+              "in_box_pauli_over_epic_ratio": 1.01091,
+              "quantum_interference_only_ratio": 0.99973
+            },
+            {
+              "mass_low_GeV": 9.5,
+              "mass_high_GeV": 10.0,
+              "pauli_over_epic_ratio": 1.01036,
+              "ratio_mc_se": 0.00205,
+              "in_box_pauli_over_epic_ratio": 1.01036,
+              "quantum_interference_only_ratio": 0.9996
+            },
+            {
+              "mass_low_GeV": 10.0,
+              "mass_high_GeV": 10.5,
+              "pauli_over_epic_ratio": 1.01323,
+              "ratio_mc_se": 0.00347,
+              "in_box_pauli_over_epic_ratio": 1.01323,
+              "quantum_interference_only_ratio": 1.00295
+            },
+            {
+              "mass_low_GeV": 10.5,
+              "mass_high_GeV": 11.0,
+              "pauli_over_epic_ratio": 1.01231,
+              "ratio_mc_se": 0.00165,
+              "in_box_pauli_over_epic_ratio": 1.01231,
+              "quantum_interference_only_ratio": 1.00095
+            },
+            {
+              "mass_low_GeV": 11.0,
+              "mass_high_GeV": 11.5,
+              "pauli_over_epic_ratio": 1.00715,
+              "ratio_mc_se": 0.00134,
+              "in_box_pauli_over_epic_ratio": 1.00715,
+              "quantum_interference_only_ratio": 0.99893
+            },
+            {
+              "mass_low_GeV": 11.5,
+              "mass_high_GeV": 12.0,
+              "pauli_over_epic_ratio": 1.00922,
+              "ratio_mc_se": 0.00162,
+              "in_box_pauli_over_epic_ratio": 1.00922,
+              "quantum_interference_only_ratio": 1.00096
+            }
+          ],
+          "ratio_2d_w_by_mass_0p5GeV": [
+            [
+              1.00018,
+              0.99917,
+              1.00028,
+              1.0007,
+              0.99993,
+              1.00024,
+              1.00102,
+              1.00055
+            ],
+            [
+              1.00448,
+              1.00538,
+              1.00589,
+              1.00456,
+              1.00277,
+              1.00159,
+              1.00157,
+              1.00264
+            ],
+            [
+              1.10606,
+              1.07096,
+              1.10039,
+              1.07777,
+              1.09502,
+              1.09099,
+              1.04714,
+              1.06747
+            ]
+          ],
+          "ratio_2d_mc_se": [
+            [
+              0.00044,
+              0.00023,
+              0.00035,
+              0.00048,
+              0.00033,
+              0.00022,
+              0.0006,
+              0.00026
+            ],
+            [
+              0.0025,
+              0.00221,
+              0.00159,
+              0.00159,
+              0.00204,
+              0.00152,
+              0.00137,
+              0.00136
+            ],
+            [
+              0.01335,
+              0.01583,
+              0.01275,
+              0.01789,
+              0.02386,
+              0.01376,
+              0.00908,
+              0.01061
+            ]
+          ]
+        }
+      },
+      "9x130_q2_lt_10_3bin": {
+        "q2_true_max_GeV2": 10.0,
+        "n_seeds": 8,
+        "n_per_seed": 100000,
+        "w_edges_GeV": [
+          20.0,
+          40.0,
+          50.0,
+          70.0
+        ],
+        "mass_edges_0p5GeV": [
+          8.0,
+          8.5,
+          9.0,
+          9.5,
+          10.0,
+          10.5,
+          11.0,
+          11.5,
+          12.0
+        ],
+        "inclusive": {
+          "overall_8_to_12_GeV": {
+            "epic_box_xsec_pb": 0.45772,
+            "pauli_full_xsec_pb": 0.52582,
+            "pauli_over_epic_ratio": 1.14879,
+            "ratio_mc_se": 0.00733,
+            "in_box_pauli_over_epic_ratio": 1.12342,
+            "in_box_pauli_mc_se": 0.00939,
+            "quantum_interference_only_ratio": 0.98868,
+            "quantum_interference_mc_se": 0.00142
+          },
+          "by_w_reco_bin": [
+            {
+              "w_low_GeV": 20.0,
+              "w_high_GeV": 40.0,
+              "epic_box_xsec_pb": 0.2429,
+              "pauli_full_xsec_pb": 0.24363,
+              "pauli_over_epic_ratio": 1.003,
+              "ratio_mc_se": 0.0006,
+              "in_box_pauli_over_epic_ratio": 1.003,
+              "quantum_interference_only_ratio": 1.00051
+            },
+            {
+              "w_low_GeV": 40.0,
+              "w_high_GeV": 50.0,
+              "epic_box_xsec_pb": 0.10958,
+              "pauli_full_xsec_pb": 0.1114,
+              "pauli_over_epic_ratio": 1.01653,
+              "ratio_mc_se": 0.00282,
+              "in_box_pauli_over_epic_ratio": 1.01737,
+              "quantum_interference_only_ratio": 1.00198
+            },
+            {
+              "w_low_GeV": 50.0,
+              "w_high_GeV": 70.0,
+              "epic_box_xsec_pb": 0.10524,
+              "pauli_full_xsec_pb": 0.1708,
+              "pauli_over_epic_ratio": 1.62302,
+              "ratio_mc_se": 0.03091,
+              "in_box_pauli_over_epic_ratio": 1.51179,
+              "quantum_interference_only_ratio": 0.94754
+            }
+          ],
+          "by_mass_reco_0p5GeV_bin": [
+            {
+              "mass_low_GeV": 8.0,
+              "mass_high_GeV": 8.5,
+              "pauli_over_epic_ratio": 1.16228,
+              "ratio_mc_se": 0.01504,
+              "in_box_pauli_over_epic_ratio": 1.13646,
+              "quantum_interference_only_ratio": 0.98605
+            },
+            {
+              "mass_low_GeV": 8.5,
+              "mass_high_GeV": 9.0,
+              "pauli_over_epic_ratio": 1.12085,
+              "ratio_mc_se": 0.0149,
+              "in_box_pauli_over_epic_ratio": 1.1006,
+              "quantum_interference_only_ratio": 0.99334
+            },
+            {
+              "mass_low_GeV": 9.0,
+              "mass_high_GeV": 9.5,
+              "pauli_over_epic_ratio": 1.13854,
+              "ratio_mc_se": 0.0125,
+              "in_box_pauli_over_epic_ratio": 1.11448,
+              "quantum_interference_only_ratio": 0.98927
+            },
+            {
+              "mass_low_GeV": 9.5,
+              "mass_high_GeV": 10.0,
+              "pauli_over_epic_ratio": 1.16036,
+              "ratio_mc_se": 0.02571,
+              "in_box_pauli_over_epic_ratio": 1.11994,
+              "quantum_interference_only_ratio": 0.98765
+            },
+            {
+              "mass_low_GeV": 10.0,
+              "mass_high_GeV": 10.5,
+              "pauli_over_epic_ratio": 1.15709,
+              "ratio_mc_se": 0.0299,
+              "in_box_pauli_over_epic_ratio": 1.12007,
+              "quantum_interference_only_ratio": 0.98912
+            },
+            {
+              "mass_low_GeV": 10.5,
+              "mass_high_GeV": 11.0,
+              "pauli_over_epic_ratio": 1.20858,
+              "ratio_mc_se": 0.05444,
+              "in_box_pauli_over_epic_ratio": 1.19082,
+              "quantum_interference_only_ratio": 0.98439
+            },
+            {
+              "mass_low_GeV": 11.0,
+              "mass_high_GeV": 11.5,
+              "pauli_over_epic_ratio": 1.14777,
+              "ratio_mc_se": 0.04303,
+              "in_box_pauli_over_epic_ratio": 1.13056,
+              "quantum_interference_only_ratio": 0.98998
+            },
+            {
+              "mass_low_GeV": 11.5,
+              "mass_high_GeV": 12.0,
+              "pauli_over_epic_ratio": 1.08696,
+              "ratio_mc_se": 0.00924,
+              "in_box_pauli_over_epic_ratio": 1.07733,
+              "quantum_interference_only_ratio": 0.98832
+            }
+          ],
+          "ratio_2d_w_by_mass_0p5GeV": [
+            [
+              1.00227,
+              1.00404,
+              1.00371,
+              1.00258,
+              1.00288,
+              1.00423,
+              1.00275,
+              0.9996
+            ],
+            [
+              1.01445,
+              1.01236,
+              1.02624,
+              1.02578,
+              1.00933,
+              1.01796,
+              1.0119,
+              1.00822
+            ],
+            [
+              1.72486,
+              1.54224,
+              1.5751,
+              1.65584,
+              1.59883,
+              1.78633,
+              1.59172,
+              1.34492
+            ]
+          ],
+          "ratio_2d_mc_se": [
+            [
+              0.00099,
+              0.00064,
+              0.00159,
+              0.00141,
+              0.00101,
+              0.00157,
+              0.00109,
+              0.00095
+            ],
+            [
+              0.00695,
+              0.00303,
+              0.01349,
+              0.00774,
+              0.00613,
+              0.00482,
+              0.00414,
+              0.00191
+            ],
+            [
+              0.07799,
+              0.0668,
+              0.03708,
+              0.10067,
+              0.12914,
+              0.2235,
+              0.1781,
+              0.03285
+            ]
+          ]
+        },
+        "proton_tagged": {
+          "overall_8_to_12_GeV": {
+            "epic_box_xsec_pb": 0.17276,
+            "pauli_full_xsec_pb": 0.19086,
+            "pauli_over_epic_ratio": 1.10476,
+            "ratio_mc_se": 0.00563,
+            "in_box_pauli_over_epic_ratio": 1.08793,
+            "in_box_pauli_mc_se": 0.0074,
+            "quantum_interference_only_ratio": 0.99218,
+            "quantum_interference_mc_se": 0.00111
+          },
+          "by_w_reco_bin": [
+            {
+              "w_low_GeV": 20.0,
+              "w_high_GeV": 40.0,
+              "epic_box_xsec_pb": 0.11767,
+              "pauli_full_xsec_pb": 0.11795,
+              "pauli_over_epic_ratio": 1.00236,
+              "ratio_mc_se": 0.00047,
+              "in_box_pauli_over_epic_ratio": 1.00236,
+              "quantum_interference_only_ratio": 1.00041
+            },
+            {
+              "w_low_GeV": 40.0,
+              "w_high_GeV": 50.0,
+              "epic_box_xsec_pb": 0.03004,
+              "pauli_full_xsec_pb": 0.03052,
+              "pauli_over_epic_ratio": 1.0158,
+              "ratio_mc_se": 0.00254,
+              "in_box_pauli_over_epic_ratio": 1.01657,
+              "quantum_interference_only_ratio": 1.00217
+            },
+            {
+              "w_low_GeV": 50.0,
+              "w_high_GeV": 70.0,
+              "epic_box_xsec_pb": 0.02505,
+              "pauli_full_xsec_pb": 0.04239,
+              "pauli_over_epic_ratio": 1.69254,
+              "ratio_mc_se": 0.03462,
+              "in_box_pauli_over_epic_ratio": 1.57551,
+              "quantum_interference_only_ratio": 0.94154
+            }
+          ],
+          "by_mass_reco_0p5GeV_bin": [
+            {
+              "mass_low_GeV": 8.0,
+              "mass_high_GeV": 8.5,
+              "pauli_over_epic_ratio": 1.10905,
+              "ratio_mc_se": 0.00982,
+              "in_box_pauli_over_epic_ratio": 1.09456,
+              "quantum_interference_only_ratio": 0.9893
+            },
+            {
+              "mass_low_GeV": 8.5,
+              "mass_high_GeV": 9.0,
+              "pauli_over_epic_ratio": 1.08679,
+              "ratio_mc_se": 0.01253,
+              "in_box_pauli_over_epic_ratio": 1.07273,
+              "quantum_interference_only_ratio": 0.99693
+            },
+            {
+              "mass_low_GeV": 9.0,
+              "mass_high_GeV": 9.5,
+              "pauli_over_epic_ratio": 1.09717,
+              "ratio_mc_se": 0.00931,
+              "in_box_pauli_over_epic_ratio": 1.08012,
+              "quantum_interference_only_ratio": 0.99266
+            },
+            {
+              "mass_low_GeV": 9.5,
+              "mass_high_GeV": 10.0,
+              "pauli_over_epic_ratio": 1.11389,
+              "ratio_mc_se": 0.01726,
+              "in_box_pauli_over_epic_ratio": 1.08775,
+              "quantum_interference_only_ratio": 0.99196
+            },
+            {
+              "mass_low_GeV": 10.0,
+              "mass_high_GeV": 10.5,
+              "pauli_over_epic_ratio": 1.11446,
+              "ratio_mc_se": 0.02007,
+              "in_box_pauli_over_epic_ratio": 1.08627,
+              "quantum_interference_only_ratio": 0.9929
+            },
+            {
+              "mass_low_GeV": 10.5,
+              "mass_high_GeV": 11.0,
+              "pauli_over_epic_ratio": 1.14866,
+              "ratio_mc_se": 0.03721,
+              "in_box_pauli_over_epic_ratio": 1.13662,
+              "quantum_interference_only_ratio": 0.98919
+            },
+            {
+              "mass_low_GeV": 11.0,
+              "mass_high_GeV": 11.5,
+              "pauli_over_epic_ratio": 1.10829,
+              "ratio_mc_se": 0.03232,
+              "in_box_pauli_over_epic_ratio": 1.09594,
+              "quantum_interference_only_ratio": 0.99193
+            },
+            {
+              "mass_low_GeV": 11.5,
+              "mass_high_GeV": 12.0,
+              "pauli_over_epic_ratio": 1.06504,
+              "ratio_mc_se": 0.0077,
+              "in_box_pauli_over_epic_ratio": 1.05824,
+              "quantum_interference_only_ratio": 0.9902
+            }
+          ],
+          "ratio_2d_w_by_mass_0p5GeV": [
+            [
+              1.00176,
+              1.00309,
+              1.00295,
+              1.00203,
+              1.00228,
+              1.00351,
+              1.00222,
+              0.99969
+            ],
+            [
+              1.01439,
+              1.01369,
+              1.02317,
+              1.02378,
+              1.00829,
+              1.01753,
+              1.0106,
+              1.00744
+            ],
+            [
+              1.79022,
+              1.637,
+              1.65104,
+              1.72229,
+              1.66059,
+              1.83551,
+              1.65627,
+              1.38343
+            ]
+          ],
+          "ratio_2d_mc_se": [
+            [
+              0.00076,
+              0.0005,
+              0.00124,
+              0.00115,
+              0.00082,
+              0.00125,
+              0.00086,
+              0.00079
+            ],
+            [
+              0.00659,
+              0.00311,
+              0.01109,
+              0.00725,
+              0.00607,
+              0.00436,
+              0.00421,
+              0.00207
+            ],
+            [
+              0.0702,
+              0.09738,
+              0.04626,
+              0.10071,
+              0.13485,
+              0.23354,
+              0.20376,
+              0.04042
+            ]
+          ]
+        }
+      }
+    },
+    "usage_note": "Truth-level exclusive_q2_slices ignore scattered-electron tagging and reconstruction assignment; use detector_selected_pauli_vs_w_and_mass for W- and mass-dependent identical-electron exchange through the actual bh_full_kinematics.cpp detector acceptance and MinUpsilonDiff pair assignment."
+  },
+  "hera_experimental_benchmarks": {
+    "h1_elastic_dimuon_plb583_2004_28": {
+      "reference": "Phys. Lett. B 583 (2004) 28 [hep-ex/0311015], Sect. 4.2 & Table 5",
+      "kinematics": "sqrt(s) = 319 GeV (27.6 x 920 GeV), M > 5 GeV, Pt1 > 2.0 GeV, Pt2 > 1.75 GeV, 20 < theta < 160 deg",
+      "calculation_note": "independent_qed uses Berger-Diehl-Pire leading-twist photoproduction convolved with the Budnev equivalent-photon flux (mc_se is Monte Carlo numerical error); exact_4body_qed_5_to_30GeV cross-checks the exact four-body Dirac-spinor integral over 5 < M_mumu < 30 GeV.",
+      "total_elastic_pb": {
+        "h1_data": {
+          "value": 25.3,
+          "stat": 1.0,
+          "syst": 3.5,
+          "total_err": 3.6401
+        },
+        "grape_v1p1": {
+          "value": 24.6,
+          "uncertainty": 0.3
+        },
+        "independent_qed": {
+          "value": 24.231859,
+          "mc_se": 0.053191
+        },
+        "exact_4body_qed_5_to_30GeV": {
+          "value": 24.607331,
+          "mc_se": 0.293409
+        }
+      },
+      "table5_dsdM_pb_per_GeV": {
+        "5.0_6.8": {
+          "h1_data": 6.85,
+          "h1_stat_err": 0.4,
+          "h1_syst_err": 0.95,
+          "h1_total_err": 1.0308,
+          "independent_qed": {
+            "value": 6.158142,
+            "mc_se": 0.020075
+          },
+          "pull_1p0x_sigma": -0.671,
+          "exclusion_0p5x_sigma": 3.658
+        },
+        "6.8_8.7": {
+          "h1_data": 3.16,
+          "h1_stat_err": 0.25,
+          "h1_syst_err": 0.44,
+          "h1_total_err": 0.5061,
+          "independent_qed": {
+            "value": 3.070764,
+            "mc_se": 0.01533
+          },
+          "pull_1p0x_sigma": -0.176,
+          "exclusion_0p5x_sigma": 3.21
+        },
+        "8.7_10.6_upsilon_window": {
+          "h1_data": 1.48,
+          "h1_stat_err": 0.17,
+          "h1_syst_err": 0.21,
+          "h1_total_err": 0.2702,
+          "independent_qed": {
+            "value": 1.552648,
+            "mc_se": 0.011412
+          },
+          "pull_1p0x_sigma": 0.269,
+          "exclusion_0p5x_sigma": 2.604
+        },
+        "10.6_12.8": {
+          "h1_data": 0.78,
+          "h1_stat_err": 0.13,
+          "h1_syst_err": 0.11,
+          "h1_total_err": 0.1703,
+          "independent_qed": {
+            "value": 0.801799,
+            "mc_se": 0.007385
+          },
+          "pull_1p0x_sigma": 0.128,
+          "exclusion_0p5x_sigma": 2.226
+        },
+        "12.8_15.9": {
+          "h1_data": 0.375,
+          "h1_stat_err": 0.065,
+          "h1_syst_err": 0.052,
+          "h1_total_err": 0.0832,
+          "independent_qed": {
+            "value": 0.391515,
+            "mc_se": 0.004061
+          },
+          "pull_1p0x_sigma": 0.198,
+          "exclusion_0p5x_sigma": 2.153
+        }
+      }
+    },
+    "h1_zeus_combined_multilepton_jhep0910_2009_013": {
+      "reference": "JHEP 0910 (2009) 013 [arXiv:0907.3627], Table 4 (0.94 fb^-1, Q^2 < 1 GeV^2)",
+      "ee_photoproduction_pb": {
+        "value": 0.68,
+        "stat": 0.04,
+        "syst": 0.03,
+        "total_err": 0.05
+      },
+      "mumu_photoproduction_pb": {
+        "value": 0.63,
+        "stat": 0.05,
+        "syst": 0.06,
+        "total_err": 0.0781
+      },
+      "grape_ee_prediction_pb": {
+        "value": 0.69,
+        "uncertainty": 0.02
+      },
+      "ee_over_mumu_ratio": {
+        "value": 1.079,
+        "uncertainty": 0.141
+      },
+      "scope_note": "Inclusive multi-lepton photoproduction (ep -> e l+l- X, Q^2 < 1 GeV^2) directly tests the identical-electron QED normalization (0.68 +- 0.05 pb vs GRAPE 1.0x 0.69 +- 0.02 pb, excluding a 0.5x identical-electron factor at 6.57 sigma)."
+    },
+    "zeus_exclusive_upsilon_plb680_2009_4": {
+      "reference": "Phys. Lett. B 680 (2009) 4 [arXiv:0903.4205], Table 1 (468 pb^-1, 60 < W < 130 GeV)",
+      "selection": "9.0 <= M <= 10.7 GeV, Q^2 < 1 GeV^2, pT > 1.5 GeV, |eta_1 - eta_2| <= 1.5, untagged proton",
+      "zeus_observed_total": 159,
+      "zeus_upsilon_1s2s3s_signal": {
+        "value": 41.0,
+        "uncertainty": 13.0
+      },
+      "zeus_upsilon_1s_signal": {
+        "value": 30.0,
+        "uncertainty": 9.0
+      },
+      "zeus_bh_background": 118.0,
+      "zeus_bh_over_upsilon_1s2s3s": {
+        "value": 2.878,
+        "uncorrelated_gaussian_approx_err": 0.94
+      },
+      "zeus_bh_over_upsilon_1s": {
+        "value": 3.933,
+        "uncorrelated_gaussian_approx_err": 1.22
+      },
+      "exact_4body_qed_truth_bh_pb": {
+        "hera_27p5x920_dimuon_W60_130": {
+          "value": 0.720805,
+          "mc_se": 0.003464
+        },
+        "eic_9x275_dielectron_labeled_W60_100": {
+          "value": 0.204135,
+          "mc_se": 0.000853
+        },
+        "eic_9x275_dielectron_pauli_W60_100": {
+          "value": 0.211421,
+          "mc_se": 0.001074
+        }
+      },
+      "anticorrelated_signal_test_at_fixed_N159": {
+        "epic_9x275_reco_B_over_S_1p0x": 2.765,
+        "predicted_S_at_1p0x": 42.23,
+        "predicted_S_at_0p5x": 66.74,
+        "pull_1p0x_sigma": 0.095,
+        "tension_0p5x_sigma": 1.98,
+        "proton_dissociation_note": "ZEUS Table 1 yields precede the f_p-diss = 25 +- 5% proton-dissociation correction; because untagged quasi-elastic BH (ep -> e l+l- Y) and exclusive Upsilon (ep -> e Upsilon Y) share comparable ~25% low-mass proton-dissociation admixtures in HERA forward vetoes, f_p-diss cancels to first order in B/S, while lAger's Upsilon cross section is anchored directly to HERA sigma(gamma p -> Upsilon(1S) p)."
+      }
+    }
+  },
+  "normalization_1p0x_vs_0p5x_hypothesis_tests": {
+    "h1_table5_5bins_chi2_1p0x": 0.609,
+    "h1_table5_5bins_chi2_0p5x": 40.053,
+    "h1_table5_exclusion_0p5x_sigma": 6.28,
+    "h1_total_elastic_exclusion_0p5x_sigma": 3.622,
+    "h1_zeus_ee_xsec_exclusion_0p5x_sigma": 6.57,
+    "h1_zeus_ee_over_mumu_ratio_exclusion_0p5x_sigma": 3.965,
+    "zeus_upsilon_window_anticorrelated_tension_0p5x_sigma": 1.98,
+    "combined_hera_delta_chi2_0p5x_vs_1p0x": 86.483,
+    "combined_hera_exclusion_0p5x_sigma": 9.3
+  }
+}
