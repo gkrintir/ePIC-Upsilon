@@ -146,15 +146,25 @@ def test_saved_qed_literature_validation_consistency():
         assert 1.00 < folded["effective_pauli_over_labeled_ratio"] < 1.25
         assert folded["effective_pauli_mc_se"] > 0.0
 
-    # Detector-selected Pauli exchange vs (W_reco, m_reco)
+    # Detector-selected Pauli exchange vs (W_reco, m_reco) with exact asymmetric-domain multiplicity
     det_pauli = saved["identical_electron_pauli_checks_fiducial"]["detector_selected_pauli_vs_w_and_mass"]
+    assert det_pauli["9x275_q2_lt_1_5bin"]["n_seeds"] == 8
+    assert det_pauli["9x275_q2_lt_1_5bin"]["n_per_seed"] == 100_000
     q1_275 = det_pauli["9x275_q2_lt_1_5bin"]["proton_tagged"]
-    assert 0.99 < q1_275["overall_8_to_12_GeV"]["pauli_over_epic_ratio"] < 1.01
-    assert all(0.98 < b["pauli_over_epic_ratio"] < 1.02 for b in q1_275["by_w_reco_bin"])
+    assert abs(q1_275["overall_8_to_12_GeV"]["pauli_over_epic_ratio"] - 1.0070) < 0.0025
+    assert all(0.998 < b["pauli_over_epic_ratio"] < 1.006 for b in q1_275["by_w_reco_bin"][:-1])
+    assert abs(q1_275["by_w_reco_bin"][-1]["pauli_over_epic_ratio"] - 1.0540) < 0.015
     q10_275 = det_pauli["9x275_q2_lt_10_5bin"]["proton_tagged"]
-    assert 1.005 < q10_275["overall_8_to_12_GeV"]["pauli_over_epic_ratio"] < 1.06
-    assert 0.99 < q10_275["by_w_reco_bin"][0]["pauli_over_epic_ratio"] < 1.01
-    assert 1.08 < q10_275["by_w_reco_bin"][-1]["pauli_over_epic_ratio"] < 1.35
+    q10_275_4b = det_pauli["9x275_q2_lt_10_4bin"]["proton_tagged"]
+    assert 1.06 < q10_275["overall_8_to_12_GeV"]["pauli_over_epic_ratio"] < 1.13
+    assert (
+        q10_275["overall_8_to_12_GeV"]["pauli_over_epic_ratio"]
+        == q10_275_4b["overall_8_to_12_GeV"]["pauli_over_epic_ratio"]
+    )
+    assert 0.995 < q10_275["by_w_reco_bin"][0]["pauli_over_epic_ratio"] < 1.005
+    assert 1.40 < q10_275["by_w_reco_bin"][-1]["pauli_over_epic_ratio"] < 1.75
+    assert q10_275["overall_8_to_12_GeV"]["in_box_pauli_over_epic_ratio"] > 1.05
+    assert 0.985 < q10_275["overall_8_to_12_GeV"]["quantum_interference_only_ratio"] < 1.005
     assert len(q10_275["ratio_2d_w_by_mass_0p5GeV"]) == 5
     assert len(q10_275["ratio_2d_w_by_mass_0p5GeV"][0]) == 8
 
@@ -188,7 +198,8 @@ def test_saved_qed_literature_validation_consistency():
     q4_quick = integrate_exact_4body(9.0, 130.0, 64.0, 196.0, n_samples=6_000, batch_size=6_000, seed=101)
     assert 13.0 < q4_quick["bh_labeled_pb"][0] < 16.5
     det_quick = evaluate_detector_pauli_vs_w_and_mass(
-        275.0, [20.0, 65.0, 100.0], q2_max_domain=1.0, n_seeds=3, n_per_seed=3_000, base_seed=901
+        275.0, [20.0, 65.0, 100.0], q2_max_domain=1.0, n_seeds=4, n_per_seed=5_000, base_seed=901
     )
-    assert 0.98 < det_quick["proton_tagged"]["overall_8_to_12_GeV"]["pauli_over_epic_ratio"] < 1.02
+    assert 1.000 < det_quick["proton_tagged"]["overall_8_to_12_GeV"]["pauli_over_epic_ratio"] < 1.03
+    assert det_quick["proton_tagged"]["by_w_reco_bin"][-1]["pauli_over_epic_ratio"] > 1.01
 

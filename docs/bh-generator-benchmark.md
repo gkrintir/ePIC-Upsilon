@@ -171,47 +171,69 @@ and the truth-level correlated jackknife ratio $\sigma_{\text{Pauli}} / \sigma_{
 
 To evaluate identical-electron exchange through the actual reconstruction
 (`evaluate_detector_pauli_vs_w_and_mass()`), eight common-random-number four-body
-seeds (`8 × 50,000` evaluations per regime, unrestricted pair mass down to
-$M_{ee,\text{true}} \ge 1\text{ GeV}$) pass unordered final-state electrons
+seeds (`8 × 100,000` evaluations per primary stratum, with out-of-box low- and
+high-mass strata down to $s_{ee,\text{true}} \ge 10^{-4}\text{ GeV}^2$ for
+$Q^2_{\text{true}} > 2.5\text{ GeV}^2$) pass unordered final-state electrons
 $\{e_1^-, e_2^-\}$ and $e^+$ through the ePIC
 central tracker+ECAL ($|\eta| < 3.55$, $E > 0.75\text{ GeV}$) and low-$Q^2$ tagger
 ($-11.8 < \eta < -5.85$, $3.25 < E < 8.55\text{ GeV}$, separated by the
 $-5.85 < \eta < -3.55$ beam-pipe gap) acceptances, `MinUpsilonDiff` pair assignment
-across Scenario 1 (two central leptons + tagger electron) and Scenario 2 (three
-central leptons), Double-Angle / Jacquet–Blondel $(W_{\text{reco}}, Q^2_{\text{reco}})$,
+across Scenario 1 (three central leptons) and Scenario 2 (two central leptons +
+tagger electron), Double-Angle / Jacquet–Blondel $(W_{\text{reco}}, Q^2_{\text{reco}})$,
 $|(E - p_z)_{\text{tot}} - 18| \le 1.8\text{ GeV}$, daughter-fiducial cuts
 ($\min p_T > 1.8\text{ GeV}$, $|\Delta\eta| < 2.8$, $8 \le m_{\text{reco}} \le 12\text{ GeV}$),
-and EICrecon-calibrated central/tagger and Roman-Pot/OMD efficiencies:
+and EICrecon-calibrated central/tagger and Roman-Pot/OMD efficiencies. Because
+the sampled phase-space union $\mathcal{D}_1$ restricts one assignment, points
+whose swapped assignment $(k' \leftrightarrow l_-)$ lies outside $\mathcal{D}_1$
+receive multiplicity `1.0` on the full antisymmetrized matrix element
+$|\mathcal{M}_{12} - \mathcal{M}_{21}|^2$ (while overlap points in
+$\mathcal{D}_1 \cap \mathcal{D}_2$ receive `0.5`):
 
-| Regime & $W_{\text{reco}}$ bin (GeV) | Tagged $\sigma_{\text{Pauli}}^{\text{det}} / \sigma_{\text{EpIC}}^{\text{det}}$ | Inclusive $\sigma_{\text{Pauli}}^{\text{det}} / \sigma_{\text{EpIC}}^{\text{det}}$ | Tagged pure quantum interference |
+| Regime & $W_{\text{reco}}$ bin (GeV) | Tagged $\sigma_{\text{Pauli}}^{\text{det}} / \sigma_{\text{EpIC}}^{\text{det}}$ | Inclusive $\sigma_{\text{Pauli}}^{\text{det}} / \sigma_{\text{EpIC}}^{\text{det}}$ | Tagged in-box Pauli / pure interference |
 |---|---:|---:|---:|
-| **`9×275`, $Q^2_{\text{true}} \le 1\text{ GeV}^2$, all $W$ (`20–100`)** | **`1.0000 ± 0.0008`** | **`0.9995 ± 0.0014`** | `1.0000 ± 0.0008` |
-| `9×275`, $Q^2_{\text{true}} \le 1\text{ GeV}^2$, `65–100` | `0.9984 ± 0.0062` | `0.9950 ± 0.0110` | `0.9984 ± 0.0062` |
-| **`9×275`, $Q^2_{\text{true}} \le 10\text{ GeV}^2$, all $W$ (`20–100`)** | **`1.0235 ± 0.0039`** | **`1.0286 ± 0.0050`** | `0.9977 ± 0.0019` |
-| `9×275`, $Q^2_{\text{true}} \le 10\text{ GeV}^2$, `20–50` | `1.0000 ± 0.0003` | `1.0000 ± 0.0003` | `1.0000 ± 0.0003` |
-| `9×275`, $Q^2_{\text{true}} \le 10\text{ GeV}^2$, `50–55` / `55–60` / `60–65` | `1.0009` / `1.0038` / `0.9944` | `1.0004` / `1.0033` / `0.9952` | `1.0009` / `1.0038` / `0.9944` |
-| `9×275`, $Q^2_{\text{true}} \le 10\text{ GeV}^2$, **`65–100`** (`70–100`) | **`1.1546 ± 0.0238`** (`1.2067 ± 0.0342`) | **`1.1122 ± 0.0188`** (`1.1554 ± 0.0252`) | `0.9848` (`0.9617`) |
-| **`9×130`, $Q^2_{\text{true}} \le 1\text{ GeV}^2$, all $W$ (`20–70`)** | **`1.0008 ± 0.0005`** | **`1.0018 ± 0.0011`** | `1.0008 ± 0.0005` |
-| **`9×130`, $Q^2_{\text{true}} \le 10\text{ GeV}^2$, all $W$ (`20–70`)** | **`1.0308 ± 0.0049`** | **`1.0468 ± 0.0080`** | `0.9991 ± 0.0014` |
-| `9×130`, $Q^2_{\text{true}} \le 10\text{ GeV}^2$, `20–40` / `40–50` / **`50–70`** | `0.9999` / `1.0043` / **`1.2235 ± 0.0405`** | `0.9999` / `1.0048` / **`1.2117 ± 0.0416`** | `0.9999` / `1.0042` / `0.9882` |
+| **`9×275`, $Q^2_{\text{true}} \le 1\text{ GeV}^2$, all $W$ (`20–100`)** | **`1.0070 ± 0.0011`** | **`1.0121 ± 0.0015`** | `1.0070` / `0.9993` |
+| `9×275`, $Q^2_{\text{true}} \le 1\text{ GeV}^2$, `20–65` (`4` bins) | `1.0003–1.0020` | `1.0003–1.0020` | `1.0003–1.0020` / `0.9997–1.0010` |
+| `9×275`, $Q^2_{\text{true}} \le 1\text{ GeV}^2$, **`65–100`** | **`1.0540 ± 0.0104`** | **`1.0479 ± 0.0068`** | `1.0540` / `0.9929` |
+| **`9×275`, $Q^2_{\text{true}} \le 10\text{ GeV}^2$, all $W$ (`20–100`)** | **`1.0945 ± 0.0058`** | **`1.1159 ± 0.0077`** | `1.0814` / `0.9961` |
+| `9×275`, $Q^2_{\text{true}} \le 10\text{ GeV}^2$, `20–50` | `1.0011 ± 0.0002` | `1.0012 ± 0.0002` | `1.0011` / `1.0002` |
+| `9×275`, $Q^2_{\text{true}} \le 10\text{ GeV}^2$, `50–55` / `55–60` / `60–65` | `1.0072` / `1.0093` / `1.0061` | `1.0069` / `1.0077` / `1.0048` | `1.0072` / `1.0093` / `1.0060` |
+| `9×275`, $Q^2_{\text{true}} \le 10\text{ GeV}^2$, **`65–100`** (`70–100`) | **`1.5820 ± 0.0373`** (`1.7244 ± 0.0477`) | **`1.4275 ± 0.0284`** (`1.5451 ± 0.0371`) | `1.4991` (`1.6202`) / `0.9752` (`0.9675`) |
+| **`9×130`, $Q^2_{\text{true}} \le 1\text{ GeV}^2$, all $W$ (`20–70`)** | **`1.0106 ± 0.0007`** | **`1.0168 ± 0.0010`** | `1.0106` / `0.9999` |
+| `9×130`, $Q^2_{\text{true}} \le 1\text{ GeV}^2$, `20–40` / `40–50` / **`50–70`** | `1.0001` / `1.0042` / **`1.0868 ± 0.0056`** | `1.0002` / `1.0041` / **`1.0788 ± 0.0049`** | `1.0001` / `1.0042` / `1.0868` |
+| **`9×130`, $Q^2_{\text{true}} \le 10\text{ GeV}^2$, all $W$ (`20–70`)** | **`1.1048 ± 0.0056`** | **`1.1488 ± 0.0073`** | `1.0879` / `0.9922` |
+| `9×130`, $Q^2_{\text{true}} \le 10\text{ GeV}^2$, `20–40` / `40–50` / **`50–70`** | `1.0024` / `1.0158` / **`1.6925 ± 0.0346`** | `1.0030` / `1.0165` / **`1.6230 ± 0.0309`** | `1.0024` / `1.0166` / `1.5755` |
 
 Two structural physics features emerge through the detector selection:
 
-1. **Exact low-$Q^2$ protection ($Q^2_{\text{true}} \le 1\text{ GeV}^2$):** mis-assigning
-   the scattered beam electron as an $\Upsilon$ daughter passing $p_T > 1.8\text{ GeV}$
-   kinematically requires $Q^2_{\text{true}} \ge p_T^2 / (1 - y) > 3.24\text{ GeV}^2$,
-   so mis-pairing is identically zero for $Q^2_{\text{true}} \le 1\text{ GeV}^2$ across
-   all $W_{\text{reco}}$ (`1.0000 ± 0.0008` at `9×275`, `0.9984 ± 0.0062` in `65–100 GeV`).
-2. **Localized high-$W_{\text{reco}}$ mis-pairing for $3.24 < Q^2_{\text{true}} \le 10\text{ GeV}^2$:**
-   pure quantum Fermi–Dirac interference $1 - \text{Re}(\mathcal{M}_{\text{dir}}\mathcal{M}_{\text{ex}}^*)/|\mathcal{M}_{\text{dir}}|^2$
-   is `< 0.7%` integrated (`−1.5%` to `−3.8%` in the highest $W$ bin), whereas
-   low-mass pair production ($M_{ee,\text{true}} < 8\text{ GeV}$, outside the `EpIC`
-   $Q'^2 \ge 64\text{ GeV}^2$ box) with a hard scattered electron ($p_T > 1.8\text{ GeV}$)
-   and a soft backward pair electron reconstructs at high $y_{\text{reco}}$ and adds
-   `+15.5% ± 2.4%` tagged (`+11.2% ± 1.9%` inclusive) in `65–100 GeV` at `9×275`
-   (`+22.3% ± 4.1%` in `50–70 GeV` at `9×130`), while leaving $W_{\text{reco}} < 65\text{ GeV}$
-   (`9×275`) and $W_{\text{reco}} < 50\text{ GeV}$ (`9×130`) unchanged within `0.6%`.
-   The full 2D $(W_{\text{reco}}, m_{\text{reco}})$ ratio matrices are stored in
+1. **Low-$Q^2$ protection below $W_{\text{reco}} = 65\text{ GeV}$ and unsampled high-$W$ exchange for $Q^2_{\text{true}} \le 1\text{ GeV}^2$:**
+   mis-assigning the scattered beam electron as an $\Upsilon$ daughter passing
+   $p_T > 1.8\text{ GeV}$ kinematically requires
+   $Q^2_{\text{true}} \ge p_T^2 / (1 - y) > 3.24\text{ GeV}^2$, keeping
+   $W_{\text{reco}} < 65\text{ GeV}$ within `0.2%` of unity (`1.0003–1.0020`).
+   In the highest $W_{\text{reco}}$ bin (`65–100 GeV` at `9×275`, `50–70 GeV` at
+   `9×130`), however, the central backward scattered electron $k'$ and positron
+   $l_+$ populate low swapped invariant mass $s_{21} = (k' + l_+)^2 \ll s_{12}$
+   where the swapped virtuality $Q^2_2 = -(k - l_-)^2 > 3.24\text{ GeV}^2$ lies
+   outside the $Q^2 \le 1\text{ GeV}^2$ domain (`mult = 1.0`), so the unsampled
+   exchange diagram $+|\mathcal{M}_{21}|^2$ adds `+5.40% ± 1.04%` in
+   `65–100 GeV` (`1.0070 ± 0.0011` integrated over all $W$ at `9×275`;
+   `1.0106 ± 0.0007` integrated and `1.0868 ± 0.0056` in `50–70 GeV` at `9×130`).
+2. **Localized high-$W_{\text{reco}}$ exchange + mis-pairing for $0 < Q^2_{\text{true}} \le 10\text{ GeV}^2$:**
+   pure quantum Fermi–Dirac interference
+   $1 - \int_{\mathcal{D}_1} \text{mult} \cdot 2\operatorname{Re}(\mathcal{M}_{12}\mathcal{M}_{21}^*) / \sigma_{\text{EpIC}}^{\text{det}}$
+   is `< 1.2%` integrated (`0.9961` tagged at `9×275`, `0.9922` at `9×130`),
+   whereas the unsampled exchange amplitude $|\mathcal{M}_{21}|^2$ on
+   $\mathcal{S}_0 \setminus \mathcal{S}_0^{\text{sw}}$ (`in-box`: `1.0814`
+   integrated, `1.4991` in `65–100 GeV` at `9×275`) together with out-of-box
+   low-mass ($M_{ee,\text{true}} < 8\text{ GeV}$, $3.24 < Q^2_{\text{true}} \le 10\text{ GeV}^2$)
+   mis-pairing brings the full $Q^2_{\text{true}} \le 10\text{ GeV}^2$ ratio to
+   `1.0945 ± 0.0058` tagged (`1.1159 ± 0.0077` inclusive; `1.5820 ± 0.0373` tagged
+   and `1.4275 ± 0.0284` inclusive in `65–100 GeV`) at `9×275` and
+   `1.1048 ± 0.0056` tagged (`1.1488 ± 0.0073` inclusive; `1.6925 ± 0.0346` tagged
+   in `50–70 GeV`) at `9×130`, while leaving $W_{\text{reco}} < 65\text{ GeV}$
+   (`9×275`) and $W_{\text{reco}} < 50\text{ GeV}$ (`9×130`) within `< 1.0%` and
+   `< 1.7%` of unity. The full 2D $(W_{\text{reco}}, m_{\text{reco}})$ ratio
+   matrices are stored in
    [`qed_literature_validation.json`](../analysis/data/bh_pilot/qed_literature_validation.json)
    for downstream mass- and $W$-shape systematic propagation.
 

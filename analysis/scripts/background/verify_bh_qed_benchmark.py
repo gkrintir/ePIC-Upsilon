@@ -1096,16 +1096,22 @@ def evaluate_detector_pauli_vs_w_and_mass(
     *,
     q2_max_domain: float = 10.0,
     n_seeds: int = 8,
-    n_per_seed: int = 20_000,
+    n_per_seed: int = 100_000,
     base_seed: int = 810,
 ) -> dict[str, Any]:
     """Evaluate identical-electron exchange through actual detector selection & MinUpsilonDiff assignment vs (W, M).
 
-    Uses the exact symmetrized decomposition on unordered {e1-, e2-}:
-      sigma_Pauli(B) = int_{Phi_4} [|M_12|^2 - Re(M_12 M_21*)] I[S_det({e1, e2}) in B]
-      sigma_EpIC(B)  = int_{Phi_4 in EpIC_box} |M_12|^2 I[S_det({e1, e2}) in B]
-    separating pure quantum interference inside the 8-14 GeV EpIC box from out-of-box low-mass
-    (M_true < 8 GeV, Q^2_true > 3.24 GeV^2) events mis-paired into 8-12 GeV by MinUpsilonDiff.
+    Because the sampled phase-space union D_1 = U_r S_r restricts assignment 1 (k' = scattered e-,
+    l- = pair e-), D_1 is not symmetric under k' <-> l-. By inclusion-exclusion on the unordered
+    domain D_1 U D_2 with symmetric integrand f(k', l-) = |M_12 - M_21|^2 I[S_det({k', l-}) in B]:
+      sigma_Pauli(B) = (1 / 2!) int_{D_1 U D_2} f(k', l-) dPhi_4
+                     = int_{D_1} mult(k', l-) |M_12 - M_21|^2 I[S_det({k', l-}) in B] dPhi_4,
+    where mult(k', l-) = 0.5 if the swapped assignment (k'_sw = l-, l-_sw = k') also lies in D_1
+    and 1.0 when only the sampled assignment lies in D_1. Separately records:
+      - pauli_over_epic_ratio: full antisymmetrized rate on D_1 U D_2 over labeled EpIC box rate
+      - in_box_pauli_over_epic_ratio: antisymmetrized rate on S_0 U S_0^sw (at least one assignment
+        in 64 <= s_ee <= 196 GeV^2, Q^2 <= q2_max_domain) over labeled EpIC box rate
+      - quantum_interference_only_ratio: 1 - int_{D_1} mult * 2 Re(M_12 M_21*) / sigma_EpIC(B)
     """
     e_beam = 9.0
     ke = math.sqrt(e_beam * e_beam - M_E * M_E)
@@ -1126,9 +1132,11 @@ def evaluate_detector_pauli_vs_w_and_mass(
     # Accumulate per-seed 2D (nw, nm) grids for jackknife SEs
     epic_inc = np.zeros((n_seeds, nw, nm), dtype=float)
     pauli_inc = np.zeros((n_seeds, nw, nm), dtype=float)
+    inbox_inc = np.zeros((n_seeds, nw, nm), dtype=float)
     interf_inc = np.zeros((n_seeds, nw, nm), dtype=float)
     epic_tag = np.zeros((n_seeds, nw, nm), dtype=float)
     pauli_tag = np.zeros((n_seeds, nw, nm), dtype=float)
+    inbox_tag = np.zeros((n_seeds, nw, nm), dtype=float)
     interf_tag = np.zeros((n_seeds, nw, nm), dtype=float)
 
     for iseed in range(n_seeds):
@@ -1316,8 +1324,62 @@ def evaluate_detector_pauli_vs_w_and_mass(
             fac = eff_det * pref_ps[idx] * jac[idx] / float(n_s)
             w_dir = fac * res["msq_dir"]
             two_re = res["msq_dir"] + res["msq_ex"] - res["msq_anti"]
-            w_pauli = fac * (res["msq_dir"] - 0.5 * two_re)
             in_epic = ((sll[idx] >= 64.0) & (sll[idx] <= 196.0)).astype(float)
+
+            # Exact swapped-assignment (k'_sw = l-, l-_sw = k') membership in sampled strata D_1
+            pair_sw = ko_lab[idx] + lp_lab[idx]
+            sll_sw = mdot(pair_sw, pair_sw)
+            q_sw = k_lab[idx] - lm_lab[idx]
+            q2_sw = -mdot(q_sw, q_sw)
+            w2_sw = mdot(p_lab[idx] + q_sw, p_lab[idx] + q_sw)
+            yeff_sw = (w2_sw - M_P * M_P) / (s_ep - M_P * M_P)
+            w2_min_sw = np.maximum((M_P + np.sqrt(np.maximum(sll_sw, 0.0))) ** 2, 4.0)
+            y0_sw = (w2_sw - M_P * M_P) / (2.0 * M_P * e_e_prf)
+            q2_lo_s0_sw = np.maximum(0.8 * M_E * M_E * y0_sw * y0_sw / np.maximum(1.0 - y0_sw, 1e-9), 1e-16)
+            q2_hi_sw = np.minimum(
+                q2_max_domain,
+                np.maximum(2.0 * M_P * (e_e_prf - M_E) - (w2_sw - M_P * M_P), 1e-15),
+            )
+            q0_prf_sw = (w2_sw - M_P * M_P + q2_sw) / (2.0 * M_P)
+            ko_e_prf_sw = e_e_prf - q0_prf_sw
+            ko_p_prf_sw = np.sqrt(np.maximum(ko_e_prf_sw * ko_e_prf_sw - M_E * M_E, 0.0))
+            q2_min_ex_sw = (2.0 * M_E * M_E * q0_prf_sw * q0_prf_sw) / np.maximum(
+                e_e_prf * ko_e_prf_sw + p_e_prf * ko_p_prf_sw - M_E * M_E, 1e-30
+            )
+            q2_max_ex_sw = 2.0 * (e_e_prf * ko_e_prf_sw + p_e_prf * ko_p_prf_sw - M_E * M_E)
+            y_sw = q0_prf_sw / e_e_prf
+            xb_sw = q2_sw / np.maximum(2.0 * M_P * q0_prf_sw, 1e-30)
+            kin_sw = (
+                (sll_sw > 4.0 * M_E * M_E)
+                & (ko_e_prf_sw > M_E)
+                & (q2_sw >= np.maximum(q2_lo_s0_sw, q2_min_ex_sw))
+                & (q2_sw <= np.minimum(q2_hi_sw, q2_max_ex_sw))
+                & (w2_sw >= w2_min_sw)
+                & (yeff_sw >= 1e-7)
+                & (yeff_sw < 0.9999)
+                & (y_sw > 0.0)
+                & (y_sw < 1.0)
+                & (xb_sw > 0.0)
+                & (xb_sw < 1.0)
+            )
+            in_sw_s0 = kin_sw & (sll_sw >= 64.0) & (sll_sw <= 196.0)
+            if q2_max_domain > 2.5:
+                pt_lm_sw = np.hypot(lm_lab[idx, 1], lm_lab[idx, 2])
+                in_sw_extra = (
+                    kin_sw
+                    & (((sll_sw >= 1e-4) & (sll_sw < 64.0)) | ((sll_sw > 196.0) & (sll_sw <= 500.0)))
+                    & (q2_sw >= 2.5)
+                    & (pt_lm_sw > 1.7)
+                )
+                in_sw_full = in_sw_s0 | in_sw_extra
+            else:
+                in_sw_full = in_sw_s0
+
+            mult_full = np.where(in_sw_full, 0.5, 1.0)
+            mult_box = np.where(in_sw_s0, 0.5, 1.0)
+            w_pauli = fac * mult_full * res["msq_anti"]
+            w_inbox = fac * mult_box * res["msq_anti"] * in_epic
+            w_interf = w_dir * in_epic - fac * mult_full * two_re
 
             iw_lut = np.clip(np.digitize(w_reco[idx], lut_w_edges) - 1, 0, len(lut_w_edges) - 2)
             ip_lut = np.clip(np.digitize(pair_pt[idx] ** 2, DETECTOR_PT2_GRID) - 1, 0, len(DETECTOR_PT2_GRID) - 2)
@@ -1327,10 +1389,12 @@ def evaluate_detector_pauli_vs_w_and_mass(
             im = np.clip(np.digitize(m_reco[idx], m_arr) - 1, 0, nm - 1)
             np.add.at(epic_inc[iseed], (iw, im), w_dir * in_epic)
             np.add.at(pauli_inc[iseed], (iw, im), w_pauli)
-            np.add.at(interf_inc[iseed], (iw, im), w_pauli * in_epic)
+            np.add.at(inbox_inc[iseed], (iw, im), w_inbox)
+            np.add.at(interf_inc[iseed], (iw, im), w_interf)
             np.add.at(epic_tag[iseed], (iw, im), w_dir * in_epic * p_tag)
             np.add.at(pauli_tag[iseed], (iw, im), w_pauli * p_tag)
-            np.add.at(interf_tag[iseed], (iw, im), w_pauli * in_epic * p_tag)
+            np.add.at(inbox_tag[iseed], (iw, im), w_inbox * p_tag)
+            np.add.at(interf_tag[iseed], (iw, im), w_interf * p_tag)
 
     def _jk_ratio(num_s: np.ndarray, den_s: np.ndarray) -> tuple[float, float]:
         num_tot = float(num_s.sum())
@@ -1342,12 +1406,19 @@ def evaluate_detector_pauli_vs_w_and_mass(
         se = float(math.sqrt(((n_seeds - 1.0) / n_seeds) * np.sum((jk - jk.mean()) ** 2)))
         return round(r_full, 5), round(se, 5)
 
-    def _summarize_sel(e_grid: np.ndarray, p_grid: np.ndarray, i_grid: np.ndarray) -> dict[str, Any]:
+    def _summarize_sel(
+        e_grid: np.ndarray,
+        p_grid: np.ndarray,
+        b_grid: np.ndarray,
+        i_grid: np.ndarray,
+    ) -> dict[str, Any]:
         r_tot, se_tot = _jk_ratio(p_grid.sum(axis=(1, 2)), e_grid.sum(axis=(1, 2)))
+        rb_tot, seb_tot = _jk_ratio(b_grid.sum(axis=(1, 2)), e_grid.sum(axis=(1, 2)))
         ri_tot, sei_tot = _jk_ratio(i_grid.sum(axis=(1, 2)), e_grid.sum(axis=(1, 2)))
         by_w = []
         for iw in range(nw):
             rw, sew = _jk_ratio(p_grid[:, iw, :].sum(axis=1), e_grid[:, iw, :].sum(axis=1))
+            rbw, _ = _jk_ratio(b_grid[:, iw, :].sum(axis=1), e_grid[:, iw, :].sum(axis=1))
             riw, _ = _jk_ratio(i_grid[:, iw, :].sum(axis=1), e_grid[:, iw, :].sum(axis=1))
             by_w.append({
                 "w_low_GeV": float(w_arr[iw]),
@@ -1356,17 +1427,20 @@ def evaluate_detector_pauli_vs_w_and_mass(
                 "pauli_full_xsec_pb": round(float(p_grid[:, iw, :].sum(axis=1).mean()), 5),
                 "pauli_over_epic_ratio": rw,
                 "ratio_mc_se": sew,
+                "in_box_pauli_over_epic_ratio": rbw,
                 "quantum_interference_only_ratio": riw,
             })
         by_m = []
         for im in range(nm):
             rm, sem = _jk_ratio(p_grid[:, :, im].sum(axis=1), e_grid[:, :, im].sum(axis=1))
+            rbm, _ = _jk_ratio(b_grid[:, :, im].sum(axis=1), e_grid[:, :, im].sum(axis=1))
             rim, _ = _jk_ratio(i_grid[:, :, im].sum(axis=1), e_grid[:, :, im].sum(axis=1))
             by_m.append({
                 "mass_low_GeV": float(m_arr[im]),
                 "mass_high_GeV": float(m_arr[im + 1]),
                 "pauli_over_epic_ratio": rm,
                 "ratio_mc_se": sem,
+                "in_box_pauli_over_epic_ratio": rbm,
                 "quantum_interference_only_ratio": rim,
             })
         grid_2d = []
@@ -1385,6 +1459,8 @@ def evaluate_detector_pauli_vs_w_and_mass(
                 "pauli_full_xsec_pb": round(float(p_grid.sum(axis=(1, 2)).mean()), 5),
                 "pauli_over_epic_ratio": r_tot,
                 "ratio_mc_se": se_tot,
+                "in_box_pauli_over_epic_ratio": rb_tot,
+                "in_box_pauli_mc_se": seb_tot,
                 "quantum_interference_only_ratio": ri_tot,
                 "quantum_interference_mc_se": sei_tot,
             },
@@ -1397,10 +1473,11 @@ def evaluate_detector_pauli_vs_w_and_mass(
     return {
         "q2_true_max_GeV2": float(q2_max_domain),
         "n_seeds": int(n_seeds),
+        "n_per_seed": int(n_per_seed),
         "w_edges_GeV": w_arr.tolist(),
         "mass_edges_0p5GeV": m_arr.tolist(),
-        "inclusive": _summarize_sel(epic_inc, pauli_inc, interf_inc),
-        "proton_tagged": _summarize_sel(epic_tag, pauli_tag, interf_tag),
+        "inclusive": _summarize_sel(epic_inc, pauli_inc, inbox_inc, interf_inc),
+        "proton_tagged": _summarize_sel(epic_tag, pauli_tag, inbox_tag, interf_tag),
     }
 
 
@@ -1512,13 +1589,15 @@ def run_validation(n_4body: int = 240_000, n_epa: int = 1_200_000) -> dict[str, 
                     ep, q2_min_cut=q_lo, q2_max_cut=q_hi, n_per_seed=n_per_pauli_seed
                 )
 
-    n_det_seed = max(n_4body // 12, 10_000)
+    n_det_seed = 100_000 if n_4body >= 200_000 else max(n_4body // 12, 4_000)
     detector_pauli_w_mass = {
         "description": (
-            "Identical-electron exchange evaluated through the actual bh_full_kinematics.cpp electron "
-            "assignment (central tracker+ECAL |eta|<3.55 vs low-Q^2 tagger -11.8<eta<-5.85 with -5.85<eta<-3.55 "
-            "beam-pipe gap, MinUpsilonDiff pair assignment, Double-Angle/JB W_reco, |(E-pz)-18|<=1.8 GeV, "
-            "min pT_e > 1.8 GeV, |deta_ee| < 2.8, and EICrecon-calibrated Roman-Pot/OMD proton tagging)."
+            "Identical-electron exchange evaluated with the full antisymmetrized amplitude |M_12 - M_21|^2 "
+            "and exact swapped-assignment multiplicity (0.5 on D_1 cap D_2, 1.0 on D_1 \\ D_2) through the "
+            "actual bh_full_kinematics.cpp electron assignment (central tracker+ECAL |eta|<3.55 vs low-Q^2 "
+            "tagger -11.8<eta<-5.85 with -5.85<eta<-3.55 beam-pipe gap, MinUpsilonDiff pair assignment, "
+            "Double-Angle/JB W_reco, |(E-pz)-18|<=1.8 GeV, min pT_e > 1.8 GeV, |deta_ee| < 2.8, and "
+            "EICrecon-calibrated Roman-Pot/OMD proton tagging)."
         ),
         "9x275_q2_lt_1_5bin": evaluate_detector_pauli_vs_w_and_mass(
             275.0, [20.0, 50.0, 55.0, 60.0, 65.0, 100.0], q2_max_domain=1.0, n_per_seed=n_det_seed, base_seed=810
@@ -1527,7 +1606,7 @@ def run_validation(n_4body: int = 240_000, n_epa: int = 1_200_000) -> dict[str, 
             275.0, [20.0, 50.0, 55.0, 60.0, 65.0, 100.0], q2_max_domain=10.0, n_per_seed=n_det_seed, base_seed=820
         ),
         "9x275_q2_lt_10_4bin": evaluate_detector_pauli_vs_w_and_mass(
-            275.0, [20.0, 45.0, 55.0, 70.0, 100.0], q2_max_domain=10.0, n_per_seed=n_det_seed, base_seed=830
+            275.0, [20.0, 45.0, 55.0, 70.0, 100.0], q2_max_domain=10.0, n_per_seed=n_det_seed, base_seed=820
         ),
         "9x130_q2_lt_1_3bin": evaluate_detector_pauli_vs_w_and_mass(
             130.0, [20.0, 40.0, 50.0, 70.0], q2_max_domain=1.0, n_per_seed=n_det_seed, base_seed=840
