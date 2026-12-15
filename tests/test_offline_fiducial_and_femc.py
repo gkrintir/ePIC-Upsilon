@@ -531,7 +531,10 @@ def test_followup_review_variance_fingerprints_exports_and_systematics(tmp_path:
     inc_275 = fid_mass["9x275_inclusive_L10"]["signal_plus_bh"]["bh_1p0x"]
     assert "exp_cubic" in inc_275["models"]
     assert inc_275["intervals_with_background_shape_uncertainty"] is not None
-    assert inc_275["intervals_with_background_shape_uncertainty"]["states"]["1S"]["background_shape_sigma"] > 10.0
+    sig_1s = inc_275["intervals_with_background_shape_uncertainty"]["states"]["1S"]["background_shape_sigma"]
+    assert abs(sig_1s - 30.82) < 0.5
+    pauli_mass_chk = inc_275["background_shape_and_cutoff_systematics"]["pauli_detector_mass_shape_check"]
+    assert 1.08 < pauli_mass_chk["effective_pauli_over_epic_ratio"] < 1.13
     cutoff_diag = inc_275["background_shape_and_cutoff_systematics"]["lower_boundary_generator_cutoff_diagnostic"]
     assert cutoff_diag["deviance_excised_8p10_12p00"] < 0.45 * cutoff_diag["deviance_full_8p00_12p00"]
     assert abs(cutoff_diag["mapped_yields_from_8p10_12p00_fit"]["1S"] - 496.11) < 8.0

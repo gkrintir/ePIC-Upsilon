@@ -737,47 +737,47 @@
           },
           "pauli_detector_2d_w_mass": {
             "unfolded_1S_pb": [
-              61.621411953922056,
-              106.34623328009138,
-              138.44391467867337,
-              107.35032809666174,
-              147.03620738486248
+              61.60410341195817,
+              106.95473657090132,
+              138.55061874619227,
+              108.54609673412229,
+              154.58201279921067
             ],
             "intervals_68pct_pb": null,
             "local_2S_3S_BH_yields": [
               [
-                12.994442720977885,
-                9.623300397277784,
-                551.2092423463966
+                13.000724498871152,
+                9.644439812105613,
+                551.8067131195893
               ],
               [
-                3.0159691732735263,
-                1.0554227749953422,
-                73.01546365563492
+                3.041049354986197,
+                1.0134813042352078,
+                73.47070662464604
               ],
               [
-                2.0262646871556154,
-                1.5351655681750906,
-                44.96536701362156
+                2.035948494126961,
+                1.523718833607144,
+                45.247543804478745
               ],
               [
-                2.3765730760801893,
-                1.904418908669856,
-                49.37229163205392
+                2.411261333585054,
+                1.9241987483389429,
+                49.795103349789336
               ],
               [
-                6.625935901138178,
-                3.7827667707575596,
-                132.0147709735672
+                8.28202549606331,
+                4.149617528762631,
+                176.86954933980564
               ]
             ],
-            "poisson_deviance": 4.671320407791757,
+            "poisson_deviance": 6.515644040099956,
             "shift_vs_truth_pb": [
-              -2.1120527199291885,
-              -3.4894565098309727,
-              19.668529800872335,
-              -22.003662396450153,
-              -12.114870787282854
+              -2.1293612618930737,
+              -2.8809532190210376,
+              19.77523386839124,
+              -20.807893758989607,
+              -4.569065372934659
             ]
           }
         },
@@ -813,7 +813,7 @@
               "standardized_bias": -0.16691703826349802,
               "disjoint_A_to_B_pull_over_sd": -0.11214433716482324,
               "disjoint_B_to_A_pull_over_sd": 0.16156646603028219,
-              "pauli_detector_2d_pull_over_sd": 0.11368754548807641,
+              "pauli_detector_2d_pull_over_sd": 0.11461922945282019,
               "max_distorted_shape_pull_over_sd": 0.5589416228118063,
               "quantiles_16_50_84_pb": [
                 42.341324413269525,
@@ -841,7 +841,7 @@
               "standardized_bias": 0.06922151123014256,
               "disjoint_A_to_B_pull_over_sd": -0.07609392651518264,
               "disjoint_B_to_A_pull_over_sd": 0.11637916573513303,
-              "pauli_detector_2d_pull_over_sd": 0.04959413181603156,
+              "pauli_detector_2d_pull_over_sd": 0.04094573848317449,
               "max_distorted_shape_pull_over_sd": 0.1394849268819401,
               "quantiles_16_50_84_pb": [
                 42.46560370891702,
@@ -869,7 +869,7 @@
               "standardized_bias": 0.27400054778879773,
               "disjoint_A_to_B_pull_over_sd": 0.22783460276060963,
               "disjoint_B_to_A_pull_over_sd": -0.2980210956441886,
-              "pauli_detector_2d_pull_over_sd": 0.23896270052043703,
+              "pauli_detector_2d_pull_over_sd": 0.24025910103379425,
               "max_distorted_shape_pull_over_sd": 0.28936456750839723,
               "quantiles_16_50_84_pb": [
                 56.24340984631693,
@@ -897,7 +897,7 @@
               "standardized_bias": -0.2755999624478052,
               "disjoint_A_to_B_pull_over_sd": -0.34615293802674835,
               "disjoint_B_to_A_pull_over_sd": 0.39299057751233674,
-              "pauli_detector_2d_pull_over_sd": 0.3056504728122618,
+              "pauli_detector_2d_pull_over_sd": 0.28904018117859026,
               "max_distorted_shape_pull_over_sd": 0.3644619788128374,
               "quantiles_16_50_84_pb": [
                 35.634550095671564,
@@ -925,8 +925,8 @@
               "standardized_bias": -0.06852265343097323,
               "disjoint_A_to_B_pull_over_sd": -0.1429408614540091,
               "disjoint_B_to_A_pull_over_sd": 0.12108617728721449,
-              "pauli_detector_2d_pull_over_sd": 0.26163916730089687,
-              "max_distorted_shape_pull_over_sd": 0.26163916730089687,
+              "pauli_detector_2d_pull_over_sd": 0.09867595622834564,
+              "max_distorted_shape_pull_over_sd": 0.2096280833193714,
               "quantiles_16_50_84_pb": [
                 110.65294369742865,
                 151.74928795948358,
@@ -1345,20 +1345,20 @@
           },
           "pauli_detector_2d_w_mass": {
             "unfolded_1S_pb": [
-              66.40598308148368,
-              115.78125563167093,
-              123.25237728393557,
-              121.75467603630634,
-              145.85572292716657
+              66.39510168119907,
+              116.40953920871786,
+              123.43969112929614,
+              123.11787160648083,
+              152.3275780139235
             ],
             "shift_vs_truth_pb": [
-              2.672518407632438,
-              5.945565841748575,
-              4.476992406134542,
-              -7.599314456805558,
-              -13.295355244978765
+              2.661637007347821,
+              6.573849418795504,
+              4.6643062514951055,
+              -6.236118886631061,
+              -6.823500158221833
             ],
-            "chi2_min": 4.437342591868191e-31
+            "chi2_min": 4.930380657631324e-32
           }
         },
         "toy_and_gate_summary": {
@@ -1392,7 +1392,7 @@
               "standardized_bias": 0.0761633711561415,
               "disjoint_A_to_B_pull_over_sd": 0.14111886551703912,
               "disjoint_B_to_A_pull_over_sd": 0.31964721745343216,
-              "pauli_detector_2d_pull_over_sd": 0.14310090487446508,
+              "pauli_detector_2d_pull_over_sd": 0.14251825660436038,
               "max_distorted_shape_pull_over_sd": 0.6009042368768024,
               "quantiles_16_50_84_pb": [
                 46.90411375005476,
@@ -1420,7 +1420,7 @@
               "standardized_bias": 0.19448629944192294,
               "disjoint_A_to_B_pull_over_sd": 0.05375513121898197,
               "disjoint_B_to_A_pull_over_sd": 0.2422534743395656,
-              "pauli_detector_2d_pull_over_sd": 0.08322873095224746,
+              "pauli_detector_2d_pull_over_sd": 0.0920237298114941,
               "max_distorted_shape_pull_over_sd": 0.17605759671960772,
               "quantiles_16_50_84_pb": [
                 50.66516699902085,
@@ -1448,7 +1448,7 @@
               "standardized_bias": 0.12824825977406934,
               "disjoint_A_to_B_pull_over_sd": 0.043702477298982405,
               "disjoint_B_to_A_pull_over_sd": -0.25023427999917486,
-              "pauli_detector_2d_pull_over_sd": 0.054415475183803366,
+              "pauli_detector_2d_pull_over_sd": 0.05669217591928686,
               "max_distorted_shape_pull_over_sd": 0.11073148556708069,
               "quantiles_16_50_84_pb": [
                 41.74170400844982,
@@ -1476,7 +1476,7 @@
               "standardized_bias": -0.08550498524536333,
               "disjoint_A_to_B_pull_over_sd": -0.14479145206522742,
               "disjoint_B_to_A_pull_over_sd": 0.33480944418787806,
-              "pauli_detector_2d_pull_over_sd": 0.10391851253748657,
+              "pauli_detector_2d_pull_over_sd": 0.08527719209267197,
               "max_distorted_shape_pull_over_sd": 0.16359572956833035,
               "quantiles_16_50_84_pb": [
                 49.687747071485916,
@@ -1504,8 +1504,8 @@
               "standardized_bias": -0.06778686879238455,
               "disjoint_A_to_B_pull_over_sd": -0.14731605009699894,
               "disjoint_B_to_A_pull_over_sd": -0.04739545831324183,
-              "pauli_detector_2d_pull_over_sd": 0.28675054500843444,
-              "max_distorted_shape_pull_over_sd": 0.28675054500843444,
+              "pauli_detector_2d_pull_over_sd": 0.14716736433005134,
+              "max_distorted_shape_pull_over_sd": 0.21904466286406274,
               "quantiles_16_50_84_pb": [
                 111.18214400746206,
                 152.03036677368567,
@@ -2312,47 +2312,47 @@
           },
           "pauli_detector_2d_w_mass": {
             "unfolded_1S_pb": [
-              61.63043750260121,
-              108.30662622297636,
-              120.12835383914445,
-              126.80167193331283,
-              151.8752215673543
+              61.61230862424325,
+              108.86316228883011,
+              120.83797962073564,
+              135.8581517022846,
+              158.48551481667576
             ],
             "intervals_68pct_pb": null,
             "local_2S_3S_BH_yields": [
               [
-                12.994442083779036,
-                9.623299644562348,
-                551.2092438322411
+                13.0007247525011,
+                9.644440149212022,
+                551.8067080011709
               ],
               [
-                3.0159689383646198,
-                1.0554224536310555,
-                73.01546396583198
+                3.041049172554123,
+                1.0134816605005073,
+                73.47070816698532
               ],
               [
-                4.399532825455669,
-                3.440887019255804,
-                94.40548832508983
+                4.4444053549176274,
+                3.4496477830575576,
+                95.08591773239017
               ],
               [
-                2.251559203096416,
-                1.8340379967366867,
-                43.971383658868206
+                2.714762636936564,
+                2.082002972163008,
+                58.9678975138076
               ],
               [
-                4.358885131722139,
-                1.9674691630512542,
-                88.03152883082898
+                5.544847200893405,
+                2.0918426296961736,
+                117.88483792256828
               ]
             ],
-            "poisson_deviance": 4.358235514480666,
+            "poisson_deviance": 6.446930312876075,
             "shift_vs_truth_pb": [
-              -2.1030271712500337,
-              -1.529063566945993,
-              -3.505780965893436,
-              -11.18694190019491,
-              -13.02146142188181
+              -2.121156049607997,
+              -0.9725275010922445,
+              -2.7961551843022505,
+              -2.1304621312231404,
+              -6.4111681725603376
             ]
           }
         },
@@ -2387,7 +2387,7 @@
               "standardized_bias": -0.16889962238209158,
               "disjoint_A_to_B_pull_over_sd": -0.11209478523591727,
               "disjoint_B_to_A_pull_over_sd": 0.16153154476595574,
-              "pauli_detector_2d_pull_over_sd": 0.11376380969874353,
+              "pauli_detector_2d_pull_over_sd": 0.11474449615670361,
               "max_distorted_shape_pull_over_sd": 0.5616945248634265,
               "quantiles_16_50_84_pb": [
                 41.04185411715238,
@@ -2415,7 +2415,7 @@
               "standardized_bias": -0.08695373988498814,
               "disjoint_A_to_B_pull_over_sd": -0.0475973818128045,
               "disjoint_B_to_A_pull_over_sd": 0.08178743182449723,
-              "pauli_detector_2d_pull_over_sd": 0.022064238717337148,
+              "pauli_detector_2d_pull_over_sd": 0.01403347735642736,
               "max_distorted_shape_pull_over_sd": 0.11614346833698713,
               "quantiles_16_50_84_pb": [
                 27.49091853417812,
@@ -2443,7 +2443,7 @@
               "standardized_bias": -0.12594069994318605,
               "disjoint_A_to_B_pull_over_sd": -0.10685194406051357,
               "disjoint_B_to_A_pull_over_sd": 0.09790923778748657,
-              "pauli_detector_2d_pull_over_sd": 0.06780351392463319,
+              "pauli_detector_2d_pull_over_sd": 0.05407900516852649,
               "max_distorted_shape_pull_over_sd": 0.16386230805830382,
               "quantiles_16_50_84_pb": [
                 63.93816342131751,
@@ -2471,8 +2471,8 @@
               "standardized_bias": -0.022243724125174027,
               "disjoint_A_to_B_pull_over_sd": -0.06865896695869286,
               "disjoint_B_to_A_pull_over_sd": 0.05397104018584774,
-              "pauli_detector_2d_pull_over_sd": 0.1441650951828717,
-              "max_distorted_shape_pull_over_sd": 0.1441650951828717,
+              "pauli_detector_2d_pull_over_sd": 0.027455070265980062,
+              "max_distorted_shape_pull_over_sd": 0.10987354803070805,
               "quantiles_16_50_84_pb": [
                 58.10350124639314,
                 131.3363082892871,
@@ -2499,8 +2499,8 @@
               "standardized_bias": -0.040192333515074626,
               "disjoint_A_to_B_pull_over_sd": -0.13899041132374437,
               "disjoint_B_to_A_pull_over_sd": 0.12369090557759072,
-              "pauli_detector_2d_pull_over_sd": 0.22775431572201132,
-              "max_distorted_shape_pull_over_sd": 0.22775431572201132,
+              "pauli_detector_2d_pull_over_sd": 0.11213574059102802,
+              "max_distorted_shape_pull_over_sd": 0.18892168063036102,
               "quantiles_16_50_84_pb": [
                 104.3736575227403,
                 158.42025202443318,
@@ -2919,20 +2919,20 @@
           },
           "pauli_detector_2d_w_mass": {
             "unfolded_1S_pb": [
-              66.40878758501371,
-              116.32105354705811,
-              121.47342316944368,
-              121.31123302708784,
-              153.37321901276573
+              66.39704564526622,
+              116.89353583319301,
+              122.31151674073803,
+              127.94402282504488,
+              159.56387357252945
             ],
             "shift_vs_truth_pb": [
-              2.6753229111624677,
-              6.485363757135758,
-              -2.160711635594211,
-              -16.677380806419905,
-              -11.523463976470367
+              2.663580971414973,
+              7.057846043270658,
+              -1.32261806429986,
+              -10.04459100846286,
+              -5.332809416706652
             ],
-            "chi2_min": 5.783336511401543e-29
+            "chi2_min": 1.9721522630525295e-31
           }
         },
         "toy_and_gate_summary": {
@@ -2966,7 +2966,7 @@
               "standardized_bias": 0.08895920342052274,
               "disjoint_A_to_B_pull_over_sd": 0.1422956551184354,
               "disjoint_B_to_A_pull_over_sd": 0.3207978142341849,
-              "pauli_detector_2d_pull_over_sd": 0.14416681216445174,
+              "pauli_detector_2d_pull_over_sd": 0.14353406685547973,
               "max_distorted_shape_pull_over_sd": 0.6053389370780242,
               "quantiles_16_50_84_pb": [
                 45.95513885348387,
@@ -2994,7 +2994,7 @@
               "standardized_bias": 0.02542643564531471,
               "disjoint_A_to_B_pull_over_sd": 0.0634392876284348,
               "disjoint_B_to_A_pull_over_sd": 0.2146586995213633,
-              "pauli_detector_2d_pull_over_sd": 0.09190094405998714,
+              "pauli_detector_2d_pull_over_sd": 0.10001331285279835,
               "max_distorted_shape_pull_over_sd": 0.18658901972267466,
               "quantiles_16_50_84_pb": [
                 35.71925553109583,
@@ -3022,7 +3022,7 @@
               "standardized_bias": -0.09418962846300226,
               "disjoint_A_to_B_pull_over_sd": -0.08065348088224551,
               "disjoint_B_to_A_pull_over_sd": 0.09262695693519178,
-              "pauli_detector_2d_pull_over_sd": 0.041826025332729985,
+              "pauli_detector_2d_pull_over_sd": 0.02560260969193091,
               "max_distorted_shape_pull_over_sd": 0.1376937555255964,
               "quantiles_16_50_84_pb": [
                 66.55273423752456,
@@ -3050,8 +3050,8 @@
               "standardized_bias": -0.06940654547773131,
               "disjoint_A_to_B_pull_over_sd": -0.12896675390177298,
               "disjoint_B_to_A_pull_over_sd": -0.024488784571392964,
-              "pauli_detector_2d_pull_over_sd": 0.2166614584220412,
-              "max_distorted_shape_pull_over_sd": 0.2166614584220412,
+              "pauli_detector_2d_pull_over_sd": 0.130492657234806,
+              "max_distorted_shape_pull_over_sd": 0.17044383278441952,
               "quantiles_16_50_84_pb": [
                 52.77470477595496,
                 126.33660979133805,
@@ -3078,8 +3078,8 @@
               "standardized_bias": 0.00952572719660487,
               "disjoint_A_to_B_pull_over_sd": -0.09532381820655667,
               "disjoint_B_to_A_pull_over_sd": -0.02724041751140611,
-              "pauli_detector_2d_pull_over_sd": 0.2005212878365633,
-              "max_distorted_shape_pull_over_sd": 0.2005212878365633,
+              "pauli_detector_2d_pull_over_sd": 0.09279690674682951,
+              "max_distorted_shape_pull_over_sd": 0.15093483639189503,
               "quantiles_16_50_84_pb": [
                 107.25193518056366,
                 160.831469641889,
@@ -3792,40 +3792,40 @@
           },
           "pauli_detector_2d_w_mass": {
             "unfolded_1S_pb": [
-              61.49900617944999,
-              92.62289931279084,
-              124.17453794395284,
-              158.03073085211258
+              61.56088327506578,
+              92.92775785175621,
+              124.9060516562533,
+              158.81911925025221
             ],
             "intervals_68pct_pb": null,
             "local_2S_3S_BH_yields": [
               [
-                10.392336944705924,
-                5.970994655196014,
-                458.24346171464634
+                10.362276739843537,
+                5.964746527105319,
+                458.55557262664706
               ],
               [
-                5.89451828428331,
-                4.189895719271216,
-                165.6583763650529
+                5.868280712033923,
+                4.198281488531195,
+                166.65489333086384
               ],
               [
-                6.67089538742654,
-                5.374524417254646,
-                132.18937983750476
+                6.76423505712331,
+                5.457141818079099,
+                133.9678356248216
               ],
               [
-                4.369302085370349,
-                1.646183953401023,
-                90.89089919000915
+                5.749289488473271,
+                1.996882803721824,
+                128.1832039683977
               ]
             ],
-            "poisson_deviance": 3.8927645976561327,
+            "poisson_deviance": 4.884647278351531,
             "shift_vs_truth_pb": [
-              1.482647836277195,
-              -11.882031918696413,
-              -3.5038735229893234,
-              -6.865952137123514
+              1.5445249318929797,
+              -11.577173379731036,
+              -2.7723598106888687,
+              -6.0775637389838835
             ]
           }
         },
@@ -3860,7 +3860,7 @@
               "standardized_bias": 0.07889135347551234,
               "disjoint_A_to_B_pull_over_sd": 0.07520443438671254,
               "disjoint_B_to_A_pull_over_sd": -0.046780701859365635,
-              "pauli_detector_2d_pull_over_sd": 0.06613858817354601,
+              "pauli_detector_2d_pull_over_sd": 0.06889882809308304,
               "max_distorted_shape_pull_over_sd": 0.4724817072887984,
               "quantiles_16_50_84_pb": [
                 40.05175927702876,
@@ -3888,7 +3888,7 @@
               "standardized_bias": -0.2838327428897218,
               "disjoint_A_to_B_pull_over_sd": -0.3096519460547856,
               "disjoint_B_to_A_pull_over_sd": 0.38332687510387625,
-              "pauli_detector_2d_pull_over_sd": 0.2847998928355301,
+              "pauli_detector_2d_pull_over_sd": 0.27749275211907415,
               "max_distorted_shape_pull_over_sd": 0.4387742221393725,
               "quantiles_16_50_84_pb": [
                 49.7780920310083,
@@ -3916,7 +3916,7 @@
               "standardized_bias": -0.1019158239139007,
               "disjoint_A_to_B_pull_over_sd": -0.13031529670375822,
               "disjoint_B_to_A_pull_over_sd": 0.11512455318071754,
-              "pauli_detector_2d_pull_over_sd": 0.09236346844010514,
+              "pauli_detector_2d_pull_over_sd": 0.07308048255712038,
               "max_distorted_shape_pull_over_sd": 0.20471124967555002,
               "quantiles_16_50_84_pb": [
                 84.73276441110004,
@@ -3944,7 +3944,7 @@
               "standardized_bias": -0.06789566873382213,
               "disjoint_A_to_B_pull_over_sd": -0.14763978733060842,
               "disjoint_B_to_A_pull_over_sd": 0.13079033886578695,
-              "pauli_detector_2d_pull_over_sd": 0.12770303403522593,
+              "pauli_detector_2d_pull_over_sd": 0.1130394318967493,
               "max_distorted_shape_pull_over_sd": 0.2008883087759213,
               "quantiles_16_50_84_pb": [
                 109.07342117667004,
@@ -4291,18 +4291,18 @@
           },
           "pauli_detector_2d_w_mass": {
             "unfolded_1S_pb": [
-              64.38646862232201,
-              104.97401495347756,
-              123.48408034009324,
-              158.50396241385369
+              64.46184879889293,
+              105.29886588905451,
+              124.19993977547865,
+              159.41659942389012
             ],
             "shift_vs_truth_pb": [
-              4.370110279149216,
-              0.4690837219903159,
-              -4.1943311268489225,
-              -6.392720575382413
+              4.445490455720133,
+              0.793934657567263,
+              -3.478471691463511,
+              -5.4800835653459785
             ],
-            "chi2_min": 3.944304526105059e-31
+            "chi2_min": 1.9721522630525295e-31
           }
         },
         "toy_and_gate_summary": {
@@ -4336,7 +4336,7 @@
               "standardized_bias": 0.20697533665880896,
               "disjoint_A_to_B_pull_over_sd": 0.202165230106334,
               "disjoint_B_to_A_pull_over_sd": 0.12121194056333776,
-              "pauli_detector_2d_pull_over_sd": 0.1949308338640059,
+              "pauli_detector_2d_pull_over_sd": 0.19829320225683408,
               "max_distorted_shape_pull_over_sd": 0.6173027718332693,
               "quantiles_16_50_84_pb": [
                 43.60607070403465,
@@ -4364,7 +4364,7 @@
               "standardized_bias": 0.013349352112072794,
               "disjoint_A_to_B_pull_over_sd": -0.019908791627919375,
               "disjoint_B_to_A_pull_over_sd": 0.4925523073835563,
-              "pauli_detector_2d_pull_over_sd": 0.011162569764113776,
+              "pauli_detector_2d_pull_over_sd": 0.018892898192330185,
               "max_distorted_shape_pull_over_sd": 0.17956676704170169,
               "quantiles_16_50_84_pb": [
                 64.45959104519355,
@@ -4392,7 +4392,7 @@
               "standardized_bias": -0.1182339316329879,
               "disjoint_A_to_B_pull_over_sd": -0.14972513084075287,
               "disjoint_B_to_A_pull_over_sd": 0.069093295776203,
-              "pauli_detector_2d_pull_over_sd": 0.11061409572167659,
+              "pauli_detector_2d_pull_over_sd": 0.09173524669563987,
               "max_distorted_shape_pull_over_sd": 0.2289212493679749,
               "quantiles_16_50_84_pb": [
                 83.90591767192575,
@@ -4420,7 +4420,7 @@
               "standardized_bias": -0.021723469997108957,
               "disjoint_A_to_B_pull_over_sd": -0.10502090770475031,
               "disjoint_B_to_A_pull_over_sd": -0.03411725257372159,
-              "pauli_detector_2d_pull_over_sd": 0.11820825134976083,
+              "pauli_detector_2d_pull_over_sd": 0.10133261541333051,
               "max_distorted_shape_pull_over_sd": 0.16406001022205294,
               "quantiles_16_50_84_pb": [
                 110.23878209976277,
@@ -5029,33 +5029,33 @@
           },
           "pauli_detector_2d_w_mass": {
             "unfolded_1S_pb": [
-              53.16948967811141,
-              96.94570048563627,
-              101.52387211464462
+              53.20865820496352,
+              97.53557809996573,
+              96.95536460841498
             ],
             "intervals_68pct_pb": null,
             "local_2S_3S_BH_yields": [
               [
-                21.47571464189276,
-                24.986919332002717,
-                1159.5539198856172
+                21.360303509258365,
+                25.058330415539643,
+                1162.2657958000486
               ],
               [
-                8.689249304187067,
-                7.675592905502525,
-                328.3595163426062
+                8.54091046278672,
+                7.38497031276711,
+                332.3962229238712
               ],
               [
-                1.4184025285172572,
-                2.4454681684330213,
-                204.24220116845942
+                1.728246214768546,
+                3.955237301239371,
+                281.02450734858456
               ]
             ],
-            "poisson_deviance": 9.727941616489229,
+            "poisson_deviance": 10.735285605211594,
             "shift_vs_truth_pb": [
-              -1.697389214664625,
-              2.4856772064712658,
-              -21.78290079172146
+              -1.6582206878125163,
+              3.0755548208007326,
+              -26.351408297951096
             ]
           }
         },
@@ -5091,7 +5091,7 @@
               "standardized_bias": -0.17562809690967104,
               "disjoint_A_to_B_pull_over_sd": -0.15877851187421113,
               "disjoint_B_to_A_pull_over_sd": 0.13262050555342417,
-              "pauli_detector_2d_pull_over_sd": 0.14063990120313608,
+              "pauli_detector_2d_pull_over_sd": 0.13739453019502504,
               "max_distorted_shape_pull_over_sd": 0.7042405699186634,
               "quantiles_16_50_84_pb": [
                 40.669608510139405,
@@ -5119,7 +5119,7 @@
               "standardized_bias": 0.02226072402613172,
               "disjoint_A_to_B_pull_over_sd": 0.08098835966051966,
               "disjoint_B_to_A_pull_over_sd": -0.1185545389913341,
-              "pauli_detector_2d_pull_over_sd": 0.09785797223750362,
+              "pauli_detector_2d_pull_over_sd": 0.12108070890511972,
               "max_distorted_shape_pull_over_sd": 0.2739299351231597,
               "quantiles_16_50_84_pb": [
                 71.0950717811342,
@@ -5147,8 +5147,8 @@
               "standardized_bias": -0.44472179904823606,
               "disjoint_A_to_B_pull_over_sd": -0.44357005472698474,
               "disjoint_B_to_A_pull_over_sd": 0.4909343656381562,
-              "pauli_detector_2d_pull_over_sd": 0.594607528779559,
-              "max_distorted_shape_pull_over_sd": 0.594607528779559,
+              "pauli_detector_2d_pull_over_sd": 0.7193140122944844,
+              "max_distorted_shape_pull_over_sd": 0.7193140122944844,
               "quantiles_16_50_84_pb": [
                 70.11839855618992,
                 105.37946866476769,
@@ -5425,14 +5425,14 @@
           },
           "pauli_detector_2d_w_mass": {
             "unfolded_1S_pb": [
-              58.927380722654746,
-              98.79390635986367,
-              112.45877902976493
+              58.965567123161264,
+              99.3369786785048,
+              112.07186683727565
             ],
             "shift_vs_truth_pb": [
-              4.06050182987871,
-              4.333883080698669,
-              -10.847993876601151
+              4.098688230385228,
+              4.876955399339806,
+              -11.234906069090428
             ],
             "chi2_min": 0.0
           }
@@ -5468,7 +5468,7 @@
               "standardized_bias": 0.29712957442251736,
               "disjoint_A_to_B_pull_over_sd": 0.30925118861891415,
               "disjoint_B_to_A_pull_over_sd": 0.44342041530186876,
-              "pauli_detector_2d_pull_over_sd": 0.33172085615220925,
+              "pauli_detector_2d_pull_over_sd": 0.334840476829679,
               "max_distorted_shape_pull_over_sd": 0.9247329083465696,
               "quantiles_16_50_84_pb": [
                 46.36697818244959,
@@ -5496,7 +5496,7 @@
               "standardized_bias": 0.09932464193007447,
               "disjoint_A_to_B_pull_over_sd": 0.1564083558475152,
               "disjoint_B_to_A_pull_over_sd": -0.026833223646723848,
-              "pauli_detector_2d_pull_over_sd": 0.1709502636192335,
+              "pauli_detector_2d_pull_over_sd": 0.1923717819914006,
               "max_distorted_shape_pull_over_sd": 0.3594319088812682,
               "quantiles_16_50_84_pb": [
                 73.83584783774235,
@@ -5524,7 +5524,7 @@
               "standardized_bias": -0.16436201246727697,
               "disjoint_A_to_B_pull_over_sd": -0.17002667762503043,
               "disjoint_B_to_A_pull_over_sd": 0.3604531952692135,
-              "pauli_detector_2d_pull_over_sd": 0.2932391549233923,
+              "pauli_detector_2d_pull_over_sd": 0.3036980292227075,
               "max_distorted_shape_pull_over_sd": 0.30822709861713854,
               "quantiles_16_50_84_pb": [
                 80.61149035416405,

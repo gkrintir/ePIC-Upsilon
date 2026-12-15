@@ -13531,56 +13531,61 @@
         },
         "detector_selected_pauli_w_and_mass_evaluation": {
           "regime_key": "9x275_q2_lt_10_5bin",
-          "benchmark_overall_ratio": 1.02352,
-          "benchmark_overall_ratio_mc_se": 0.00391,
-          "benchmark_quantum_interference_only_ratio": 0.99769,
-          "reconstructed_sample_2d_reweighted_events": 2858.941986527198,
-          "reconstructed_sample_effective_pauli_ratio": 1.0718357966256082,
+          "benchmark_overall_ratio": 1.09454,
+          "benchmark_overall_ratio_mc_se": 0.00579,
+          "benchmark_quantum_interference_only_ratio": 0.99614,
+          "reconstructed_sample_2d_reweighted_events": 3274.9937546426036,
+          "reconstructed_sample_effective_pauli_ratio": 1.2278162888555881,
           "by_w_reco_bin": [
             {
               "w_low_GeV": 20.0,
               "w_high_GeV": 50.0,
-              "epic_box_xsec_pb": 0.27343,
-              "pauli_full_xsec_pb": 0.27343,
-              "pauli_over_epic_ratio": 1.0,
-              "ratio_mc_se": 0.00025,
-              "quantum_interference_only_ratio": 1.0
+              "epic_box_xsec_pb": 0.25968,
+              "pauli_full_xsec_pb": 0.25996,
+              "pauli_over_epic_ratio": 1.00108,
+              "ratio_mc_se": 0.00017,
+              "in_box_pauli_over_epic_ratio": 1.00108,
+              "quantum_interference_only_ratio": 1.00018
             },
             {
               "w_low_GeV": 50.0,
               "w_high_GeV": 55.0,
-              "epic_box_xsec_pb": 0.03185,
-              "pauli_full_xsec_pb": 0.03188,
-              "pauli_over_epic_ratio": 1.00087,
-              "ratio_mc_se": 0.00117,
-              "quantum_interference_only_ratio": 1.00087
+              "epic_box_xsec_pb": 0.03327,
+              "pauli_full_xsec_pb": 0.03351,
+              "pauli_over_epic_ratio": 1.00717,
+              "ratio_mc_se": 0.00289,
+              "in_box_pauli_over_epic_ratio": 1.00717,
+              "quantum_interference_only_ratio": 1.00236
             },
             {
               "w_low_GeV": 55.0,
               "w_high_GeV": 60.0,
-              "epic_box_xsec_pb": 0.02065,
-              "pauli_full_xsec_pb": 0.02073,
-              "pauli_over_epic_ratio": 1.00377,
-              "ratio_mc_se": 0.0037,
-              "quantum_interference_only_ratio": 1.00377
+              "epic_box_xsec_pb": 0.02173,
+              "pauli_full_xsec_pb": 0.02193,
+              "pauli_over_epic_ratio": 1.00932,
+              "ratio_mc_se": 0.00279,
+              "in_box_pauli_over_epic_ratio": 1.00932,
+              "quantum_interference_only_ratio": 1.00055
             },
             {
               "w_low_GeV": 60.0,
               "w_high_GeV": 65.0,
-              "epic_box_xsec_pb": 0.01886,
-              "pauli_full_xsec_pb": 0.01875,
-              "pauli_over_epic_ratio": 0.99436,
-              "ratio_mc_se": 0.00207,
-              "quantum_interference_only_ratio": 0.99436
+              "epic_box_xsec_pb": 0.01867,
+              "pauli_full_xsec_pb": 0.01878,
+              "pauli_over_epic_ratio": 1.0061,
+              "ratio_mc_se": 0.00397,
+              "in_box_pauli_over_epic_ratio": 1.00596,
+              "quantum_interference_only_ratio": 0.99428
             },
             {
               "w_low_GeV": 65.0,
               "w_high_GeV": 100.0,
-              "epic_box_xsec_pb": 0.0619,
-              "pauli_full_xsec_pb": 0.07146,
-              "pauli_over_epic_ratio": 1.15456,
-              "ratio_mc_se": 0.02378,
-              "quantum_interference_only_ratio": 0.98481
+              "epic_box_xsec_pb": 0.06294,
+              "pauli_full_xsec_pb": 0.09957,
+              "pauli_over_epic_ratio": 1.58197,
+              "ratio_mc_se": 0.03729,
+              "in_box_pauli_over_epic_ratio": 1.49913,
+              "quantum_interference_only_ratio": 0.97524
             }
           ]
         },
@@ -13613,56 +13618,61 @@
         },
         "detector_selected_pauli_w_and_mass_evaluation": {
           "regime_key": "9x275_q2_lt_10_5bin",
-          "benchmark_overall_ratio": 1.0286,
-          "benchmark_overall_ratio_mc_se": 0.00497,
-          "benchmark_quantum_interference_only_ratio": 0.99666,
-          "reconstructed_sample_2d_reweighted_events": 24738.034186334586,
-          "reconstructed_sample_effective_pauli_ratio": 1.05143719984511,
+          "benchmark_overall_ratio": 1.11591,
+          "benchmark_overall_ratio_mc_se": 0.00773,
+          "benchmark_quantum_interference_only_ratio": 0.9953,
+          "reconstructed_sample_2d_reweighted_events": 27859.221255810247,
+          "reconstructed_sample_effective_pauli_ratio": 1.1840965764068538,
           "by_w_reco_bin": [
             {
               "w_low_GeV": 20.0,
               "w_high_GeV": 50.0,
-              "epic_box_xsec_pb": 0.43131,
-              "pauli_full_xsec_pb": 0.43133,
-              "pauli_over_epic_ratio": 1.00004,
-              "ratio_mc_se": 0.00029,
-              "quantum_interference_only_ratio": 1.00004
+              "epic_box_xsec_pb": 0.4117,
+              "pauli_full_xsec_pb": 0.41221,
+              "pauli_over_epic_ratio": 1.00124,
+              "ratio_mc_se": 0.00022,
+              "in_box_pauli_over_epic_ratio": 1.00124,
+              "quantum_interference_only_ratio": 1.00019
             },
             {
               "w_low_GeV": 50.0,
               "w_high_GeV": 55.0,
-              "epic_box_xsec_pb": 0.06628,
-              "pauli_full_xsec_pb": 0.0663,
-              "pauli_over_epic_ratio": 1.00043,
-              "ratio_mc_se": 0.00107,
-              "quantum_interference_only_ratio": 1.00043
+              "epic_box_xsec_pb": 0.06872,
+              "pauli_full_xsec_pb": 0.0692,
+              "pauli_over_epic_ratio": 1.0069,
+              "ratio_mc_se": 0.00282,
+              "in_box_pauli_over_epic_ratio": 1.0069,
+              "quantum_interference_only_ratio": 1.00228
             },
             {
               "w_low_GeV": 55.0,
               "w_high_GeV": 60.0,
-              "epic_box_xsec_pb": 0.062,
-              "pauli_full_xsec_pb": 0.06221,
-              "pauli_over_epic_ratio": 1.0033,
-              "ratio_mc_se": 0.00319,
-              "quantum_interference_only_ratio": 1.0033
+              "epic_box_xsec_pb": 0.06484,
+              "pauli_full_xsec_pb": 0.06534,
+              "pauli_over_epic_ratio": 1.00772,
+              "ratio_mc_se": 0.00225,
+              "in_box_pauli_over_epic_ratio": 1.00772,
+              "quantum_interference_only_ratio": 1.00048
             },
             {
               "w_low_GeV": 60.0,
               "w_high_GeV": 65.0,
-              "epic_box_xsec_pb": 0.0573,
-              "pauli_full_xsec_pb": 0.05703,
-              "pauli_over_epic_ratio": 0.99521,
-              "ratio_mc_se": 0.00152,
-              "quantum_interference_only_ratio": 0.99521
+              "epic_box_xsec_pb": 0.05647,
+              "pauli_full_xsec_pb": 0.05674,
+              "pauli_over_epic_ratio": 1.0048,
+              "ratio_mc_se": 0.0033,
+              "in_box_pauli_over_epic_ratio": 1.00469,
+              "quantum_interference_only_ratio": 0.99552
             },
             {
               "w_low_GeV": 65.0,
               "w_high_GeV": 100.0,
-              "epic_box_xsec_pb": 0.21127,
-              "pauli_full_xsec_pb": 0.23498,
-              "pauli_over_epic_ratio": 1.11223,
-              "ratio_mc_se": 0.01877,
-              "quantum_interference_only_ratio": 0.98703
+              "epic_box_xsec_pb": 0.2182,
+              "pauli_full_xsec_pb": 0.31148,
+              "pauli_over_epic_ratio": 1.4275,
+              "ratio_mc_se": 0.02844,
+              "in_box_pauli_over_epic_ratio": 1.3671,
+              "quantum_interference_only_ratio": 0.98225
             }
           ]
         },
@@ -13697,38 +13707,41 @@
         },
         "detector_selected_pauli_w_and_mass_evaluation": {
           "regime_key": "9x130_q2_lt_10_3bin",
-          "benchmark_overall_ratio": 1.03084,
-          "benchmark_overall_ratio_mc_se": 0.00487,
-          "benchmark_quantum_interference_only_ratio": 0.99907,
-          "reconstructed_sample_2d_reweighted_events": 5956.871042265522,
-          "reconstructed_sample_effective_pauli_ratio": 1.0535206985832621,
+          "benchmark_overall_ratio": 1.10476,
+          "benchmark_overall_ratio_mc_se": 0.00563,
+          "benchmark_quantum_interference_only_ratio": 0.99218,
+          "reconstructed_sample_2d_reweighted_events": 6572.736811737372,
+          "reconstructed_sample_effective_pauli_ratio": 1.1624415281738147,
           "by_w_reco_bin": [
             {
               "w_low_GeV": 20.0,
               "w_high_GeV": 40.0,
-              "epic_box_xsec_pb": 0.12287,
-              "pauli_full_xsec_pb": 0.12286,
-              "pauli_over_epic_ratio": 0.99993,
-              "ratio_mc_se": 0.00041,
-              "quantum_interference_only_ratio": 0.99993
+              "epic_box_xsec_pb": 0.11767,
+              "pauli_full_xsec_pb": 0.11795,
+              "pauli_over_epic_ratio": 1.00236,
+              "ratio_mc_se": 0.00047,
+              "in_box_pauli_over_epic_ratio": 1.00236,
+              "quantum_interference_only_ratio": 1.00041
             },
             {
               "w_low_GeV": 40.0,
               "w_high_GeV": 50.0,
-              "epic_box_xsec_pb": 0.03017,
-              "pauli_full_xsec_pb": 0.0303,
-              "pauli_over_epic_ratio": 1.00434,
-              "ratio_mc_se": 0.00063,
-              "quantum_interference_only_ratio": 1.00415
+              "epic_box_xsec_pb": 0.03004,
+              "pauli_full_xsec_pb": 0.03052,
+              "pauli_over_epic_ratio": 1.0158,
+              "ratio_mc_se": 0.00254,
+              "in_box_pauli_over_epic_ratio": 1.01657,
+              "quantum_interference_only_ratio": 1.00217
             },
             {
               "w_low_GeV": 50.0,
               "w_high_GeV": 70.0,
-              "epic_box_xsec_pb": 0.02387,
-              "pauli_full_xsec_pb": 0.02921,
-              "pauli_over_epic_ratio": 1.22345,
-              "ratio_mc_se": 0.04051,
-              "quantum_interference_only_ratio": 0.98819
+              "epic_box_xsec_pb": 0.02505,
+              "pauli_full_xsec_pb": 0.04239,
+              "pauli_over_epic_ratio": 1.69254,
+              "ratio_mc_se": 0.03462,
+              "in_box_pauli_over_epic_ratio": 1.57551,
+              "quantum_interference_only_ratio": 0.94154
             }
           ]
         },
@@ -13761,38 +13774,41 @@
         },
         "detector_selected_pauli_w_and_mass_evaluation": {
           "regime_key": "9x130_q2_lt_10_3bin",
-          "benchmark_overall_ratio": 1.0468,
-          "benchmark_overall_ratio_mc_se": 0.00801,
-          "benchmark_quantum_interference_only_ratio": 0.99879,
-          "reconstructed_sample_2d_reweighted_events": 15645.070807349266,
-          "reconstructed_sample_effective_pauli_ratio": 1.0528772995093396,
+          "benchmark_overall_ratio": 1.14879,
+          "benchmark_overall_ratio_mc_se": 0.00733,
+          "benchmark_quantum_interference_only_ratio": 0.98868,
+          "reconstructed_sample_2d_reweighted_events": 17203.577273772215,
+          "reconstructed_sample_effective_pauli_ratio": 1.1577612019116488,
           "by_w_reco_bin": [
             {
               "w_low_GeV": 20.0,
               "w_high_GeV": 40.0,
-              "epic_box_xsec_pb": 0.25225,
-              "pauli_full_xsec_pb": 0.25223,
-              "pauli_over_epic_ratio": 0.99992,
-              "ratio_mc_se": 0.00054,
-              "quantum_interference_only_ratio": 0.99992
+              "epic_box_xsec_pb": 0.2429,
+              "pauli_full_xsec_pb": 0.24363,
+              "pauli_over_epic_ratio": 1.003,
+              "ratio_mc_se": 0.0006,
+              "in_box_pauli_over_epic_ratio": 1.003,
+              "quantum_interference_only_ratio": 1.00051
             },
             {
               "w_low_GeV": 40.0,
               "w_high_GeV": 50.0,
-              "epic_box_xsec_pb": 0.1095,
-              "pauli_full_xsec_pb": 0.11002,
-              "pauli_over_epic_ratio": 1.00478,
-              "ratio_mc_se": 0.0007,
-              "quantum_interference_only_ratio": 1.00457
+              "epic_box_xsec_pb": 0.10958,
+              "pauli_full_xsec_pb": 0.1114,
+              "pauli_over_epic_ratio": 1.01653,
+              "ratio_mc_se": 0.00282,
+              "in_box_pauli_over_epic_ratio": 1.01737,
+              "quantum_interference_only_ratio": 1.00198
             },
             {
               "w_low_GeV": 50.0,
               "w_high_GeV": 70.0,
-              "epic_box_xsec_pb": 0.09964,
-              "pauli_full_xsec_pb": 0.12073,
-              "pauli_over_epic_ratio": 1.21166,
-              "ratio_mc_se": 0.04161,
-              "quantum_interference_only_ratio": 0.98957
+              "epic_box_xsec_pb": 0.10524,
+              "pauli_full_xsec_pb": 0.1708,
+              "pauli_over_epic_ratio": 1.62302,
+              "ratio_mc_se": 0.03091,
+              "in_box_pauli_over_epic_ratio": 1.51179,
+              "quantum_interference_only_ratio": 0.94754
             }
           ]
         },
