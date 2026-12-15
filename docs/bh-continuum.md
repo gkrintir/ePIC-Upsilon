@@ -51,6 +51,8 @@ python3 upsilon.py background project analysis/data/bh_pilot/9x275-hiacc_{hminus
 python3 upsilon.py background plot work/bh/pilot.json --output work/bh/pilot.png
 ```
 
+For the complete 4,000-file (4,000,000-event) continuum scan across `9×130` and `9×275-hiacc` (proton-tagged and inclusive) together with simultaneous three-state plus continuum mass fits, background-aware differential unfolding (`pT²`, `|t|`, `W`, `y`), `±2σ` versus `±3σ` mass-window studies, spike-free offline daughter-fiducial excision, and inclusive `10 fb⁻¹` two-energy comparisons, see [Full Υ → e⁺e⁻ reanalysis with Bethe–Heitler continuum](yee-with-bh.md).
+
 ## Samples and reconstruction
 
 | Detector setting | Generator beam energies (GeV) | Helicity streams | RECO files |

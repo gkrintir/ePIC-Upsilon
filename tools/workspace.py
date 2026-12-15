@@ -375,12 +375,18 @@ def doctor(repo, settings, name=None):
 BACKGROUND_COMMANDS = {
     "files": "inputs/list_bh_files.py",
     "template": "production/bh_template.py",
+    "kinematics": "production/bh_kinematics.py",
     "audit": "analysis/scripts/background/read_epic_run.py",
     "project": "analysis/scripts/background/project_bh.py",
     "plot": "analysis/scripts/background/plot_bh_comparison.py",
     "w-closure": "analysis/scripts/background/w_closure.py",
+    "w-fiducial-closure": "analysis/scripts/background/w_fiducial_closure.py",
     "plot-w-closure": "analysis/scripts/background/plot_w_closure.py",
     "verify-qed": "analysis/scripts/background/verify_bh_qed_benchmark.py",
+    "analysis": "analysis/scripts/background/run_full_yee_with_bh.py",
+    "figures": "analysis/scripts/background/render_signal_bh_figures.py",
+    "prepare-offline": "analysis/scripts/background/prepare_offline_fiducial_and_femc.py",
+    "femc": "analysis/scripts/background/run_femc_descoping_with_bh.py",
 }
 
 
@@ -424,7 +430,7 @@ def main(argv=None, repo=None):
     repo=Path(repo or REPO).resolve()
     if args.command == "background":
         script = repo / BACKGROUND_COMMANDS[args.action]
-        return subprocess.call([sys.executable, str(script), *args.arguments])
+        return subprocess.call([sys.executable, "-B", str(script), *args.arguments])
     try:
         settings=read_settings(repo,args.config)
         if args.command=='init':
