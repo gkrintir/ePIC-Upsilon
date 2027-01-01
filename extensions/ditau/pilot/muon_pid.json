@@ -1,0 +1,59 @@
+{
+  "exclusive-Upsilon1S-Ditau": {
+    "reco_tracks_all": 27641,
+    "reco_tracks_without_positive_link": 40,
+    "reco_tracks_ambiguous": 1946,
+    "events": 10000,
+    "unresolved_truth_events": 0,
+    "files": [
+      "https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-Ditau/FILE/eic_slight_Upsilon1S_9To130_ip6_ep_130x10_0/plain/RECO_RNTUPLE/eic_slight_Upsilon1S_9To130_ip6_ep_130x10_0.0000.eicrecon.edm4eic.root",
+      "https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-Ditau/FILE/eic_slight_Upsilon1S_9To130_ip6_ep_130x10_1/plain/RECO_RNTUPLE/eic_slight_Upsilon1S_9To130_ip6_ep_130x10_1.0000.eicrecon.edm4eic.root",
+      "https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-Ditau/FILE/eic_slight_Upsilon1S_9To130_ip6_ep_130x10_2/plain/RECO_RNTUPLE/eic_slight_Upsilon1S_9To130_ip6_ep_130x10_2.0000.eicrecon.edm4eic.root",
+      "https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-Ditau/FILE/eic_slight_Upsilon1S_9To130_ip6_ep_130x10_3/plain/RECO_RNTUPLE/eic_slight_Upsilon1S_9To130_ip6_ep_130x10_3.0000.eicrecon.edm4eic.root",
+      "https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-Ditau/FILE/eic_slight_Upsilon1S_9To130_ip6_ep_130x10_4/plain/RECO_RNTUPLE/eic_slight_Upsilon1S_9To130_ip6_ep_130x10_4.0000.eicrecon.edm4eic.root",
+      "https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-Ditau/FILE/eic_slight_Upsilon1S_9To130_ip6_ep_130x10_5/plain/RECO_RNTUPLE/eic_slight_Upsilon1S_9To130_ip6_ep_130x10_5.0000.eicrecon.edm4eic.root",
+      "https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-Ditau/FILE/eic_slight_Upsilon1S_9To130_ip6_ep_130x10_6/plain/RECO_RNTUPLE/eic_slight_Upsilon1S_9To130_ip6_ep_130x10_6.0000.eicrecon.edm4eic.root",
+      "https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-Ditau/FILE/eic_slight_Upsilon1S_9To130_ip6_ep_130x10_7/plain/RECO_RNTUPLE/eic_slight_Upsilon1S_9To130_ip6_ep_130x10_7.0000.eicrecon.edm4eic.root",
+      "https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-Ditau/FILE/eic_slight_Upsilon1S_9To130_ip6_ep_130x10_8/plain/RECO_RNTUPLE/eic_slight_Upsilon1S_9To130_ip6_ep_130x10_8.0000.eicrecon.edm4eic.root",
+      "https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-Ditau/FILE/eic_slight_Upsilon1S_9To130_ip6_ep_130x10_9/plain/RECO_RNTUPLE/eic_slight_Upsilon1S_9To130_ip6_ep_130x10_9.0000.eicrecon.edm4eic.root"
+    ]
+  },
+  "exclusive-Upsilon1S-hiacc-Ditau": {
+    "reco_tracks_all": 26613,
+    "reco_tracks_without_positive_link": 40,
+    "reco_tracks_ambiguous": 1883,
+    "events": 10000,
+    "unresolved_truth_events": 0,
+    "files": [
+      "https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-hiacc-Ditau/FILE/eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_0/plain/RECO_RNTUPLE/eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_0.0000.eicrecon.edm4eic.root",
+      "https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-hiacc-Ditau/FILE/eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_1/plain/RECO_RNTUPLE/eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_1.0000.eicrecon.edm4eic.root",
+      "https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-hiacc-Ditau/FILE/eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_2/plain/RECO_RNTUPLE/eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_2.0000.eicrecon.edm4eic.root",
+      "https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-hiacc-Ditau/FILE/eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_3/plain/RECO_RNTUPLE/eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_3.0000.eicrecon.edm4eic.root",
+      "https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-hiacc-Ditau/FILE/eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_4/plain/RECO_RNTUPLE/eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_4.0000.eicrecon.edm4eic.root",
+      "https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-hiacc-Ditau/FILE/eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_5/plain/RECO_RNTUPLE/eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_5.0000.eicrecon.edm4eic.root",
+      "https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-hiacc-Ditau/FILE/eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_6/plain/RECO_RNTUPLE/eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_6.0000.eicrecon.edm4eic.root",
+      "https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-hiacc-Ditau/FILE/eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_7/plain/RECO_RNTUPLE/eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_7.0000.eicrecon.edm4eic.root",
+      "https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-hiacc-Ditau/FILE/eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_8/plain/RECO_RNTUPLE/eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_8.0000.eicrecon.edm4eic.root",
+      "https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-hiacc-Ditau/FILE/eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_9/plain/RECO_RNTUPLE/eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_9.0000.eicrecon.edm4eic.root"
+    ]
+  },
+  "exclusive-Upsilon1S-hidiv-Ditau": {
+    "reco_tracks_all": 26626,
+    "reco_tracks_without_positive_link": 40,
+    "reco_tracks_ambiguous": 1982,
+    "events": 10000,
+    "unresolved_truth_events": 0,
+    "files": [
+      "https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-hidiv-Ditau/FILE/eic_slight_Upsilon1S_9To275_ip6_hidiv_275x10_0/plain/RECO_RNTUPLE/eic_slight_Upsilon1S_9To275_ip6_hidiv_275x10_0.0000.eicrecon.edm4eic.root",
+      "https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-hidiv-Ditau/FILE/eic_slight_Upsilon1S_9To275_ip6_hidiv_275x10_1/plain/RECO_RNTUPLE/eic_slight_Upsilon1S_9To275_ip6_hidiv_275x10_1.0000.eicrecon.edm4eic.root",
+      "https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-hidiv-Ditau/FILE/eic_slight_Upsilon1S_9To275_ip6_hidiv_275x10_2/plain/RECO_RNTUPLE/eic_slight_Upsilon1S_9To275_ip6_hidiv_275x10_2.0000.eicrecon.edm4eic.root",
+      "https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-hidiv-Ditau/FILE/eic_slight_Upsilon1S_9To275_ip6_hidiv_275x10_3/plain/RECO_RNTUPLE/eic_slight_Upsilon1S_9To275_ip6_hidiv_275x10_3.0000.eicrecon.edm4eic.root",
+      "https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-hidiv-Ditau/FILE/eic_slight_Upsilon1S_9To275_ip6_hidiv_275x10_4/plain/RECO_RNTUPLE/eic_slight_Upsilon1S_9To275_ip6_hidiv_275x10_4.0000.eicrecon.edm4eic.root",
+      "https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-hidiv-Ditau/FILE/eic_slight_Upsilon1S_9To275_ip6_hidiv_275x10_5/plain/RECO_RNTUPLE/eic_slight_Upsilon1S_9To275_ip6_hidiv_275x10_5.0000.eicrecon.edm4eic.root",
+      "https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-hidiv-Ditau/FILE/eic_slight_Upsilon1S_9To275_ip6_hidiv_275x10_6/plain/RECO_RNTUPLE/eic_slight_Upsilon1S_9To275_ip6_hidiv_275x10_6.0000.eicrecon.edm4eic.root",
+      "https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-hidiv-Ditau/FILE/eic_slight_Upsilon1S_9To275_ip6_hidiv_275x10_7/plain/RECO_RNTUPLE/eic_slight_Upsilon1S_9To275_ip6_hidiv_275x10_7.0000.eicrecon.edm4eic.root",
+      "https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-hidiv-Ditau/FILE/eic_slight_Upsilon1S_9To275_ip6_hidiv_275x10_8/plain/RECO_RNTUPLE/eic_slight_Upsilon1S_9To275_ip6_hidiv_275x10_8.0000.eicrecon.edm4eic.root",
+      "https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-hidiv-Ditau/FILE/eic_slight_Upsilon1S_9To275_ip6_hidiv_275x10_9/plain/RECO_RNTUPLE/eic_slight_Upsilon1S_9To275_ip6_hidiv_275x10_9.0000.eicrecon.edm4eic.root"
+    ]
+  }
+}

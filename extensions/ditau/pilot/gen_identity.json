@@ -1,0 +1,80 @@
+{
+  "comparison_counts": {
+    "9x130 / 9x130": {
+      "hard_matches": 0,
+      "matches_including_decay": 0
+    },
+    "9x130 / 9x275_high_acceptance": {
+      "hard_matches": 0,
+      "matches_including_decay": 0
+    },
+    "9x130 / 9x275_high_divergence": {
+      "hard_matches": 0,
+      "matches_including_decay": 0
+    },
+    "9x275_high_acceptance / 9x275_high_acceptance": {
+      "hard_matches": 0,
+      "matches_including_decay": 0
+    },
+    "9x275_high_acceptance / 9x275_high_divergence": {
+      "hard_matches": 20000,
+      "matches_including_decay": 19998
+    },
+    "9x275_high_divergence / 9x275_high_divergence": {
+      "hard_matches": 0,
+      "matches_including_decay": 0
+    }
+  },
+  "optics": {
+    "9x130": {
+      "events": 20000,
+      "events_with_both_frames": 20000,
+      "matching_particle_content": 20000,
+      "maximum_frame_differences": {
+        "W2_GeV2": 4.18367562815547e-11,
+        "mass_tautau_GeV": 3.019806626980426e-14,
+        "q2_GeV2": 7.105427357601002e-14,
+        "s_GeV2": 4.001776687800884e-11,
+        "t_GeV2": 2.2737367544323206e-12
+      },
+      "simulator_particles_removed": 21466846,
+      "usable_signatures": 20000
+    },
+    "9x275_high_acceptance": {
+      "events": 20000,
+      "events_with_both_frames": 20000,
+      "matching_particle_content": 20000,
+      "maximum_frame_differences": {
+        "W2_GeV2": 1.4551915228366852e-10,
+        "mass_tautau_GeV": 1.9184653865522705e-13,
+        "q2_GeV2": 7.105427357601002e-14,
+        "s_GeV2": 1.3096723705530167e-10,
+        "t_GeV2": 9.094947017729282e-12
+      },
+      "simulator_particles_removed": 17196887,
+      "usable_signatures": 20000
+    },
+    "9x275_high_divergence": {
+      "events": 20000,
+      "events_with_both_frames": 20000,
+      "matching_particle_content": 20000,
+      "maximum_frame_differences": {
+        "W2_GeV2": 1.6007106751203537e-10,
+        "mass_tautau_GeV": 1.936228954946273e-13,
+        "q2_GeV2": 7.105427357601002e-14,
+        "s_GeV2": 1.3096723705530167e-10,
+        "t_GeV2": 9.094947017729282e-12
+      },
+      "simulator_particles_removed": 17113960,
+      "usable_signatures": 20000
+    }
+  },
+  "paired_optics_counts": {
+    "aligned_checked": 20000,
+    "full_signatures_agree": 19998,
+    "graph_species_agree": 20000,
+    "hard_kinematics_agree": 20000,
+    "only_hiacc": 0,
+    "only_hidiv": 0
+  }
+}

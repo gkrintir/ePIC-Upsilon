@@ -1,0 +1,82 @@
+{
+  "sample": "exclusive-Upsilon1S-hiacc-Ditau",
+  "threshold_mm": 1e-08,
+  "files": [
+    {
+      "url": "https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-hiacc-Ditau/FILE/eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_0/plain/RECO_RNTUPLE/eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_0.0000.eicrecon.edm4eic.root",
+      "sha256": "2cb652e84bf146cc4832a120cdc2fee3dd1ffd3bce745d1130e1606d2e0f0d1f",
+      "events": 1000
+    },
+    {
+      "url": "https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-hiacc-Ditau/FILE/eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_1/plain/RECO_RNTUPLE/eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_1.0000.eicrecon.edm4eic.root",
+      "sha256": "4682e708732447412adf77f2a9dae8eeba9576abff6d58aff3da75dfbe564c77",
+      "events": 1000
+    },
+    {
+      "url": "https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-hiacc-Ditau/FILE/eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_2/plain/RECO_RNTUPLE/eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_2.0000.eicrecon.edm4eic.root",
+      "sha256": "783c0e90bb2b880ce370be37a6a972fd634e9705adef0e336d1e533725d9183e",
+      "events": 1000
+    },
+    {
+      "url": "https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-hiacc-Ditau/FILE/eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_3/plain/RECO_RNTUPLE/eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_3.0000.eicrecon.edm4eic.root",
+      "sha256": "4eb81b05d603250fc3ef50287bee3697f14d40304db4f3328e4ba729fdd2b06c",
+      "events": 1000
+    },
+    {
+      "url": "https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-hiacc-Ditau/FILE/eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_4/plain/RECO_RNTUPLE/eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_4.0000.eicrecon.edm4eic.root",
+      "sha256": "fa06a7aa63de240ffcdd78ec7566480d9a5be7b0243e5942e257eb7c856373da",
+      "events": 1000
+    },
+    {
+      "url": "https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-hiacc-Ditau/FILE/eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_5/plain/RECO_RNTUPLE/eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_5.0000.eicrecon.edm4eic.root",
+      "sha256": "9684d8356d7275026c18a132b5ecf54864ef16fb074a75446b1c4e3616bde045",
+      "events": 1000
+    },
+    {
+      "url": "https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-hiacc-Ditau/FILE/eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_6/plain/RECO_RNTUPLE/eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_6.0000.eicrecon.edm4eic.root",
+      "sha256": "34d891d1cbf99d1c54e410b05fc1961166e113fec4fda4c8da773bf915789e31",
+      "events": 1000
+    },
+    {
+      "url": "https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-hiacc-Ditau/FILE/eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_7/plain/RECO_RNTUPLE/eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_7.0000.eicrecon.edm4eic.root",
+      "sha256": "68ef686d6f24123d4a9da9a56c180674653501059dc8180a304cc64dc437ee9e",
+      "events": 1000
+    },
+    {
+      "url": "https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-hiacc-Ditau/FILE/eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_8/plain/RECO_RNTUPLE/eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_8.0000.eicrecon.edm4eic.root",
+      "sha256": "3f7deb7850652879e4058b6d747280981aa5030df026d6cc741caffa38c7e518",
+      "events": 1000
+    },
+    {
+      "url": "https://dtn2304.jlab.org:8443/jlab-osdf-ro/eic/EPIC/work/USER_TEST/upsilon-1M/exclusive-Upsilon1S-hiacc-Ditau/FILE/eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_9/plain/RECO_RNTUPLE/eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_9.0000.eicrecon.edm4eic.root",
+      "sha256": "c4a058221b34dc1d7ce011b4734d88469c219e39ea702df15db82bc046c7900c",
+      "events": 1000
+    }
+  ],
+  "counts": {
+    "events": 10000,
+    "events_with_stored_primary_AMVF": 5930,
+    "true_hadronic_three_prong_legs": 3122,
+    "events_with_true_hadronic_three_prong_leg": 2915,
+    "three_prong_visible_pT_ge_5_GeV": 1,
+    "status2_tau": 20000,
+    "status2_tau_pT_ge_10_GeV": 0,
+    "displaced_tau_endpoint": 0,
+    "tau_with_recorded_generator_daughters": 20000,
+    "tau_with_any_displaced_daughter_production_vertex": 0
+  },
+  "vertices": {
+    "SecondaryVerticesAMVF": {
+      "events_with_vertex": 7787,
+      "vertices": 18475,
+      "valid_vertex_particle_links": 18475,
+      "with_2_charged_particle_links": 18475
+    },
+    "SecondaryVerticesHelix": {
+      "events_with_vertex": 1154,
+      "vertices": 1546,
+      "valid_vertex_particle_links": 1546,
+      "with_2_charged_particle_links": 1546
+    }
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "all_published_runs": true,
+  "catalogue": "https://github.com/rahmans1/upsilon-analysis-example/blob/185c71e9a5d527a12367f5a2c5995d9347a8f871/lists/upsilon-1M.files.txt.gz",
+  "counts": {
+    "K0S_decays_checked": 19855,
+    "K0S_direct_decay_above_1MeV": 0,
+    "Q2_above_0p01_GeV2": 287516,
+    "Q2_above_1_GeV2": 0,
+    "channel_ee": 31512,
+    "channel_eh": 230043,
+    "channel_emu": 61149,
+    "channel_hh": 423651,
+    "channel_muh": 223389,
+    "channel_mumu": 30256,
+    "channel_unclassified": 0,
+    "ep_closure_above_1MeV": 1,
+    "events": 1000000,
+    "events_with_553": 0,
+    "events_with_attributes": 0,
+    "events_with_nonzero_event_position": 1000000,
+    "events_with_weights": 0,
+    "nonunique_ep_beam": 0,
+    "nonunique_tau_pair": 0,
+    "tau_decays_checked": 2000000,
+    "tau_direct_decay_above_1MeV": 0,
+    "tau_minus_e": 177541,
+    "tau_minus_h": 651050,
+    "tau_minus_mu": 171409,
+    "tau_minus_unclassified": 0,
+    "tau_plus_e": 176675,
+    "tau_plus_h": 649684,
+    "tau_plus_mu": 173641,
+    "tau_plus_unclassified": 0,
+    "taus": 2000000,
+    "taus_missing_decay_or_production_vertex": 0,
+    "taus_with_different_stored_vertex_four_positions": 0,
+    "unresolved_scattering_kinematics": 0,
+    "vertices": 5170785,
+    "vertices_with_any_explicit_nonzero_coordinate": 0
+  },
+  "description": "Original HepMC3 ROOT, afterburner output before detector simulation",
+  "format": 2,
+  "published_runs": 10,
+  "ranges": {
+    "K0S_direct_decay_maxabs_GeV": [
+      0.0,
+      7.105427357601002e-15
+    ],
+    "Q2_GeV2": [
+      3.781340796038535e-09,
+      0.9992542355894152
+    ],
+    "W_GeV": [
+      19.266956801946215,
+      68.42775540373846
+    ],
+    "electron_beam_energy_GeV": [
+      8.999278913518213,
+      8.999389007294518
+    ],
+    "ep_minus_all_stable_maxabs_GeV": [
+      0.0003024242215872164,
+      0.0016419056604632942
+    ],
+    "proton_beam_energy_GeV": [
+      130.0727786505077,
+      130.07687039206908
+    ],
+    "stored_parent_end_minus_production_distance_mm": [
+      0.0,
+      0.0
+    ],
+    "tau_direct_decay_maxabs_GeV": [
+      0.0,
+      1.7763568394002505e-14
+    ],
+    "tau_pair_mass_GeV": [
+      9.46002990788698,
+      9.46057008616536
+    ]
+  },
+  "reference_archive": {
+    "archived_run_numbers": [
+      0,
+      49
+    ],
+    "bytes": 3109661861,
+    "matching_hepmc3_root_members": 50,
+    "name": "exclusive-Upsilon1S-Ditau.tar.gz",
+    "sha256": "1bdd7ff2d0072a3dffaa8bcb459122d080cb6424131a6006dadd0eb7cbe45a7d"
+  },
+  "run_metadata": {
+    "sources_reporting_18_GeV_and_PDG_11_for_both_beams": 10,
+    "sources_reporting_enabled_afterburner": 10,
+    "sources_with_generator_tool_names": 0,
+    "sources_with_run_weight_names": 0
+  },
+  "sample": "exclusive-Upsilon1S-Ditau",
+  "sources_scanned": 10,
+  "units": {
+    "ct": "mm",
+    "energy": "GeV",
+    "position": "mm"
+  }
+}

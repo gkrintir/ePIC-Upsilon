@@ -1,0 +1,207 @@
+{
+  "pdg": {
+    "K": [
+      0.00697,
+      0.0001
+    ],
+    "pi": [
+      0.1082,
+      0.0005
+    ],
+    "pi_2pi0": [
+      0.0926,
+      0.001
+    ],
+    "pi_pi0": [
+      0.2549,
+      0.0009
+    ],
+    "three_pi": [
+      0.0899,
+      0.0005
+    ]
+  },
+  "pdg_source": "https://pdg.lbl.gov/2026/reviews/rpp2026-rev-tau-branching-fractions.pdf#page=4",
+  "samples": {
+    "beam130": {
+      "event_multiplicities_0_1_2": {
+        "K": [
+          98661,
+          1336,
+          3
+        ],
+        "pi": [
+          79411,
+          19419,
+          1170
+        ],
+        "pi_2pi0": [
+          82384,
+          16824,
+          792
+        ],
+        "pi_pi0": [
+          55603,
+          37919,
+          6478
+        ],
+        "three_pi": [
+          82088,
+          17067,
+          845
+        ]
+      },
+      "events": 100000,
+      "extra_legs_after_expanding_excluded_parents": {
+        "neutral_kaon_into_pi_2pi0": 269,
+        "neutral_kaon_into_three_pi": 592
+      },
+      "files": 1,
+      "included_legs_with_direct_photons": {
+        "pi_pi0": 370
+      },
+      "modes_by_charge": {
+        "minus": {
+          "K": 655,
+          "e": 17803,
+          "mu": 17285,
+          "other": 9392,
+          "pi": 10889,
+          "pi_2pi0": 9207,
+          "pi_pi0": 25459,
+          "three_pi": 9310
+        },
+        "plus": {
+          "K": 687,
+          "e": 17647,
+          "mu": 17424,
+          "other": 9308,
+          "pi": 10870,
+          "pi_2pi0": 9201,
+          "pi_pi0": 25416,
+          "three_pi": 9447
+        }
+      }
+    },
+    "hiacc": {
+      "event_multiplicities_0_1_2": {
+        "K": [
+          98571,
+          1422,
+          7
+        ],
+        "pi": [
+          79535,
+          19251,
+          1214
+        ],
+        "pi_2pi0": [
+          82507,
+          16664,
+          829
+        ],
+        "pi_pi0": [
+          55194,
+          38206,
+          6600
+        ],
+        "three_pi": [
+          82320,
+          16841,
+          839
+        ]
+      },
+      "events": 100000,
+      "extra_legs_after_expanding_excluded_parents": {
+        "neutral_kaon_into_pi_2pi0": 275,
+        "neutral_kaon_into_three_pi": 562
+      },
+      "files": 1,
+      "included_legs_with_direct_photons": {
+        "pi_pi0": 310
+      },
+      "modes_by_charge": {
+        "minus": {
+          "K": 725,
+          "e": 17824,
+          "mu": 17166,
+          "other": 9386,
+          "pi": 10793,
+          "pi_2pi0": 9198,
+          "pi_pi0": 25655,
+          "three_pi": 9253
+        },
+        "plus": {
+          "K": 711,
+          "e": 17613,
+          "mu": 17290,
+          "other": 9359,
+          "pi": 10886,
+          "pi_2pi0": 9124,
+          "pi_pi0": 25751,
+          "three_pi": 9266
+        }
+      }
+    },
+    "hidiv": {
+      "event_multiplicities_0_1_2": {
+        "K": [
+          98571,
+          1422,
+          7
+        ],
+        "pi": [
+          79535,
+          19251,
+          1214
+        ],
+        "pi_2pi0": [
+          82507,
+          16664,
+          829
+        ],
+        "pi_pi0": [
+          55194,
+          38206,
+          6600
+        ],
+        "three_pi": [
+          82320,
+          16841,
+          839
+        ]
+      },
+      "events": 100000,
+      "extra_legs_after_expanding_excluded_parents": {
+        "neutral_kaon_into_pi_2pi0": 275,
+        "neutral_kaon_into_three_pi": 562
+      },
+      "files": 1,
+      "included_legs_with_direct_photons": {
+        "pi_pi0": 310
+      },
+      "modes_by_charge": {
+        "minus": {
+          "K": 725,
+          "e": 17824,
+          "mu": 17166,
+          "other": 9386,
+          "pi": 10793,
+          "pi_2pi0": 9198,
+          "pi_pi0": 25655,
+          "three_pi": 9253
+        },
+        "plus": {
+          "K": 711,
+          "e": 17613,
+          "mu": 17290,
+          "other": 9359,
+          "pi": 10886,
+          "pi_2pi0": 9124,
+          "pi_pi0": 25751,
+          "three_pi": 9266
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "format": 1,
+  "samples": {
+    "exclusive-Upsilon1S-Ditau": {
+      "contributing_vertices": [
+        {
+          "count": 1,
+          "incoming_pdg": [
+            11
+          ],
+          "maxabs_GeV": 0.0013583594806352295,
+          "outgoing_pdg": [
+            11,
+            22
+          ]
+        },
+        {
+          "count": 1,
+          "incoming_pdg": [
+            22,
+            2212
+          ],
+          "maxabs_GeV": 0.0002836420878509216,
+          "outgoing_pdg": [
+            -15,
+            15,
+            2212
+          ]
+        }
+      ],
+      "maxabs_ep_residual_GeV": 0.0016419056604632942,
+      "rechecked_events": 1,
+      "vertex_threshold_GeV": 1e-09
+    },
+    "exclusive-Upsilon1S-hiacc-Ditau": {
+      "contributing_vertices": [
+        {
+          "count": 4,
+          "incoming_pdg": [
+            11
+          ],
+          "maxabs_GeV": 0.0013576055339523663,
+          "outgoing_pdg": [
+            11,
+            22
+          ]
+        },
+        {
+          "count": 4,
+          "incoming_pdg": [
+            22,
+            2212
+          ],
+          "maxabs_GeV": 0.0005998246988951905,
+          "outgoing_pdg": [
+            -15,
+            15,
+            2212
+          ]
+        }
+      ],
+      "maxabs_ep_residual_GeV": 0.001957237393696687,
+      "rechecked_events": 4,
+      "vertex_threshold_GeV": 1e-09
+    },
+    "exclusive-Upsilon1S-hidiv-Ditau": {
+      "contributing_vertices": [
+        {
+          "count": 4,
+          "incoming_pdg": [
+            11
+          ],
+          "maxabs_GeV": 0.0013576046272198994,
+          "outgoing_pdg": [
+            11,
+            22
+          ]
+        },
+        {
+          "count": 4,
+          "incoming_pdg": [
+            22,
+            2212
+          ],
+          "maxabs_GeV": 0.000599825943140786,
+          "outgoing_pdg": [
+            -15,
+            15,
+            2212
+          ]
+        }
+      ],
+      "maxabs_ep_residual_GeV": 0.0019572360866391136,
+      "rechecked_events": 4,
+      "vertex_threshold_GeV": 1e-09
+    }
+  },
+  "threshold_GeV": 0.001
+}

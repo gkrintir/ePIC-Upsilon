@@ -1,0 +1,13 @@
+{
+  "exceptional_particles": {},
+  "max_delta_all_GeV2": 1.4551915228366852e-10,
+  "max_delta_hard_GeV2": 1.4551915228366852e-10,
+  "run_pairs": 10,
+  "tolerance_GeV2": 1e-07,
+  "totals": {
+    "all_particle_invariants_agree": 1000000,
+    "hard_agree": 1000000,
+    "paired_event_and_graph": 1000000,
+    "particles_compared": 15774269
+  }
+}

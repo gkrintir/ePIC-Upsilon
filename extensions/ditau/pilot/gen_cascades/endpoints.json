@@ -1,0 +1,67 @@
+{
+  "samples": {
+    "exclusive-Upsilon1S-Ditau": {
+      "events": 20000,
+      "flagged_events": 0,
+      "flagged_legs": 0,
+      "threshold_GeV": 0.0001,
+      "parent_species_counts": {},
+      "daughter_species_counts": {},
+      "max_start_residual_GeV": null,
+      "max_endpoint_residual_GeV": null,
+      "min_K0S_flight_mm": null,
+      "max_K0S_flight_mm": null,
+      "pre_geant_source_comparison": {
+        "checked_decays": 0,
+        "graph_matches": 0,
+        "component_bound_GeV": 2e-15,
+        "decays_below_component_bound": 0
+      }
+    },
+    "exclusive-Upsilon1S-hiacc-Ditau": {
+      "events": 20000,
+      "flagged_events": 1,
+      "flagged_legs": 1,
+      "threshold_GeV": 0.0001,
+      "parent_species_counts": {
+        "310": 1
+      },
+      "daughter_species_counts": {
+        "211": 1,
+        "-211": 1
+      },
+      "max_start_residual_GeV": 0.06094764225623611,
+      "max_endpoint_residual_GeV": 2.905616788950738e-06,
+      "min_K0S_flight_mm": 502.9765733680029,
+      "max_K0S_flight_mm": 502.9765733680029,
+      "pre_geant_source_comparison": {
+        "checked_decays": 1,
+        "graph_matches": 1,
+        "component_bound_GeV": 2e-15,
+        "decays_below_component_bound": 1
+      }
+    },
+    "exclusive-Upsilon1S-hidiv-Ditau": {
+      "events": 20000,
+      "flagged_events": 1,
+      "flagged_legs": 1,
+      "threshold_GeV": 0.0001,
+      "parent_species_counts": {
+        "310": 1
+      },
+      "daughter_species_counts": {
+        "111": 2
+      },
+      "max_start_residual_GeV": 0.07848325555164501,
+      "max_endpoint_residual_GeV": 1.0556131726957574e-05,
+      "min_K0S_flight_mm": 2394.0459367260605,
+      "max_K0S_flight_mm": 2394.0459367260605,
+      "pre_geant_source_comparison": {
+        "checked_decays": 1,
+        "graph_matches": 1,
+        "component_bound_GeV": 2e-15,
+        "decays_below_component_bound": 1
+      }
+    }
+  }
+}
