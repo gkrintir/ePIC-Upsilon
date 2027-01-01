@@ -59,9 +59,9 @@ and lower-cutoff mass-fit audits:
 
 ---
 
-## 3. `26.12.1` $\Upsilon(1\text{S}, 2\text{S}, 3\text{S}) \to \tau^{+}\tau^{-}$ Feed-In & Background Steering Cards (`ditau_backgrounds_26.12.1/`)
+## 3. `26.12.1` Υ(1S, 2S, 3S) → τ⁺τ⁻ Feed-In & Background Steering Cards (`ditau_backgrounds_26.12.1/`)
 
-Deterministic `eSTARlight`, `CepGen` (`LPAIR` + `Pythia 8.316`), and `Pythia 8.316` steering cards for the `ePIC 26.12.1` (`npsim` + `eicrecon` `ROOT::RNTuple`) $\Upsilon \to \tau^{+}\tau^{-}$ background and dilepton feed-in campaign (`39` cards covering $\Upsilon(1\text{S}, 2\text{S}, 3\text{S}) \to \mu^{+}\mu^{-}$, irreducible $ep \to e'p'\gamma^{*}\gamma^{*} \to e'p'\tau^{+}\tau^{-}$, coherent $\rho^{0}, \omega, \phi, J/\psi, \psi(2\text{S})$, intact-proton diffractive & inclusive multi-pion photoproduction, and low-$Q^{2}$ NC DIS at `9×130 GeV` and `9×275 GeV`):
+Deterministic `eSTARlight`, `CepGen` (`LPAIR` + `Pythia 8.316`), and `Pythia 8.316` steering cards for the `ePIC 26.12.1` (`npsim` + `eicrecon` `ROOT::RNTuple`) Υ → τ⁺τ⁻ background and dilepton feed-in campaign (`39` cards covering Υ(1S, 2S, 3S) → μ⁺μ⁻, irreducible ep → e′p′γ<sup>∗</sup>γ<sup>∗</sup> → e′p′τ⁺τ⁻, coherent ρ⁰, ω, ϕ, J/ψ, ψ(2S), intact-proton diffractive & inclusive multi-pion photoproduction, and low-Q² NC DIS at `9×130 GeV` and `9×275 GeV`):
 
 - Card index and phase-space notes: [`ditau_backgrounds_26.12.1/README.md`](ditau_backgrounds_26.12.1/README.md)
-- Pilot runner, `26.12.0` OSDF $ee \to \tau\tau(ee, eh)$ feed-in quantification, and `26.12.1` RNTuple validation benchmarks: [`docs/ditau-background-pilots.md`](../../docs/ditau-background-pilots.md)
+- Pilot runner, `26.12.0` OSDF ee → ττ(ee, eh) feed-in quantification, and `26.12.1` RNTuple validation benchmarks: [`docs/ditau-background-pilots.md`](../../docs/ditau-background-pilots.md)
