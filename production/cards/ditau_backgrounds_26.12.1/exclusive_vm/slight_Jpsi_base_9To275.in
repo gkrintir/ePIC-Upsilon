@@ -1,0 +1,30 @@
+# ePIC 26.12.1 eSTARlight steering card: J/psi(1S) -> inclusive (hadrons + l+l-) (9x275)
+baseFileName = slight_Jpsi_base_9To275
+TARGET_BEAM_Z = 1         # Z of proton
+TARGET_BEAM_A = 1         # A of proton
+
+ELECTRON_BEAM_GAMMA = 17612.6 # 9 GeV electrons
+TARGET_BEAM_GAMMA = 293.1     # 275 GeV protons
+
+W_MAX = -1
+W_MIN = -1
+W_N_BINS = 50
+W_GP_MAX = -1
+W_GP_MIN = -1
+EGA_N_BINS = 400
+CUT_PT = 0
+PT_MIN = 1.0
+PT_MAX = 3.0
+
+PROD_MODE = 12
+PROD_PID = 443013
+N_EVENTS = 100000
+RND_SEED = 6722
+
+BREAKUP_MODE = 5
+OUTPUT_FORMAT = 2         # 2 = HepMC3 ASCII (.hepmc)
+
+MIN_GAMMA_Q2 = 0.0
+MAX_GAMMA_Q2 = 1.0
+
+QUANTUM_GLAUBER = 1
