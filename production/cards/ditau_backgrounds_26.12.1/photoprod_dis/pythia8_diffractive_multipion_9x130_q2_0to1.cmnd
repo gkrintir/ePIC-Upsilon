@@ -1,0 +1,29 @@
+! ePIC 26.12.1 intact-proton diffractive multi-pion photoproduction ep -> e' p' X_multipion (9x130, Q^2 <= 1.0 GeV^2)
+! Replaces eSTARlight PROD_PID=999 (commented out in estarlight-1.2.0) with Pomeron-mediated VMD photon dissociation
+! (A + B -> A + X, where Beam A proton scatters elastically into Roman Pots and Beam B gamma* dissociates into multi-pi).
+Main:timesAllowErrors = 50
+Init:showChangedSettings = on
+Next:numberCount = 500
+Random:setSeed = on
+Random:seed = 6901
+
+! Head-on ePIC beam convention before abconv: Beam A = proton (+z), Beam B = electron (-z)
+Beams:frameType = 2
+Beams:idA = 2212
+Beams:idB = 11
+Beams:eA = 130.0
+Beams:eB = 9.0
+
+! Resolved VMD quasi-real photon flux from electron beam B (Q^2 < Q2max)
+PDF:beamB2gamma = on
+PDF:lepton2gammaSet = 1
+Photon:Q2max = 1.0
+Photon:Wmin = 10.0
+Photon:ProcessType = 1
+
+! Single-diffractive photon dissociation A + gamma* -> p' + X_multipion (intact recoil proton)
+SoftQCD:singleDiffractiveAX = on
+
+! Standard Geant4 c*tau handoff at 10 mm
+ParticleDecays:limitTau0 = on
+ParticleDecays:tau0Max = 10.0

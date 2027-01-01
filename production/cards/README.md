@@ -56,3 +56,12 @@ and lower-cutoff mass-fit audits:
 | `nCells` | `"1000"` | **`"5000"`** | Finer 8D `TFoam` grid cell adaptation |
 | `nSamples` | `"100"` | **`"200"`** | Reduces per-cell weight variance during `TFoam` exploration |
 | `hadron_polarisation` | `"0.\|0.\|0."` | `"0.\|0.\|0."` | Clean unpolarized proton beam specification |
+
+---
+
+## 3. `26.12.1` $\Upsilon(1\text{S}, 2\text{S}, 3\text{S}) \to \tau^{+}\tau^{-}$ Feed-In & Background Steering Cards (`ditau_backgrounds_26.12.1/`)
+
+Deterministic `eSTARlight`, `CepGen` (`LPAIR` + `Pythia 8.316`), and `Pythia 8.316` steering cards for the `ePIC 26.12.1` (`npsim` + `eicrecon` `ROOT::RNTuple`) $\Upsilon \to \tau^{+}\tau^{-}$ background and dilepton feed-in campaign (`39` cards covering $\Upsilon(1\text{S}, 2\text{S}, 3\text{S}) \to \mu^{+}\mu^{-}$, irreducible $ep \to e'p'\gamma^{*}\gamma^{*} \to e'p'\tau^{+}\tau^{-}$, coherent $\rho^{0}, \omega, \phi, J/\psi, \psi(2\text{S})$, intact-proton diffractive & inclusive multi-pion photoproduction, and low-$Q^{2}$ NC DIS at `9×130 GeV` and `9×275 GeV`):
+
+- Card index and phase-space notes: [`ditau_backgrounds_26.12.1/README.md`](ditau_backgrounds_26.12.1/README.md)
+- Pilot runner, `26.12.0` OSDF $ee \to \tau\tau(ee, eh)$ feed-in quantification, and `26.12.1` RNTuple validation benchmarks: [`docs/ditau-background-pilots.md`](../../docs/ditau-background-pilots.md)

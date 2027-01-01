@@ -1,0 +1,25 @@
+! ePIC 26.12.1 low-Q^2 neutral-current DIS (9x130, Q^2 >= 1.0 GeV^2; upper Q^2 cut applied by driver)
+Main:timesAllowErrors = 50
+Init:showChangedSettings = on
+Next:numberCount = 500
+Random:setSeed = on
+Random:seed = 72001
+
+! Head-on ePIC beam convention before abconv: Beam A = proton (+z), Beam B = electron (-z)
+Beams:frameType = 2
+Beams:idA = 2212
+Beams:idB = 11
+Beams:eA = 130.0
+Beams:eB = 9.0
+
+! Neutral-current t-channel gamma*/Z exchange with ePIC dipole-recoil ISR scheme
+WeakBosonExchange:ff2ff(t:gmZ) = on
+PhaseSpace:Q2Min = 1.0
+SpaceShower:dipoleRecoil = on
+SpaceShower:pTmaxMatch = 2
+PDF:lepton = off
+TimeShower:QEDshowerByL = off
+
+! Standard Geant4 c*tau handoff at 10 mm
+ParticleDecays:limitTau0 = on
+ParticleDecays:tau0Max = 10.0

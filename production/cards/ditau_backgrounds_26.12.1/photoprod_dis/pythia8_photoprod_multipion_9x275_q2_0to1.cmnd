@@ -1,0 +1,32 @@
+! ePIC 26.12.1 inclusive & diffractive multi-pion photoproduction (9x275, Q^2 <= 1.0 GeV^2)
+Main:timesAllowErrors = 50
+Init:showChangedSettings = on
+Next:numberCount = 500
+Random:setSeed = on
+Random:seed = 71002
+
+! Head-on ePIC beam convention before abconv: Beam A = proton (+z), Beam B = electron (-z)
+Beams:frameType = 2
+Beams:idA = 2212
+Beams:idB = 11
+Beams:eA = 275.0
+Beams:eB = 9.0
+
+! Quasi-real photon flux from electron beam B (Q^2 < Q2max)
+PDF:beamB2gamma = on
+PDF:lepton2gammaSet = 1
+Photon:Q2max = 1.0
+Photon:Wmin = 10.0
+Photon:ProcessType = 0
+
+! Full mix of VMD/resolved soft+diffractive multi-pion and direct+resolved hard QCD photoproduction
+SoftQCD:nonDiffractive = on
+SoftQCD:singleDiffractive = on
+SoftQCD:doubleDiffractive = on
+HardQCD:all = on
+PhotonParton:all = on
+MultipartonInteractions:pT0Ref = 3.00
+
+! Standard Geant4 c*tau handoff at 10 mm
+ParticleDecays:limitTau0 = on
+ParticleDecays:tau0Max = 10.0
