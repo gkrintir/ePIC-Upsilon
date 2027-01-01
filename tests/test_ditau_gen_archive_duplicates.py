@@ -71,3 +71,89 @@ def test_counts_against_brute_force_including_tolerance_edge():
                     within += int(runs[i] == runs[j])
                     between += int(runs[i] != runs[j])
         assert res[key] == {"within_run_pairs": within, "between_run_pairs": between}
+
+
+def test_from_tree_supports_explicit_553_and_rejects_ambiguous_graphs():
+    import awkward as ak
+    from extensions.ditau.gen_archive_duplicates import from_tree
+
+    class MockTree:
+        def __init__(self, cols):
+            self.cols = cols
+
+        def arrays(self, keys, entry_start=0, entry_stop=None, how=dict):
+            return {k: self.cols[k][entry_start:entry_stop] for k in keys}
+
+    # Event 0: legacy direct gamma*p -> p' tau- tau+.
+    # Event 1: Order-A gamma*p -> p' Upsilon(553) followed by Upsilon(553) -> tau- tau+ with identical kinematics.
+    cols = {
+        "particles.pid": ak.Array([
+            [11, 2212, 22, 11, 2212, 15, -15],
+            [11, 2212, 22, 11, 2212, 553, 15, -15],
+        ]),
+        "particles.status": ak.Array([
+            [4, 4, 13, 1, 1, 2, 2],
+            [4, 4, 13, 1, 1, 2, 2, 2],
+        ]),
+        "links1": ak.Array([
+            [1, -1, -1, 3, 2, -2, -2, -2],
+            [1, -1, -1, 3, 2, -2, -2, 6, -3, -3],
+        ]),
+        "links2": ak.Array([
+            [-1, 3, 4, -2, -2, 5, 6, 7],
+            [-1, 3, 4, -2, -2, 5, 6, -3, 7, 8],
+        ]),
+        "vertices.position.m_v1": ak.Array([[0.0, 0.0], [0.0, 0.0, 0.1]]),
+        "momentum_unit": ak.Array([1, 1]),
+        "particles.momentum.m_v1": ak.Array([
+            [0.0, -6.8, -0.2, 0.2, -6.0, -0.4, -0.6],
+            [0.0, -6.8, -0.2, 0.2, -6.0, -1.0, -0.4, -0.6],
+        ]),
+        "particles.momentum.m_v2": ak.Array([
+            [0.0, 0.0, 0.0, 0.0, 0.0, 1.5, -1.5],
+            [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.5, -1.5],
+        ]),
+        "particles.momentum.m_v3": ak.Array([
+            [-9.0, 275.0, -2.0, -7.0, 267.0, 3.0, 3.0],
+            [-9.0, 275.0, -2.0, -7.0, 267.0, 6.0, 3.0, 3.0],
+        ]),
+        "particles.momentum.m_v4": ak.Array([
+            [9.0, 275.086, 2.01, 7.003, 267.069, 5.6, 5.6],
+            [9.0, 275.086, 2.01, 7.003, 267.069, 11.2, 5.6, 5.6],
+        ]),
+    }
+    grams = from_tree(MockTree(cols), 0, 2)
+    assert grams.shape[0] == 2
+    assert np.allclose(grams[0], grams[1], rtol=0, atol=1e-12)
+
+    # Undecayed 553 (missing V-3 link) must raise ValueError.
+    bad_undecayed = dict(cols)
+    bad_undecayed["links1"] = ak.Array([[1, -1, -1, 3, 2, -2, -2]])
+    bad_undecayed["links2"] = ak.Array([[-1, 3, 4, -2, -2, 5, 6]])
+    for k in (
+        "particles.pid",
+        "particles.status",
+        "vertices.position.m_v1",
+        "momentum_unit",
+        "particles.momentum.m_v1",
+        "particles.momentum.m_v2",
+        "particles.momentum.m_v3",
+        "particles.momentum.m_v4",
+    ):
+        bad_undecayed[k] = cols[k][1:2]
+    with pytest.raises(ValueError, match="Upsilon"):
+        from_tree(MockTree(bad_undecayed), 0, 1)
+
+    # Duplicate 553 or simultaneous direct tau + 553 at V-2 must also raise ValueError.
+    for extra_pid in (553, 15):
+        bad_mixed = {k: cols[k][1:2] for k in cols}
+        bad_mixed["particles.pid"] = ak.Array([[11, 2212, 22, 11, 2212, 553, 15, -15, extra_pid]])
+        bad_mixed["particles.status"] = ak.Array([[4, 4, 13, 1, 1, 2, 2, 2, 2]])
+        bad_mixed["links1"] = ak.Array([[1, -1, -1, 3, 2, -2, -2, 6, -3, -3, -2]])
+        bad_mixed["links2"] = ak.Array([[-1, 3, 4, -2, -2, 5, 6, -3, 7, 8, 9]])
+        for m in range(1, 5):
+            key = f"particles.momentum.m_v{m}"
+            bad_mixed[key] = ak.Array([list(cols[key][1]) + [1.0]])
+        with pytest.raises(ValueError, match="ambiguous"):
+            from_tree(MockTree(bad_mixed), 0, 1)
+

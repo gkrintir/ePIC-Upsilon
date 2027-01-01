@@ -94,13 +94,23 @@ def signature(particles, lab):
     return hashlib.sha256(str(graph).encode("ascii")).hexdigest(), coords
 
 
+_RECO_NAME = re.compile(r"_(\d+)\.(\d+)\.eicrecon\.edm4eic(?:\.rnt)?\.root$")
+
+
+def _parse_reco_name(name):
+    match = _RECO_NAME.search(Path(name).name)
+    if not match:
+        return None
+    return tuple(map(int, match.groups()))
+
+
 def inspect_file(job):
     sample, rel, expected_size, cache = job
     path = Path(cache) / Path(rel).name
-    match = re.search(r"_(\d+)\.(\d+)\.eicrecon\.edm4eic\.root$", path.name)
-    if not match or path.stat().st_size != expected_size:
+    parsed = _parse_reco_name(path.name)
+    if parsed is None or path.stat().st_size != expected_size:
         raise ValueError(f"Unexpected file name or size for {rel}")
-    run, chunk = map(int, match.groups())
+    run, chunk = parsed
     frames, frame_n, header_weights = {}, Counter(), Counter()
     points = []
     n = 0
@@ -289,7 +299,10 @@ def main():
     for sample, rows in inventory().items():
         found = defaultdict(set)
         for rel, size, run in rows:
-            chunk = int(rel.split(".")[-4])
+            parsed = _parse_reco_name(rel)
+            if parsed is None:
+                raise ValueError(f"Unexpected file name for {rel}")
+            _, chunk = parsed
             if chunk in chunks:
                 jobs.append((sample, rel, size, a.cache))
                 found[run].add(chunk)

@@ -100,3 +100,18 @@ def test_public_receipt_allowlist_blocks_paths_and_individual_rows():
             and all(isinstance(v, int) for v in c.values())
             for c in summary["comparison_counts"].values()
         )
+
+
+def test_parse_reco_name_accepts_legacy_and_rnt_suffixes():
+    from extensions.ditau.gen_identity import _parse_reco_name
+
+    assert _parse_reco_name(
+        "exclusive-Upsilon1S-hiacc-Ditau/FILE/run_7/plain/RECO_RNTUPLE/"
+        "eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_7.0050.eicrecon.edm4eic.root"
+    ) == (7, 50)
+    assert _parse_reco_name(
+        "exclusive-Upsilon1S-hiacc-Ditau/FILE/run_0/plain/RECO/"
+        "eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_0.0099.eicrecon.edm4eic.rnt.root"
+    ) == (0, 99)
+    assert _parse_reco_name("eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_0.hepmc3.tree.root") is None
+

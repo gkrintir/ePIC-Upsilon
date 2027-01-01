@@ -1,6 +1,7 @@
 """Reopen every source file flagged for stable tau-decay nonclosure in an audit."""
 
 import argparse
+from contextlib import ExitStack
 import json
 import math
 import shlex
@@ -50,9 +51,7 @@ def compare_step(particles, parent_index, endpoint_momentum):
 SOURCE_TOLERANCE_GEV = 2e-15
 
 
-def _source_evidence(
-    raw, edm_entry, particles, i, source_base, *, private_details=False
-):
+def _resolve_paired_source(raw, source_base):
     run = raw["runs"]
     kv = dict(
         zip(
@@ -71,10 +70,38 @@ def _source_evidence(
             found.append(path)
     if len(found) != 1 or offset < 0:
         raise ValueError(f"expected one exact afterburned source for {name}")
-    src = found[0]
-    row = edm_entry + offset
-    with uproot.open(src) as hf:
-        t = hf["hepmc3_tree"]
+    return name, offset, found[0]
+
+
+def _source_evidence(
+    raw,
+    edm_entry,
+    particles,
+    i,
+    source_base,
+    *,
+    private_details=False,
+    _paired_cache=None,
+):
+    with ExitStack() as local_stack:
+        if _paired_cache is not None and "tree" in _paired_cache:
+            name = _paired_cache["name"]
+            offset = _paired_cache["offset"]
+            src = _paired_cache["src"]
+            t = _paired_cache["tree"]
+        else:
+            name, offset, src = _resolve_paired_source(raw, source_base)
+            stack = (
+                _paired_cache["stack"]
+                if _paired_cache is not None and "stack" in _paired_cache
+                else local_stack
+            )
+            hf = stack.enter_context(uproot.open(src))
+            t = hf["hepmc3_tree"]
+            if _paired_cache is not None:
+                _paired_cache.update(name=name, offset=offset, src=src, tree=t)
+
+        row = edm_entry + offset
 
         def get(k):
             return t[k].array(entry_start=row, entry_stop=row + 1)[0].to_list()
@@ -109,9 +136,16 @@ def _source_evidence(
         delta = _delta(child, p4[i])
         if not private_details:
             return delta["maxabs_GeV"], None
+        if _paired_cache is not None:
+            src_sha = _paired_cache.get("sha256")
+            if src_sha is None:
+                src_sha = gen_source.sha256(src)
+                _paired_cache["sha256"] = src_sha
+        else:
+            src_sha = gen_source.sha256(src)
         return delta["maxabs_GeV"], dict(
             filename=name,
-            sha256=gen_source.sha256(src),
+            sha256=src_sha,
             entry=row,
             event_number=ev,
             momentum_unit="GeV",
@@ -210,13 +244,14 @@ def verify(
         if count == 0:
             continue
         before = summary["flagged_events"]
-        with source(record, cache, stage) as (url, sha), uproot.open(url) as raw:
+        with source(record, cache, stage) as (url, sha), uproot.open(url) as raw, ExitStack() as paired_stack:
             if record.get("sha256") and sha and record["sha256"] != sha:
                 raise ValueError(f"input hash differs from audit: {record['url']}")
             t = raw["events"]
             if t.num_entries != record["events"]:
                 raise ValueError("source entry count differs from audit")
             mc_id = gen_reader._table(raw)[gen_reader.LAB]
+            paired_cache = {"stack": paired_stack}
             for start in range(0, t.num_entries, step):
 
                 def read(k):
@@ -225,14 +260,16 @@ def verify(
                     )
 
                 gen, _ = gen_reader._frame(read, gen_reader.LAB, mc_id)
-                for j, particles in enumerate(gen, start):
+                endpoints = None
+                for offset_j, particles in enumerate(gen):
+                    j = start + offset_j
                     r = checks.inspect_event(particles)
                     if flagged not in r["flags"]:
                         continue
+                    if endpoints is None:
+                        endpoints = read("MCParticles.momentumAtEndpoint")
                     summary["flagged_events"] += 1
-                    pm = t["MCParticles.momentumAtEndpoint"].array(
-                        entry_start=j, entry_stop=j + 1
-                    )[0]
+                    pm = endpoints[offset_j]
                     if private_details:
                         steps = []
                     for leg in r["legs"]:
@@ -255,6 +292,7 @@ def verify(
                                 i,
                                 source_base,
                                 private_details=private_details,
+                                _paired_cache=paired_cache,
                             )
                             _record_source(
                                 item,

@@ -169,3 +169,93 @@ def test_public_audit_without_per_file_flags_scans_every_listed_file(monkeypatch
     assert result["flagged_events"] == 0
     with pytest.raises(ValueError, match="aggregate flagged count"):
         verify({"files": files, "flag_counts": {"tau_stable_nonclosure": 1}})
+
+
+def test_flagged_batch_reads_endpoint_array_once_per_step(monkeypatch):
+    from contextlib import contextmanager
+    from types import SimpleNamespace
+    import numpy as np
+    from extensions.ditau import verify_gen_cascade as cascade
+
+    endpoint_reads = []
+
+    class EndpointBranch:
+        def array(self, entry_start=0, entry_stop=None):
+            endpoint_reads.append((entry_start, entry_stop))
+            return [
+                [SimpleNamespace(to_list=lambda: {"x": 0.0, "y": 0.0, "z": 0.0})]
+                for _ in range(entry_start, entry_stop)
+            ]
+
+    class FakeEvents:
+        num_entries = 3
+
+        def __getitem__(self, key):
+            assert key == "MCParticles.momentumAtEndpoint"
+            return EndpointBranch()
+
+    @contextmanager
+    def fake_source(row, cache, stage):
+        yield "local", None
+
+    @contextmanager
+    def fake_open(url):
+        yield {"events": FakeEvents()}
+
+    def fake_particle(pdg, mass, px, parents, idx):
+        return dict(
+            pdg=pdg,
+            status=2 if abs(pdg) == 15 else 1,
+            mass=mass,
+            px=px,
+            py=0.0,
+            pz=0.0,
+            parents=parents,
+            vertex=(0.0, 0.0, 0.0),
+            endpoint=(0.0, 0.0, 1.0),
+            source_index=idx,
+        )
+
+    fake_gen = [
+        [
+            fake_particle(15, 1.77686, 0.2, [], 0),
+            fake_particle(211, 0.13957, 1.0, [0], 1),
+            fake_particle(16, 0.0, -1.0, [0], 2),
+        ]
+        for _ in range(3)
+    ]
+
+    def fake_inspect(particles):
+        return dict(
+            flags={"tau_stable_nonclosure"},
+            channel="hh",
+            legs=[
+                dict(
+                    charge=-1,
+                    stable_maxabs_GeV=0.2,
+                    worst_cascade={"parent_index": 0},
+                )
+            ],
+        )
+
+    monkeypatch.setattr(cascade, "source", fake_source)
+    monkeypatch.setattr(cascade.uproot, "open", fake_open)
+    monkeypatch.setattr(
+        cascade.gen_reader, "_table", lambda _: {cascade.gen_reader.LAB: 0}
+    )
+    monkeypatch.setattr(
+        cascade.gen_reader, "_frame", lambda read, lab, mc_id: (fake_gen, np.zeros(3))
+    )
+    monkeypatch.setattr(cascade.checks, "inspect_event", fake_inspect)
+
+    out = verify(
+        {
+            "files": [{"url": "synthetic-orderA", "events": 3}],
+            "flag_counts": {"tau_stable_nonclosure": 3},
+        },
+        step=500,
+    )
+    assert out["flagged_events"] == 3
+    assert out["flagged_legs"] == 3
+    assert endpoint_reads == [(0, 3)]
+

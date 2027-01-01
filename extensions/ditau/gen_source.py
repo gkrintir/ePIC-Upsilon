@@ -240,9 +240,12 @@ def hard_scatter(t, start, stop, direct_ditau):
     ec = children(beam)
     hard = children(proton)
 
-    def pick(children, pdg, status):
-        if not ak.all(ak.all((children >= 1) & (children <= ak.num(pid)), axis=1)):
+    def check_indices(group):
+        if not ak.all(ak.all((group >= 1) & (group <= ak.num(pid)), axis=1)):
             raise ValueError("invalid control daughter index")
+
+    def pick(children, pdg, status):
+        check_indices(children)
         return require_one(
             children[(pid[children - 1] == pdg) & (st[children - 1] == status)]
         )
@@ -250,7 +253,23 @@ def hard_scatter(t, start, stop, direct_ditau):
     scattered = pick(ec, 11, 1)
     recoil = pick(hard, 2212, 1)
     species, state = (15, 2) if direct_ditau else (11, 1)
-    pair = [pick(hard, flavour, state) for flavour in (species, -species)]
+    upsilon = hard[(pid[hard - 1] == 553) & (st[hard - 1] == 2)]
+    if ak.any(ak.num(upsilon) > 1):
+        raise ValueError("ambiguous control topology")
+    has_upsilon = ak.num(upsilon) == 1
+    if ak.any(has_upsilon):
+        direct_pair = (abs(pid[hard - 1]) == species) & (st[hard - 1] == state)
+        if ak.any(has_upsilon & ak.any(direct_pair, axis=1)):
+            raise ValueError("ambiguous control topology")
+        ups_id = ak.fill_none(ak.firsts(upsilon), 0)
+        ups_vertex = b[(a == ups_id) & (b < 0)]
+        if not ak.all(ak.where(has_upsilon, ak.num(ups_vertex) == 1, True)):
+            raise ValueError("ambiguous control topology")
+        vid = ak.fill_none(ak.firsts(ups_vertex), 0)
+        decay = ak.where(has_upsilon, b[(a == vid) & (b > 0)], hard)
+    else:
+        decay = hard
+    pair = [pick(decay, flavour, state) for flavour in (species, -species)]
     fields = [read(k) for k in P4]
 
     def vec(index):

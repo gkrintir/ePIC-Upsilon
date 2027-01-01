@@ -73,7 +73,20 @@ def from_tree(t, lo, hi):
     if np.any(end[k] < 0) or np.any(end[P] < 0):
         raise ValueError("Missing beam vertex")
     kp, Pp = role(11, 1, end[k]), role(2212, 1, end[P])
-    tm, tp = role(15, 2, end[P]), role(-15, 2, end[P])
+    ups_mask = (pid == 553) & (status == 2) & (prod == end[P][ev])
+    nups = np.bincount(ev[ups_mask], minlength=len(npart))
+    if np.any(nups > 1):
+        raise ValueError("Missing or ambiguous hard-process role")
+    pair_v = end[P].copy()
+    if np.any(nups == 1):
+        ups = np.flatnonzero(ups_mask)
+        if np.any(end[ups] < 0):
+            raise ValueError("Missing Upsilon decay vertex")
+        direct_tau = (np.abs(pid) == 15) & (status == 2) & (prod == end[P][ev])
+        if np.any(nups[ev[direct_tau]] == 1):
+            raise ValueError("Missing or ambiguous hard-process role")
+        pair_v[ev[ups]] = end[ups]
+    tm, tp = role(15, 2, pair_v), role(-15, 2, pair_v)
     return gram(*(mom[i] for i in [k, P, kp, Pp, tm, tp]))
 
 

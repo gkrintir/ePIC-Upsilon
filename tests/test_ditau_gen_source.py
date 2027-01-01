@@ -86,6 +86,128 @@ def test_control_uses_ancestry_instead_of_leading_e(species, ditau):
         gen.hard_scatter(tree(species, 0), 0, 1, ditau)
 
 
+def explicit_upsilon_tree(*, extra_direct_tau=False, second_upsilon=False, decay_upsilon=True):
+    # Order-A topology: V-1 (e -> gamma* e'), V-2 (gamma* p -> p' Upsilon(553)),
+    # V-3 (Upsilon(553) -> tau- tau+), V-4 (tau- -> e- nu_tau bar_nu_e).
+    pid = [11, 2212, 22, 11, 2212, 553, 15, -15, 11, 16, -12]
+    st = [4, 4, 13, 1, 1, 2, 2, 2, 1, 1, 1]
+    px = [0.0, -6.0, -1.0, 1.0, -4.0, -3.0, -1.2, -1.8, -0.9, -0.2, -0.1]
+    left = [1, -1, -1, 3, 2, -2, -2]
+    right = [-1, 3, 4, -2, -2, 5, 6]
+    if decay_upsilon:
+        left.extend([6, -3, -3, 7, -4, -4, -4])
+        right.extend([-3, 7, 8, -4, 9, 10, 11])
+    if extra_direct_tau:
+        pid.append(15)
+        st.append(2)
+        px.append(-0.5)
+        left.append(-2)
+        right.append(len(pid))
+    if second_upsilon:
+        pid.append(553)
+        st.append(2)
+        px.append(-3.0)
+        left.append(-2)
+        right.append(len(pid))
+    t = {
+        "particles.pid": Branch([pid]),
+        "particles.status": Branch([st]),
+        "links1": Branch([left]),
+        "links2": Branch([right]),
+        "momentum_unit": Branch([1]),
+        "event_number": Branch([42]),
+    }
+    for i, name in enumerate(gen.P4):
+        t[name] = Branch([px if i == 0 else [10.0] * len(pid)])
+    return t
+
+
+def test_hard_scatter_traverses_explicit_553_and_rejects_malformed_variants(tmp_path):
+    import uproot
+
+    t_exp = explicit_upsilon_tree()
+    ids, p = gen.hard_scatter(t_exp, 0, 1, direct_ditau=True)
+    assert list(ids) == [42]
+    assert p["scattered_e"][0, 0] == pytest.approx(1.0)
+    assert p["recoil_p"][0, 0] == pytest.approx(-4.0)
+    assert p["negative_leg"][0, 0] == pytest.approx(-1.2)
+    assert p["pair"][0, 0] == pytest.approx(-3.0)
+
+    # Wrong decay hypothesis and malformed explicit-553 graphs must fail cleanly.
+    with pytest.raises(ValueError, match="topology"):
+        gen.hard_scatter(t_exp, 0, 1, direct_ditau=False)
+    for bad in (
+        explicit_upsilon_tree(extra_direct_tau=True),
+        explicit_upsilon_tree(second_upsilon=True),
+        explicit_upsilon_tree(decay_upsilon=False),
+    ):
+        with pytest.raises(ValueError, match="topology"):
+            gen.hard_scatter(bad, 0, 1, direct_ditau=True)
+
+    # End-to-end compare_ee between an explicit-553 ditau ROOT tree and a direct ee control.
+    tau_path = tmp_path / "eic_slight_Upsilon1S_9To275_ip6_hiacc_275x10_0.hepmc3.tree.root"
+    ee_path = tmp_path / "ee_control.hepmc3.tree.root"
+    p4_tau = [
+        [0.0, -6.8, -0.2, 0.2, -6.0, -1.0, -0.4, -0.6],
+        [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.5, -1.5],
+        [-9.0, 275.0, -2.0, -7.0, 267.0, 6.0, 3.0, 3.0],
+        [9.0, 275.086, 2.01, 7.003, 267.069, 11.2, 5.6, 5.6],
+    ]
+    p4_ee = [
+        [0.0, -6.8, -0.2, 0.2, -6.0, -0.6, -0.4],
+        [0.0, 0.0, 0.0, 0.0, 0.0, -1.5, 1.5],
+        [-9.0, 275.0, -2.0, -7.0, 267.0, 3.0, 3.0],
+        [9.0, 275.086, 2.01, 7.003, 267.069, 5.6, 5.6],
+    ]
+    with uproot.recreate(tau_path) as ft:
+        ft.mktree(
+            "hepmc3_tree",
+            {
+                "particles.pid": ak.Array([
+                    [11, 2212, 22, 11, 2212, 553, 15, -15],
+                    [11, 2212, 22, 11, 2212, 15, -15],
+                ]),
+                "particles.status": ak.Array([
+                    [4, 4, 13, 1, 1, 2, 2, 2],
+                    [4, 4, 13, 1, 1, 2, 2],
+                ]),
+                "links1": ak.Array([
+                    [1, -1, -1, 3, 2, -2, -2, 6, -3, -3],
+                    [1, -1, -1, 3, 2, -2, -2, -2],
+                ]),
+                "links2": ak.Array([
+                    [-1, 3, 4, -2, -2, 5, 6, -3, 7, 8],
+                    [-1, 3, 4, -2, -2, 5, 6, 7],
+                ]),
+                "momentum_unit": ak.Array([1, 1]),
+                "event_number": ak.Array([1, 2]),
+                **{
+                    name: ak.Array([vals, vals[:5] + vals[6:]])
+                    for name, vals in zip(gen.P4, p4_tau, strict=True)
+                },
+            },
+        )
+    with uproot.recreate(ee_path) as fe:
+        fe.mktree(
+            "hepmc3_tree",
+            {
+                "particles.pid": ak.Array([[11, 2212, 22, 11, 2212, 11, -11]] * 2),
+                "particles.status": ak.Array([[4, 4, 13, 1, 1, 1, 1]] * 2),
+                "links1": ak.Array([[1, -1, -1, 3, 2, -2, -2, -2]] * 2),
+                "links2": ak.Array([[-1, 3, 4, -2, -2, 5, 6, 7]] * 2),
+                "momentum_unit": ak.Array([1, 1]),
+                "event_number": ak.Array([1, 2]),
+                **{name: ak.Array([vals, vals]) for name, vals in zip(gen.P4, p4_ee, strict=True)},
+            },
+        )
+    res = gen.compare_ee(tau_path, ee_path)
+    assert res["sample"] == "exclusive-Upsilon1S-hiacc-Ditau"
+    assert res["counts"]["events"] == 2
+    assert np.isfinite(res["decay_angle"]["paired_difference_sem"])
+    for key in ("incoming_e", "incoming_p", "scattered_e", "recoil_p", "pair"):
+        assert res["max_abs_p4_component_difference_GeV"][key] == pytest.approx(0.0, abs=1e-12)
+
+
 def write_pair(src, edm, options):
     """Write small split-column HepMC and PODIO records; the matched block starts at 1."""
     import uproot
